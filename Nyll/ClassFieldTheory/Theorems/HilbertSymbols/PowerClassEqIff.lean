@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.PowerClass
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.PowerClass
 
 /-!
 # Equality of power classes
@@ -12,6 +14,8 @@ import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.PowerClass
 Two representatives have the same power class precisely when their ratio
 is an `n`-th power.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

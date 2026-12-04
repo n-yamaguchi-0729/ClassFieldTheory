@@ -1,15 +1,19 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HasseArf.UpperRamificationGroup
-import Nyll.ClassFieldTheory.Theorems.HasseArf.HerbrandFunctionCanonical
-import Nyll.ClassFieldTheory.Theorems.HasseArf.HerbrandFunctionInverseHerbrandFunction
-import Nyll.ClassFieldTheory.Theorems.HasseArf.RealLowerRamificationGroupCanonical
+public import Nyll.ClassFieldTheory.Definitions.HasseArf.UpperRamificationGroup
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.HerbrandFunctionCanonical
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.HerbrandFunctionInverseHerbrandFunction
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.RealLowerRamificationGroupCanonical
 
 /-! # Antitonicity of the canonical upper filtration -/
+
+public section
 
 namespace ClassFieldTheory
 

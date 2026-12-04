@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassGroup
-import Nyll.ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianReciprocityQuotientEquiv
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassGroup
+public import Nyll.ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianReciprocityQuotientEquiv
 
 /-!
 # Quotient form of finite abelian global reciprocity
@@ -14,6 +16,8 @@ The kernel of a finite ray-class Artin map is exactly the relation that must
 be divided out to obtain the Galois group.  The modulus and Frobenius
 normalization are carried by `FiniteAbelianReciprocityData`.
 -/
+
+public section
 
 open scoped NumberField
 

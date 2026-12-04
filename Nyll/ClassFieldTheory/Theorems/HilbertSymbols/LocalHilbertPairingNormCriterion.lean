@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.HilbertPairing
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.HilbertPairingSymbol
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.IsKummerNorm
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.IsLocalHilbertPairing
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.HilbertPairing
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.HilbertPairingSymbol
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.IsKummerNorm
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.IsLocalHilbertPairing
 
 /-!
 # Norm-residue criterion for a local Hilbert pairing
@@ -17,6 +19,8 @@ norm condition.  The Kummer algebra is the canonical Mathlib quotient
 `K[X] / (X^n - a)`, so the statement does not choose a root in an algebraic
 closure.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

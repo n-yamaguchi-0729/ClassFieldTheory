@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization
-import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassSubgroupExistence
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization
+public import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassSubgroupExistence
 
 /-!
 # Ray class reciprocity
@@ -14,6 +16,8 @@ For a modulus `m`, there exists a finite abelian extension whose Galois group
 is the ideal-theoretic ray class group modulo `m`, compatibly with finite
 global reciprocity.  No global choice of ray class field is exposed.
 -/
+
+public section
 
 open scoped NumberField
 

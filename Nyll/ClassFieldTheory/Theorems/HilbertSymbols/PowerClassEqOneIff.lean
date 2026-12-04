@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.PowerClass
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.PowerClass
 
 /-!
 # Power-class laws and representatives
@@ -13,6 +15,8 @@ For a field `K` and a positive integer `n`, `PowerClassGroup K n` is the
 quotient of `Kˣ` by the subgroup of `n`-th powers. A class is the identity
 exactly when its representative belongs to the power subgroup.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

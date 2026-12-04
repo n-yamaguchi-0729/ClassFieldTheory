@@ -1,16 +1,18 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Completion.Approximation
-import Nyll.AlgebraicCurves.Places.Completion
-import Nyll.ValuedFieldTheory.Valuation.Completion.AdicCompletion
-import Nyll.GaloisCohomology.ArtinSchreier.FieldMapApproximation
-import Nyll.ValuedFieldTheory.Valuation.Henselian.ArtinSchreier
-import Nyll.ValuedFieldTheory.Valuation.ValuedAdicComplete
-import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Complete
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Completion.Approximation
+public import Nyll.AlgebraicCurves.Places.Completion
+public import Nyll.ValuedFieldTheory.Valuation.Completion.AdicCompletion
+public import Nyll.GaloisCohomology.ArtinSchreier.FieldMapApproximation
+public import Nyll.ValuedFieldTheory.Valuation.Henselian.ArtinSchreier
+public import Nyll.ValuedFieldTheory.Valuation.ValuedAdicComplete
+public import Nyll.ValuedFieldTheory.Valuation.DiscreteValuationField.Complete
 
 /-!
 # Simultaneous Artin–Schreier approximation at actual function-field places
@@ -24,6 +26,8 @@ density of the function field.
 
 No behavior at places outside the prescribed finite family is asserted.
 -/
+
+public section
 
 open scoped WithZero
 noncomputable section

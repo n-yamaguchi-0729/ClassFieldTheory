@@ -1,15 +1,17 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.All
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.All
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Cohomology.All
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.All
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.All
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.All
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.All
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.All
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Cohomology.All
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.All
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.All
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.All
 
 /-!
 # Global class field theory

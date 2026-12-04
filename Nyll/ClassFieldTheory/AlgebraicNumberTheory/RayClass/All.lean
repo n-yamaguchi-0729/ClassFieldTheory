@@ -1,26 +1,28 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Approximation
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Basic
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.CharacterNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Characters
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.FullModulus
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Ideal
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.LocalConductor
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.LocalNormBound
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Narrow
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Norm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.NormLift
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.OrdinaryClassGroupComparison
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.PrimeGeneration
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Rational
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Topology
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Approximation
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Basic
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.CharacterNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Characters
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.FullModulus
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Ideal
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.LocalConductor
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.LocalNormBound
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Narrow
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Norm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.NormLift
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.OrdinaryClassGroupComparison
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.PrimeGeneration
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Rational
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Topology
 
 /-!
 # Ray class groups

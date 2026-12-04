@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.PublicRayClassComparison
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayClassFieldRealization
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.PublicRayClassComparison
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayClassFieldRealization
 
 /-!
 # Subgroup order and chosen ray class fields
@@ -13,6 +15,8 @@ import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayClassFi
 The selected field of a larger ray-class subgroup is contained in that of
 a smaller subgroup, as actual subfields of the fixed separable closure.
 -/
+
+public section
 
 open scoped NumberField
 

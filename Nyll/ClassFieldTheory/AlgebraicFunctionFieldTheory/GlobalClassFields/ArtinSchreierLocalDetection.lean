@@ -1,14 +1,16 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Completion.ArtinSchreierSplit
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.FiniteExtensionCurve
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.ArtinSchreierUnramified
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.SupportedLocalNorms
-import Nyll.GaloisCohomology.ArtinSchreier.FiniteExtension
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Completion.ArtinSchreierSplit
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.FiniteExtensionCurve
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.ArtinSchreierUnramified
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.SupportedLocalNorms
+public import Nyll.GaloisCohomology.ArtinSchreier.FiniteExtension
 
 /-!
 # Detecting supported Artin–Schreier classes locally
@@ -18,6 +20,8 @@ from that set has trivial global Artin–Schreier class if its local classes
 there are trivial. The proof constructs the actual cyclic root extension,
 establishes its local norms, and forces its degree to be one.
 -/
+
+public section
 
 noncomputable section
 open AlgebraicCurve

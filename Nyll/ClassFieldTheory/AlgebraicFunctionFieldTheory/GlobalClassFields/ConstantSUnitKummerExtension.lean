@@ -1,14 +1,16 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.ConstantCyclotomicExtension
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.FiniteExtensionCurve
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.SUnitKummerUnramified
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.GaloisNormLimitation
-import Nyll.GaloisCohomology.Kummer.Concrete.RadicalExtension
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.ConstantCyclotomicExtension
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.FiniteExtensionCurve
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.SUnitKummerUnramified
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.GaloisNormLimitation
+public import Nyll.GaloisCohomology.Kummer.Concrete.RadicalExtension
 
 /-!
 # Actual constant and S-unit Kummer extensions
@@ -18,6 +20,8 @@ stage supplies the required roots of unity. Its inherited rational parameter
 supplies the function-field structure. The actual S-unit root field over that
 stage is finite abelian and has ramification confined to the chosen support.
 -/
+
+public section
 
 noncomputable section
 

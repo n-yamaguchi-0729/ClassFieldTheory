@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.Extension.NormCohomology
-import Nyll.GaloisCohomology.Cyclic.MultiplicativeHilbert90
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.Extension.NormCohomology
+public import Nyll.GaloisCohomology.Cyclic.MultiplicativeHilbert90
 
 /-!
 # Cyclic Hilbert 90 for actual principal ideles
@@ -16,6 +18,8 @@ reduces this to field Hilbert 90, while an empty set of places gives the trivial
 group. Consequently the principal term in the idele class sequence has vanishing
 degree-minus-one Tate cohomology for a cyclic extension.
 -/
+
+public section
 
 noncomputable section
 

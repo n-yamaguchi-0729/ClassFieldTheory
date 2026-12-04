@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.AbsoluteArtin
-import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormSubgroupFunctoriality
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.AbsoluteArtin
+public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormSubgroupFunctoriality
 
 /-!
 # Finite reciprocity as an isomorphism of diagrams
@@ -16,6 +18,8 @@ finite abelian Galois groups, and the corresponding norm quotients.  This
 file packages the canonical finite-stage identifications as natural
 isomorphisms.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -29,7 +33,10 @@ open LocalFieldTheory RamificationTheory
 
 variable (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
   [IsNonarchimedeanLocalField K]
-private abbrev AbsoluteFiniteIndex :=
+
+/-- Open normal subgroups indexing the finite quotients of the absolute abelianized
+Galois group. -/
+abbrev AbsoluteFiniteIndex : Type u :=
   OpenNormalSubgroup (localAbsoluteAbelianProfinite K)
 
 noncomputable local instance finiteDiagramNormQuotientTopologicalSpace

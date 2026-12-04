@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.FixedFieldNorm
-import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.FiniteAbelianSubextension
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.FixedFieldNorm
+public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.FiniteAbelianSubextension
 
 /-!
 # Finite abelian reciprocity on actual fixed fields
@@ -14,6 +16,8 @@ For an abelian extension the Artin symbol takes values in the actual relative
 Galois group. The commutative abstract quotient gives the canonical inverse
 to abelianization, and the actual fixed-field comparison transports it.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.NormLimitationStatement
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.FullModulus
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.NormLimitationStatement
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.FullModulus
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
 
 /-!
 # Proof core for ideal norm limitation
@@ -15,6 +17,8 @@ import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
 This leaf proves the packaged statement using the idèle-class norm-range
 equality and the finite-extension ideal Artin kernel theorem.
 -/
+
+public section
 
 open scoped NumberField
 

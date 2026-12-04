@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassIdealNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.FinitePlaceContraction
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassIdealNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.FinitePlaceContraction
 
 /-!
 # Prime exponents of a fractional-ideal norm
@@ -14,6 +16,8 @@ At a finite prime of the base, the exponent of the norm is the sum of the
 upstairs exponents, each weighted by its inertia degree.  This is the
 calculation needed when passing from ideals to norm-defined ray subgroups.
 -/
+
+public section
 
 open scoped NumberField
 open NumberField IsDedekindDomain

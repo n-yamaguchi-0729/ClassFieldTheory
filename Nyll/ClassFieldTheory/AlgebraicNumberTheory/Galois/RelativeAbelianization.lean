@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.AbsoluteAbelianization
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.AbsoluteAbelianization
 
 /-!
 # Relative topological abelianization
@@ -13,6 +15,8 @@ For a possibly infinite Galois extension `M/F`, this file identifies the
 topological abelianization of `Gal(M/F)` with the Galois group of the
 intermediate field fixed by the closed commutator subgroup.
 -/
+
+@[expose] public section
 
 open scoped IsMulCommutative
 

@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.LubinTate.EqualCharacteristic.All
-import Nyll.ClassFieldTheory.LubinTate.FiniteLevel.All
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.All
-import Nyll.ClassFieldTheory.LubinTate.Padic.All
+public import Nyll.ClassFieldTheory.LubinTate.EqualCharacteristic.All
+public import Nyll.ClassFieldTheory.LubinTate.FiniteLevel.All
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.All
+public import Nyll.ClassFieldTheory.LubinTate.Padic.All
 
 /-!
 # Lubin--Tate theory

@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalNormResidueAbelianizationNaturality
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormTowerConductor
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalNormResidueAbelianizationNaturality
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormTowerConductor
 
 /-!
 # Abelianized restriction over intermediate fields
@@ -16,6 +18,8 @@ subgroup.  It then proves naturality for the ordinary idèle-class norm and
 identifies its range as the Artin preimage of that abelianized fixing-subgroup
 image.  No normality of the intermediate extension over the base is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 

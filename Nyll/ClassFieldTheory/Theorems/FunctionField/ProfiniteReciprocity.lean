@@ -1,25 +1,27 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.FunctionField.ClassField
-import Nyll.ClassFieldTheory.Definitions.FunctionField.FiniteArtin
-import Nyll.ClassFieldTheory.Definitions.FunctionField.ProfiniteReciprocity
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.AbsoluteArtin
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.AbsoluteRestriction
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.ProfiniteReciprocity
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.ProfiniteDegree
-import Nyll.ProCGroups.Completion.Topological
-import Nyll.AlgebraicCurves.Divisors.ClassGroup.ClassGroup
-import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Degree.Fields
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.AbsoluteFiniteCoordinates
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.Curve
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.ClassGroup.NormalizedDegree
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.PrincipalCore
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.FiniteAbelianQuotientKernels
-import Nyll.GaloisCohomology.ProfiniteIntegers.ProfiniteIntegerCore
+public import Nyll.ClassFieldTheory.Definitions.FunctionField.ClassField
+public import Nyll.ClassFieldTheory.Definitions.FunctionField.FiniteArtin
+public import Nyll.ClassFieldTheory.Definitions.FunctionField.ProfiniteReciprocity
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.AbsoluteArtin
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.AbsoluteRestriction
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.ProfiniteReciprocity
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.ProfiniteDegree
+public import Nyll.ProCGroups.Completion.Topological
+public import Nyll.AlgebraicCurves.Divisors.ClassGroup.ClassGroup
+public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Degree.Fields
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.AbsoluteFiniteCoordinates
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.Curve
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.ClassGroup.NormalizedDegree
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.PrincipalCore
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.FiniteAbelianQuotientKernels
+public import Nyll.GaloisCohomology.ProfiniteIntegers.ProfiniteIntegerCore
 
 /-!
 # The dense absolute Artin map and its profinite extension
@@ -28,6 +30,8 @@ The public absolute map has dense range, restricts to finite Artin
 reciprocity, and is the restriction of the topological profinite
 reciprocity isomorphism along the canonical completion map.
 -/
+
+public section
 
 universe u v
 

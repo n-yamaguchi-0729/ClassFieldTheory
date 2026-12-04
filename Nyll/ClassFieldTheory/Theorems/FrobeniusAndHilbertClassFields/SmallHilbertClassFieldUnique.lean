@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsSmallHilbertClassField
+public import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsSmallHilbertClassField
 
 /-!
 # Uniqueness of the small Hilbert class field inside a separable closure
@@ -12,6 +14,8 @@ import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsSmallH
 The maximality condition determines an actual intermediate field, not merely
 an isomorphism class.  It does not distinguish a unique field automorphism.
 -/
+
+public section
 
 noncomputable section
 

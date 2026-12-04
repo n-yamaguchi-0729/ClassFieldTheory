@@ -1,16 +1,18 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HasseArf.UpperRamificationGroup
-import Nyll.ClassFieldTheory.Theorems.HasseArf.LowerRamificationGroupEventuallyBot
-import Nyll.ClassFieldTheory.Theorems.HasseArf.RealLowerRamificationGroupNat
-import Nyll.ClassFieldTheory.Theorems.HasseArf.UpperRamificationGroupAntitone
-import Nyll.ClassFieldTheory.Theorems.HasseArf.UpperRamificationGroupCanonical
-import Nyll.ClassFieldTheory.HasseArf
-import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteExtensionCompleteDVF
+public import Nyll.ClassFieldTheory.Definitions.HasseArf.UpperRamificationGroup
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.LowerRamificationGroupEventuallyBot
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.RealLowerRamificationGroupNat
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.UpperRamificationGroupAntitone
+public import Nyll.ClassFieldTheory.Theorems.HasseArf.UpperRamificationGroupCanonical
+public import Nyll.ClassFieldTheory.HasseArf
+public import Nyll.ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteExtensionCompleteDVF
 
 /-!
 # Eventual triviality of upper ramification groups
@@ -19,6 +21,8 @@ The public real lower group agrees with the original natural-index lower
 group at each integer. Eventual triviality then passes to upper numbering
 through the Herbrand-index identity and antitonicity.
 -/
+
+public section
 
 noncomputable section
 

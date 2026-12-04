@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Main
-import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.ValuationContinuity
-import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.NormContinuity
-import Nyll.GaloisCohomology.Cyclic.IntegralRepUniverse
+public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Main
+public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.ValuationContinuity
+public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.NormContinuity
+public import Nyll.GaloisCohomology.Cyclic.IntegralRepUniverse
 
 /-!
 # The norm-topology characterization
@@ -16,6 +18,8 @@ This file supplies part (i), whose finite-index assertion uses the actual
 reciprocity isomorphism of the abstract reciprocity theorem.  Parts (ii)--(iv) are proved in the
 imported valuation-, norm-, and norm-topology modules.
 -/
+
+public section
 
 universe u v
 

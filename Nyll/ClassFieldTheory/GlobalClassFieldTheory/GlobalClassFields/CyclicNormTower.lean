@@ -1,14 +1,16 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalCore
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.TowerBaseChange
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.CyclicIdeleClassNormIndex
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.Herbrand
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.ClassGroup
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalCore
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.TowerBaseChange
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.CyclicIdeleClassNormIndex
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.Herbrand
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.ClassGroup
 
 /-!
 # Exact norm quotients in a cyclic tower
@@ -18,6 +20,8 @@ idele-class norm-quotient sequence is injective.  Together with the
 already available right exactness, this gives the short exact norm
 sequence and its exact cardinal factorization.
 -/
+
+public section
 
 open scoped NumberField
 
@@ -31,12 +35,7 @@ namespace GlobalClassFields
 open NumberField
 open RelativeIdeleGroup.Cohomology
 
-private theorem cyclicNormTower_relativeClassGroupIsMulCommutative
-    (A : Type u) (B : Type v) [Field A] [NumberField A] [Field B] [Algebra A B] :
-    IsMulCommutative (RelativeIdeleGroup.ClassGroup A B) :=
-  ⟨⟨fun a b => mul_comm a b⟩⟩
-
-attribute [local instance] cyclicNormTower_relativeClassGroupIsMulCommutative
+attribute [local instance] towerBaseChange_relativeIdeleClassGroupIsMulCommutative
 
 
 variable

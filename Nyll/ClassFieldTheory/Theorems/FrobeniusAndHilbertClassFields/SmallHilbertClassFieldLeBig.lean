@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsSmallHilbertClassField
-import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsBigHilbertClassField
+public import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsSmallHilbertClassField
+public import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsBigHilbertClassField
 
 /-!
 # The small Hilbert class field is a subfield of the big one
@@ -13,6 +15,8 @@ import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsBigHil
 The extensions are intermediate fields of one separable closure, so the
 result is literal containment, not only an abstract embedding.
 -/
+
+public section
 
 noncomputable section
 

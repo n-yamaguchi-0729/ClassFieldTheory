@@ -9,6 +9,8 @@ module
 public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.LocalRayWildInertia
 public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.FiniteConstantDegreeReindex
 public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.LocalRayDegree
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.LocalRayReconstruction
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.DecompositionFrobeniusComparison
 public import Nyll.AlgebraicCurves.Divisors.ConstantExtension.ConstantExtension
 public import Nyll.SchemeTheory.Normalization.NativeNormalizationPrime
 public import Nyll.SchemeTheory.Normalization.SubalgebraPreimage
@@ -200,5 +202,24 @@ theorem rayForgetConstantsEquiv_localClosure
     apply (rayForgetConstantsEquiv k E K m hm).injective
     exact (rayForgetConstantsEquiv_mk k E K m hm
       (localAbsoluteAbelianizationQuotientMap K d.val)).trans hd
+
+/-- Forgetting finite constants preserves the original arithmetic Frobenius
+at each interior place of the reindexed boundary. -/
+theorem rayForgetConstantsEquiv_arithmeticFrobenius
+    (m : Modulus E K) (hm : ∀ v, m v ≤ 1) (v : Place E K) (hv : m v = 0) :
+    rayForgetConstantsEquiv k E K m hm
+        (arithmeticRayFrobenius (modulusForgetConstants k E K m)
+          (v.forgetConstants (K := k))
+          ((modulusForgetConstants_forgetConstants k E K m v).trans hv)) =
+      arithmeticRayFrobenius m v hv := by
+  have hplaceDegree := fullConstant_placeDegree_eq_of_artinComparison
+    (modulusForgetConstants k E K m) (v.forgetConstants (K := k)) m v
+    (rayForgetConstantsEquiv k E K m hm)
+    (rayForgetConstantsEquiv_localClosure k E K m hm v)
+    (rayForgetConstantsEquiv_degree k E K m hm)
+  apply eq_arithmeticRayFrobenius_of_mem_closure_of_degree m v hv
+  · apply (rayForgetConstantsEquiv_localClosure k E K m hm v _).mp
+    exact Subgroup.le_topologicalClosure _ ⟨_, rfl⟩
+  · rw [rayForgetConstantsEquiv_degree, rayAbelianDegree_arithmeticRayFrobenius, hplaceDegree]
 
 end FunctionField.RayClass

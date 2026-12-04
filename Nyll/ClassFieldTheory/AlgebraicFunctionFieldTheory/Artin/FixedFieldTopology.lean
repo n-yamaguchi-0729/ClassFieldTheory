@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.FixedFieldAbelian
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.Extension.NormOpen
-import Nyll.ProCGroups.Topologies.ContinuousMonoidHom
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.FixedFieldAbelian
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.Extension.NormOpen
+public import Nyll.ProCGroups.Topologies.ContinuousMonoidHom
 
 /-!
 # Continuous finite abelian reciprocity on actual fixed fields
@@ -14,6 +16,8 @@ import Nyll.ProCGroups.Topologies.ContinuousMonoidHom
 Actual norm openness proves continuity for the usual idele-class topology.
 The quotient isomorphism has the actual finite relative Galois group as target.
 -/
+
+@[expose] public section
 
 noncomputable section
 

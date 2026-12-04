@@ -1,13 +1,15 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormLimitation
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealArtinMap
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormLimitation
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealArtinMap
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
 
 /-!
 # Statement boundary for ideal norm limitation
@@ -16,6 +18,8 @@ This leaf packages the ideal norm-limitation equality behind a named
 proposition.  Keeping the expanded normal-closure expression out of later
 declaration signatures avoids repeatedly normalizing the full finite tower.
 -/
+
+@[expose] public section
 
 open scoped NumberField
 

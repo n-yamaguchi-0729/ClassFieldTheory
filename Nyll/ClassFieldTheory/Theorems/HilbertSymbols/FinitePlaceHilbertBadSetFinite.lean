@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.FinitePlaceHilbertBadSet
-import Nyll.ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.FiniteRadicalSupport
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.FinitePlaceHilbertBadSet
+public import Nyll.ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.FiniteRadicalSupport
 
 /-!
 # Finiteness of the possible bad finite places
@@ -13,6 +15,8 @@ import Nyll.ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.FiniteRadica
 The set is defined by three explicit valuation conditions, independently of
 any choice of local Hilbert symbols or of a larger auxiliary support.
 -/
+
+public section
 
 open scoped NumberField
 open NumberField IsDedekindDomain

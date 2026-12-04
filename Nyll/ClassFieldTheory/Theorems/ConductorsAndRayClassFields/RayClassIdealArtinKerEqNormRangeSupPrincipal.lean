@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassIdealNorm
-import Nyll.ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianReciprocityData
-import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassIdealNormImageEqArtinKer
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassIdealNorm
+public import Nyll.ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianReciprocityData
+public import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassIdealNormImageEqArtinKer
 
 /-!
 # Ideal Artin kernel before passage to ray classes
@@ -14,6 +16,8 @@ import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassIdealN
 The kernel in prime-to-modulus ideals is the product of the genuine ideal
 norm image and the principal ray-ideal subgroup.
 -/
+
+public section
 
 open scoped NumberField IsMulCommutative
 open NumberField IsDedekindDomain

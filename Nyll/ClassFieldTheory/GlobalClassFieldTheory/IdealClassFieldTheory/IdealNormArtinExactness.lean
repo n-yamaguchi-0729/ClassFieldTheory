@@ -1,14 +1,16 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.ArithmeticIdealDecompositionLaw
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Ideal
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.ArithmeticIdealArtin
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.ArithmeticIdealDecompositionLaw
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Ideal
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNormCore
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.ArithmeticIdealArtin
 
 /-!
 # Ideal norms and arithmetic Artin exactness
@@ -23,6 +25,8 @@ kernel of the arithmetic ideal Artin map, descends that map to the
 corresponding quotient, and states the unramified decomposition law
 entirely in terms of this norm-defined ideal group.
 -/
+
+@[expose] public section
 
 open scoped NumberField IsMulCommutative
 

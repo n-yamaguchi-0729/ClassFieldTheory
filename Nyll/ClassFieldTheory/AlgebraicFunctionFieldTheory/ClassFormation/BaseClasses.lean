@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.ClassFormation.Representation
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.Extension.DegreeOne
-import Nyll.AlgebraicCurves.FunctionFields.Transcendence.CurveOver
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.ClassFormation.Representation
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Idele.Extension.DegreeOne
+public import Nyll.AlgebraicCurves.FunctionFields.Transcendence.CurveOver
 
 /-!
 # Actual base idele classes and the distinguished fixed module
@@ -15,6 +17,8 @@ The field and its image in the ambient Galois closure have degree one.
 Their actual idele-class base change followed by fixed-field descent
 identifies the original class group with the distinguished fixed coefficients.
 -/
+
+@[expose] public section
 
 noncomputable section
 

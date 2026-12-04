@@ -1,15 +1,17 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteLocalFamily
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.OnePlaceNormKernel
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.IdeleNorm
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.SinglePlace
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalCore
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Approximation
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteLocalFamily
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.OnePlaceNormKernel
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.IdeleNorm
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.SinglePlace
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalCore
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Approximation
 
 /-!
 # The local--global norm-symbol bridge
@@ -18,6 +20,8 @@ The standard idèle-class embedding sends the chosen local norm group into
 the determinant-norm range. The induced homomorphism on norm quotients gives
 the finite-support and principal-idèle product identities.
 -/
+
+@[expose] public section
 
 open scoped NumberField BigOperators
 open NumberField IsDedekindDomain
@@ -39,7 +43,8 @@ variable
 local notation "NormQuotient" =>
   NumberField.IdeleClassGroup (𝓞 K) K ⧸ MonoidHom.range (NumberField.IdeleClassGroup.norm K L)
 
-private theorem finitePlace_mem_standardNormRange
+/-- The one-place idèle class of a local norm lies in the global idèle-class norm range. -/
+theorem finitePlace_mem_standardNormRange
     (v : HeightOneSpectrum (𝓞 K)) (x : (v.adicCompletion K)ˣ)
     (hx : x ∈ chosenFinitePlaceLocalNormSubgroup (K := K) (L := L) v) :
     NumberField.IdeleClassGroup.ofAdicCompletion (𝓞 K) K v x ∈

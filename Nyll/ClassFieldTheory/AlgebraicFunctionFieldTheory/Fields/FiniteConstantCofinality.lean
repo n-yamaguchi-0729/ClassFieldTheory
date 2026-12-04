@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.FiniteConstantsInClosure
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Fields.FiniteConstantsInClosure
 
 /-!
 # Actual finite constant subfields occur in the degree tower
@@ -14,6 +16,8 @@ finite base is the selected subfield of its actual degree. The comparison
 is equality of subfields, so their inclusion maps and scalar structures
 are retained when finite cover models are reindexed by degree.
 -/
+
+public section
 
 noncomputable section
 

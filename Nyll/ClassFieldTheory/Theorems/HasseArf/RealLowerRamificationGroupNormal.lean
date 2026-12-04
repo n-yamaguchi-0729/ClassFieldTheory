@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HasseArf.RealLowerRamificationGroup
+public import Nyll.ClassFieldTheory.Definitions.HasseArf.RealLowerRamificationGroup
 
 /-!
 # Normality of real lower ramification groups
@@ -12,6 +14,8 @@ import Nyll.ClassFieldTheory.Definitions.HasseArf.RealLowerRamificationGroup
 Conjugation preserves powers of the maximal ideal, so the real lower groups
 are normal in the decomposition group.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

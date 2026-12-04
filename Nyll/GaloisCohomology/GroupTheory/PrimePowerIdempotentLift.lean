@@ -10,6 +10,7 @@ public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.RingTheory.Idempotents
+import Mathlib.RingTheory.Nilpotent.Basic
 
 /-! # Lifting group-algebra matrix idempotents over prime power quotients -/
 
@@ -38,7 +39,8 @@ theorem primePowerReduction_surjective : Function.Surjective (primePowerReductio
 
 variable [Finite G]
 
-private theorem exists_nsmul_of_primePowerReduction_eq_zero (hp : p ≠ 0)
+/-- A group-algebra element killed by prime-power reduction is a multiple of `p`. -/
+theorem exists_nsmul_of_primePowerReduction_eq_zero (hp : p ≠ 0)
     (x : (ZMod (p ^ m))[G]) (hx : primePowerReduction hm G x = 0) :
     ∃ y : (ZMod (p ^ m))[G], p • y = x := by
   let : NeZero (p ^ m) := ⟨pow_ne_zero m hp⟩
@@ -61,6 +63,29 @@ private theorem exists_nsmul_of_primePowerReduction_eq_zero (hp : p ≠ 0)
   change ev (p • y) = ev x
   rw [map_nsmul]
   exact ha g
+
+/-- A group-algebra element is a unit exactly when its prime-power reduction is a unit. -/
+theorem primePowerReduction_isUnit_iff (hp : p ≠ 0) (x : (ZMod (p ^ m))[G]) :
+    IsUnit (primePowerReduction hm G x) ↔ IsUnit x := by
+  let f := primePowerReduction (p := p) hm G
+  have unitOfReductionOne (y : (ZMod (p ^ m))[G]) (hy : f y = 1) : IsUnit y := by
+    have hzero : f (y - 1) = 0 := by rw [map_sub, hy, map_one, sub_self]
+    obtain ⟨z, hz⟩ := exists_nsmul_of_primePowerReduction_eq_zero hm G hp (y - 1) hzero
+    have hn : IsNilpotent (y - 1) := by
+      refine ⟨m, ?_⟩
+      rw [← hz, ← Nat.cast_smul_eq_nsmul (ZMod (p ^ m)), smul_pow, ← Nat.cast_pow,
+        ZMod.natCast_self, zero_smul]
+    simpa only [sub_add_cancel] using hn.isUnit_add_one
+  refine ⟨?_, fun hx => hx.map f⟩
+  intro hx
+  obtain ⟨y, hyRight, hyLeft⟩ := isUnit_iff_exists.mp hx
+  obtain ⟨z, hz⟩ := primePowerReduction_surjective hm G y
+  have hRight : IsUnit (x * z) := unitOfReductionOne _ (by rw [map_mul, hz]; exact hyRight)
+  have hLeft : IsUnit (z * x) := unitOfReductionOne _ (by rw [map_mul, hz]; exact hyLeft)
+  obtain ⟨r, hr⟩ := hRight.exists_right_inv
+  obtain ⟨l, hl⟩ := hLeft.exists_left_inv
+  exact isUnit_iff_exists_and_exists.mpr ⟨⟨z * r, by rwa [← mul_assoc]⟩,
+    ⟨l * z, by rwa [mul_assoc]⟩⟩
 
 variable (I : Type*) [Fintype I] [DecidableEq I]
 

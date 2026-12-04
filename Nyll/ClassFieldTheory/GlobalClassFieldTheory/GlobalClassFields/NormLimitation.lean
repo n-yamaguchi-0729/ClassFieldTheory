@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.MaximalAbelianSubextension
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.NormalClosureNorm
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IntermediateNormAbelianization
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Galois.MaximalAbelianSubextension
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.NormalClosureNorm
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IntermediateNormAbelianization
 
 /-!
 # The norm limitation theorem
@@ -24,6 +26,8 @@ the fixing subgroup of `E` by adjoining the commutator subgroup, which is
 killed by abelianization.  The final step transports the norm range from
 the distinguished copy `E` back to the original field `L`.
 -/
+
+public section
 
 open scoped NumberField
 open NumberField

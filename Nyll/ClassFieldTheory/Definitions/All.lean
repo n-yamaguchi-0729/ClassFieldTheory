@@ -1,18 +1,20 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.All
-import Nyll.ClassFieldTheory.Definitions.FiniteAbelianExtension
-import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.All
-import Nyll.ClassFieldTheory.Definitions.FunctionField.All
-import Nyll.ClassFieldTheory.Definitions.GlobalClassFieldTheory.All
-import Nyll.ClassFieldTheory.Definitions.HasseArf.All
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.All
-import Nyll.ClassFieldTheory.Definitions.LocalClassFieldTheory.All
-import Nyll.ClassFieldTheory.Definitions.NormTheorems.All
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.All
+public import Nyll.ClassFieldTheory.Definitions.FiniteAbelianExtension
+public import Nyll.ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.All
+public import Nyll.ClassFieldTheory.Definitions.FunctionField.All
+public import Nyll.ClassFieldTheory.Definitions.GlobalClassFieldTheory.All
+public import Nyll.ClassFieldTheory.Definitions.HasseArf.All
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.All
+public import Nyll.ClassFieldTheory.Definitions.LocalClassFieldTheory.All
+public import Nyll.ClassFieldTheory.Definitions.NormTheorems.All
 
 /-!
 # Class field theory definitions

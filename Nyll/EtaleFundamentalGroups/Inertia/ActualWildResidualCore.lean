@@ -16,6 +16,7 @@ public import Nyll.EtaleFundamentalGroups.Inertia.ActualFiniteWildSubgroup
 public import Nyll.EtaleFundamentalGroups.Inertia.ActualFiniteWildProperties
 public import Nyll.ProCGroups.FiniteGroups.StandardClasses
 public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualPrimeExclusion
+public import Nyll.ProCGroups.ProC.MaximalQuotients.ResidualPowerDetection
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
@@ -42,7 +43,7 @@ namespace EtaleFundamentalGroups.Inertia
 
 open SchemeTheory ProCGroups
 
-universe u v w u' v'
+universe u v w u' v' w' h h'
 
 variable (A : Type u) (K : Type v) (L : Type w)
     [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
@@ -96,12 +97,13 @@ theorem actualNormalizationWildSubgroup_eq_primeToResidualCore :
 
 section Images
 
-variable {H : Type w} [Group H] [TopologicalSpace H]
+variable {H : Type h} [Group H] [TopologicalSpace H]
     [IsTopologicalGroup H] [T2Space H]
 
 /-- Every continuous image of original wild inertia is the prime-to-p
 residual core of the literal original inertia image, included through its
-actual subgroup inclusion. This also applies before abelianization. -/
+actual subgroup inclusion, also in a larger target universe. This applies
+before abelianization and keeps the original inertia topology. -/
 theorem actualNormalizationWildSubgroup_map_eq_rangeResidualCore
     (f : (actualNormalizationInertiaGroup A K L Q).carrier →ₜ* H) :
     (actualNormalizationWildSubgroup A K L Q).map f.toMonoidHom =
@@ -110,10 +112,9 @@ theorem actualNormalizationWildSubgroup_map_eq_rangeResidualCore
   have : CompactSpace (actualNormalizationInertiaGroup A K L Q).carrier :=
     actualNormalizationInertia_compactSpace A K L Q
   rw [actualNormalizationWildSubgroup_eq_primeToResidualCore A K L Q p]
-  exact ProC.map_proCResidualCore_eq_rangeCore
-    (FiniteGroupClass.sigmaGroup_fullFormation ({p}ᶜ)) f
+  exact ProC.map_sigmaResidualCore_eq_rangeCore ({p}ᶜ) f
 
-variable (A' : Type u') (K' : Type v') (L' : Type w)
+variable (A' : Type u') (K' : Type v') (L' : Type w')
     [CommRing A'] [IsDomain A'] [IsDiscreteValuationRing A']
     [Field K'] [Field L'] [Algebra A' K'] [IsFractionRing A' K']
     [Algebra K' L'] [Algebra A' L'] [IsScalarTower A' K' L'] [IsGalois K' L']
@@ -138,7 +139,7 @@ theorem actualNormalizationWildSubgroup_map_eq_of_inertiaRange_eq
     (h.trans
       (actualNormalizationWildSubgroup_map_eq_rangeResidualCore A' K' L' Q' p g).symm)
 
-variable {H' : Type w} [Group H'] [TopologicalSpace H']
+variable {H' : Type h'} [Group H'] [TopologicalSpace H']
     [IsTopologicalGroup H'] [T2Space H']
 
 omit [IsTopologicalGroup H] [T2Space H] in

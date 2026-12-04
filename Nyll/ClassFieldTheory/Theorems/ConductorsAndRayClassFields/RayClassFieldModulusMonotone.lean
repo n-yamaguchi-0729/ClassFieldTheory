@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization
-import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.ExistsRayArtinModulusProjection
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization
+public import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.ExistsRayArtinModulusProjection
 
 /-!
 # Ray class fields increase with the modulus
@@ -13,6 +15,8 @@ import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.ExistsRayArtin
 The modulus projection produces an embedding of realizations.  Normality
 upgrades that embedding to literal inclusion in the fixed separable closure.
 -/
+
+public section
 
 open scoped NumberField
 

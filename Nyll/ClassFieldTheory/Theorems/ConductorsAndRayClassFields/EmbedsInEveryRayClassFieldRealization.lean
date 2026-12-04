@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.EmbedsInRayClassField
-import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassFieldModulusMonotone
-import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassFieldReciprocity
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.EmbedsInRayClassField
+public import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassFieldModulusMonotone
+public import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassFieldReciprocity
 
 /-!
 # Independence of the ray class field realization
@@ -15,6 +17,8 @@ The existential definition of `EmbedsInRayClassField` is independent of
 which Frobenius-normalized realization is chosen.  It does not assert
 uniqueness of the embedding itself.
 -/
+
+public section
 
 open scoped NumberField
 

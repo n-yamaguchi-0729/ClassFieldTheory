@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.Core
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.Core
 
 /-!
 # Finite-place Artin quotients
@@ -16,6 +18,8 @@ codomain and applying the first isomorphism theorem therefore
 identifies the concrete local norm quotient with the decomposition
 group.
 -/
+
+@[expose] public section
 
 open scoped NumberField
 

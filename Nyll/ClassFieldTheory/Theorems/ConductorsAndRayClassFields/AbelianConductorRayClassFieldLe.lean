@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.IsAbelianConductor
-import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.IsAbelianConductor
+public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization
 
 /-!
 # The conductor of a ray class field
@@ -13,6 +15,8 @@ import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFie
 The conductor of the ray class field for a modulus `m` is bounded above by
 `m`. Equality need not hold: a modulus may contain redundant conditions.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

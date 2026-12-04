@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.GlobalHilbertPairingProperties
-import Nyll.ClassFieldTheory.Theorems.HilbertSymbols.HilbertProductFormula
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.GlobalHilbertPairingProperties
+public import Nyll.ClassFieldTheory.Theorems.HilbertSymbols.HilbertProductFormula
 
 /-!
 # Finite support of every local Hilbert-pairing family
@@ -16,6 +18,8 @@ finite support of one constructed family transfers to every family satisfying
 the local Hilbert-pairing laws.  No product-formula assumption is made about
 the family being studied.
 -/
+
+public section
 
 open scoped NumberField
 open NumberField IsDedekindDomain

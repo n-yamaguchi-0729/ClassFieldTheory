@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HasseArf.LowerRamificationGroup
+public import Nyll.ClassFieldTheory.Definitions.HasseArf.LowerRamificationGroup
 
 /-!
 # The zeroth lower group is the inertia group
@@ -13,6 +15,8 @@ Mathlib defines inertia through the action on the residue field.  The
 valuation-subring definition of `G₀` uses the equivalent condition that
 every difference `σ • x - x` belongs to the maximal ideal.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

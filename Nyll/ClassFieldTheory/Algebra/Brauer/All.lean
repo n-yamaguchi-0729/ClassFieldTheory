@@ -12,6 +12,7 @@ public import Nyll.ClassFieldTheory.Algebra.Brauer.CyclicRestriction
 public import Nyll.ClassFieldTheory.Algebra.Brauer.DiscreteRelative
 public import Nyll.ClassFieldTheory.Algebra.Brauer.EmbeddedInflation
 public import Nyll.ClassFieldTheory.Algebra.Brauer.FiniteBaseChange
+public import Nyll.ClassFieldTheory.Algebra.Brauer.FiniteField
 public import Nyll.ClassFieldTheory.Algebra.Brauer.FiniteInflation
 public import Nyll.ClassFieldTheory.Algebra.Brauer.FiniteInflationExactness
 public import Nyll.ClassFieldTheory.Algebra.Brauer.FiniteRepresentative

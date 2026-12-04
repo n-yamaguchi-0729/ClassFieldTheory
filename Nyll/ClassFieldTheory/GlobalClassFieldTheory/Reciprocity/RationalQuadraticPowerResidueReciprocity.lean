@@ -1,19 +1,21 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Completion.FinitePlaceModel
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.PowerResidueReciprocity
-import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicCompletionComparison
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.QuadraticReciprocity
-import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Rational
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.CyclotomicNorm.PrincipalUnits
-import Nyll.GaloisCohomology.Kummer.Concrete.RootCharacters
-import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.PadicField
-import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.Filtration
-import Nyll.ValuedFieldTheory.Valuation.LocalRingEquiv
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Completion.FinitePlaceModel
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.PowerResidueReciprocity
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicCompletionComparison
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.QuadraticReciprocity
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Rational
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.CyclotomicNorm.PrincipalUnits
+public import Nyll.GaloisCohomology.Kummer.Concrete.RootCharacters
+public import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.PadicField
+public import Nyll.ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.Filtration
+public import Nyll.ValuedFieldTheory.Valuation.LocalRingEquiv
 
 /-!
 # Rational quadratic reciprocity from global class field theory
@@ -21,6 +23,8 @@ import Nyll.ValuedFieldTheory.Valuation.LocalRingEquiv
 The dyadic correction specializes power-residue reciprocity over `ℚ` and
 derives Gauss's quadratic reciprocity law.
 -/
+
+@[expose] public section
 
 open scoped BigOperators NumberField NumberTheorySymbols ValuativeRel WithZero
 open NumberField IsDedekindDomain
@@ -43,7 +47,9 @@ open LocalFieldTheory.IsNonarchimedeanLocalField
 /-- The rational prime above two, used throughout the dyadic specialization. -/
 def rationalTwoPrime : Nat.Primes := ⟨2, Nat.prime_two⟩
 
-private noncomputable def rationalTwoAdicCompletionToIndexedPadic :
+/-- The valuation completion at the rational prime above two is the p-adic field
+indexed by that prime. -/
+noncomputable def rationalTwoAdicCompletionToIndexedPadic :
     (RayClass.rationalPrime rationalTwoPrime).adicCompletion ℚ ≃+*
       ℚ_[Rat.HeightOneSpectrum.primesEquiv
         (RayClass.rationalPrime rationalTwoPrime)] :=

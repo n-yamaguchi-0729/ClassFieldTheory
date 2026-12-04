@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HasseArf.LowerRamificationGroup
+public import Nyll.ClassFieldTheory.Definitions.HasseArf.LowerRamificationGroup
 
 /-!
 # Normality of lower ramification groups
@@ -13,6 +15,8 @@ Every level of the lower ramification filtration is normal in the
 decomposition group: conjugation preserves the maximal-ideal powers that
 define the filtration.
 -/
+
+public section
 
 namespace ClassFieldTheory
 

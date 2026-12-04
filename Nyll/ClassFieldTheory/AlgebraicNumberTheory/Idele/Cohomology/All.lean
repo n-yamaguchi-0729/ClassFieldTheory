@@ -12,5 +12,6 @@ public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.Princ
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.HerbrandExactSequence
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.All
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SupportedBridge
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.StandardHerbrand
 
 /-! # Cohomology of ideles and supported local decompositions -/

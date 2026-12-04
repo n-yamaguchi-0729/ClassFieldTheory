@@ -1,20 +1,22 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.CoefficientEquation
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.DegreeStabilization
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.Intertwiner
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.LinearTerm
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.RecursiveCoefficient
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.RecursiveCorrection
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.RecursiveIntertwiner
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.Reduction
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.Series
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.StandardFormalGroup
-import Nyll.ClassFieldTheory.LubinTate.FormalModule.StandardSeries
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.CoefficientEquation
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.DegreeStabilization
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.Intertwiner
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.LinearTerm
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.RecursiveCoefficient
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.RecursiveCorrection
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.RecursiveIntertwiner
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.Reduction
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.Series
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.StandardFormalGroup
+public import Nyll.ClassFieldTheory.LubinTate.FormalModule.StandardSeries
 
 /-!
 # Lubin--Tate formal modules

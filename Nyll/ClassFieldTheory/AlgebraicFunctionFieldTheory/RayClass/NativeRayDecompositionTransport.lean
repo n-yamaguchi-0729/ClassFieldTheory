@@ -1,10 +1,12 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.LocalRayDecomposition
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.LocalRayDecomposition
 
 /-!
 # Transport from the original normalization decomposition groups
@@ -17,25 +19,21 @@ closed-local-image correspondence needed for multiplicative reconstruction.
 No local multiplicative map or Artin compatibility square is an input.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open AlgebraicCurve LocalClassFieldTheory EtaleFundamentalGroups.Inertia
 
 namespace FunctionField.RayClass
 
+attribute [local instance] FunctionField.placeAmbientAlgebra FunctionField.placeAmbientTower
+
 section NativeMap
 
 variable {k K : Type*} [Field k] [Finite k] [Field K] [Algebra k K]
     [Algebra (RatFunc k) K] [IsScalarTower k (RatFunc k) K]
     [FunctionField k K] [HasPrincipalDivisors k K]
-
-private local instance normalizationAmbientAlgebra (v : Place k K) :
-    Algebra v.toValuationSubring (SeparableClosure K) :=
-  Algebra.ofSubsemiring v.toValuationSubring
-
-private local instance normalizationAmbientTower (v : Place k K) :
-    IsScalarTower v.toValuationSubring K (SeparableClosure K) :=
-  IsScalarTower.of_algebraMap_eq (fun _ => rfl)
 
 /-- The original decomposition inclusion in the actual ray-Artin quotient. -/
 def normalizationRayQuotientMap (m : Modulus k K) (v : Place k K)
@@ -56,8 +54,6 @@ theorem normalizationRayQuotientMap_apply (m : Modulus k K) (v : Place k K)
         (localAbsoluteAbelianizationQuotientMap K d.val) := rfl
 
 end NativeMap
-
-attribute [local instance] normalizationAmbientAlgebra normalizationAmbientTower
 
 section Transport
 

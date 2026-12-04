@@ -26,8 +26,8 @@ Let K be a number field.
 
 | Result | Mathematical content |
 | --- | --- |
-| [Finite abelian reciprocity](Nyll/ClassFieldTheory/Theorems/GlobalClassFieldTheory/FiniteAbelianGlobalReciprocity.lean#L35) | Each finite abelian extension L/K admits a modulus and a surjective ray-class Artin map to Gal(L/K), sending prime classes away from the modulus to arithmetic Frobenius. |
-| [Class-field existence](Nyll/ClassFieldTheory/Theorems/ConductorsAndRayClassFields/RayClassSubgroupExistence.lean#L29) | Every subgroup of a ray class group is the kernel of the Frobenius-normalized Artin map of a finite abelian extension. |
+| [Finite abelian reciprocity](Nyll/ClassFieldTheory/Theorems/GlobalClassFieldTheory/FiniteAbelianGlobalReciprocity.lean#L39) | Each finite abelian extension L/K admits a modulus and a surjective ray-class Artin map to Gal(L/K), sending prime classes away from the modulus to arithmetic Frobenius. |
+| [Class-field existence](Nyll/ClassFieldTheory/Theorems/ConductorsAndRayClassFields/RayClassSubgroupExistence.lean#L33) | Every subgroup of a ray class group is the kernel of the Frobenius-normalized Artin map of a finite abelian extension. |
 
 ### Global class field theory: function fields
 
@@ -36,7 +36,7 @@ Let K be a function field in one variable over a finite field k.
 | Result | Mathematical content |
 | --- | --- |
 | [Finite abelian reciprocity](Nyll/ClassFieldTheory/Theorems/FunctionField/FiniteReciprocity.lean#L75) | For each finite abelian extension L/K, the Artin map identifies C_K / N(C_L) with Gal(L/K), where C denotes the idèle class group. |
-| [Class-field existence and uniqueness](Nyll/ClassFieldTheory/Theorems/FunctionField/ClassField.lean#L66) | Every open finite-index subgroup of C_K in its usual topology is the norm subgroup of a unique finite abelian extension in a fixed separable closure. |
+| [Class-field existence and uniqueness](Nyll/ClassFieldTheory/Theorems/FunctionField/ClassField.lean#L70) | Every open finite-index subgroup of C_K in its usual topology is the norm subgroup of a unique finite abelian extension in a fixed separable closure. |
 <!-- nyll-publication:cft-main-results:end -->
 
 ## Choose an entry point

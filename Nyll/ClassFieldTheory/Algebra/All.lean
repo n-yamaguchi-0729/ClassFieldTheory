@@ -35,6 +35,7 @@ public import Nyll.ClassFieldTheory.Algebra.IntermediateFieldRingEquivOrderIso
 
 public import Nyll.ClassFieldTheory.Algebra.FrobeniusRestriction
 public import Nyll.ClassFieldTheory.Algebra.Brauer.All
+public import Nyll.ClassFieldTheory.Algebra.CyclicGeneratorLift
 
 /-!
 Aggregate of the modules and subdirectories in ClassFieldTheory.Algebra.

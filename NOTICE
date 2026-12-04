@@ -851,6 +851,7 @@ Nyll/AlgebraicCurves/Places/RingEquiv.lean
 Nyll/AlgebraicCurves/Places/Taylor/UniquePDigitsTranscendental.lean
 Nyll/AlgebraicCurves/Places/ValuationRings/BasicValuationSubringFiniteDimensional.lean
 Nyll/AlgebraicCurves/Places/ValuationRings/BasicValuationSubringSeparable.lean
+Nyll/AlgebraicCurves/Places/ValuationRings/EqComapToValuationSubringEq.lean
 Nyll/AlgebraicCurves/Places/ValuationRings/IsRationalRangeStalkSectionEq.lean
 Nyll/AlgebraicCurves/Places/ValuationRings/OrdEqNegLogValuationSubringEq.lean
 Nyll/AlgebraicCurves/Places/ValuationRings/OverDVR.lean

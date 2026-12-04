@@ -1,16 +1,18 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.MaximalKummerNorm
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.CyclotomicKummerDescent
-import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ConcreteReciprocityTransport
-import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.NormTopology
-import Nyll.ValuedFieldTheory.LocalField.GroupTheory.PowerIndex
-import Nyll.GaloisCohomology.Kummer.Concrete.LocalMaximalKummerExtension
-import Nyll.GaloisCohomology.Kummer.Concrete.MaximalKummerSubgroup
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.MaximalKummerNorm
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.CyclotomicKummerDescent
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ConcreteReciprocityTransport
+public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.NormTopology
+public import Nyll.ValuedFieldTheory.LocalField.GroupTheory.PowerIndex
+public import Nyll.GaloisCohomology.Kummer.Concrete.LocalMaximalKummerExtension
+public import Nyll.GaloisCohomology.Kummer.Concrete.MaximalKummerSubgroup
 
 /-!
 # Kummer criteria for openness in the norm topology
@@ -21,6 +23,8 @@ gives `Kˣⁿ ≤ H`; the maximal Kummer extension constructed above has norm
 group exactly `Kˣⁿ`.  Hence `H`, transported to the coefficient
 group, is open for the norm topology.
 -/
+
+public section
 
 noncomputable section
 

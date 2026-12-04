@@ -1,11 +1,13 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Completion.SplitGenerator
-import Nyll.GaloisCohomology.ArtinSchreier.RootCharacter
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Completion.SplitGenerator
+public import Nyll.GaloisCohomology.ArtinSchreier.RootCharacter
 
 /-!
 # Splitting an Artin–Schreier extension in a completion
@@ -14,6 +16,8 @@ Two Artin–Schreier roots differ by an element of the prime field.
 A root in the base completion therefore places the actual generating root
 in that completion. The completed degree is one and its norm is onto.
 -/
+
+public section
 
 noncomputable section
 open AlgebraicCurve

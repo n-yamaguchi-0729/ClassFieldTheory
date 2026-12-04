@@ -41,3 +41,4 @@ public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.FiniteTensorIn
 public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.FiniteTensorInvariantRange
 public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.TensorDiagonalCoordinates
 public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.UnramifiedFinitePlaceIntegralBlockH2
+public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.Brauer.CompletedTensorBrauerMap

@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.KummerAlgebra
-import Nyll.ClassFieldTheory.Theorems.HilbertSymbols.KummerAlgebraProductDecomposition
-import Nyll.ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace
+public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.KummerAlgebra
+public import Nyll.ClassFieldTheory.Theorems.HilbertSymbols.KummerAlgebraProductDecomposition
+public import Nyll.ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace
 
 /-!
 # Norm across the finite product of Kummer field factors
@@ -15,6 +17,8 @@ The algebra norm of a possibly reducible Kummer algebra is the product of
 the norms of its finite separable field factors. The factors may have
 different degrees; no factorwise norm-image assertion is made.
 -/
+
+public section
 
 noncomputable section
 

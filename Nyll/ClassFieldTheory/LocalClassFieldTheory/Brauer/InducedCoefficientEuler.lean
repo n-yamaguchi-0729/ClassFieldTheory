@@ -58,7 +58,7 @@ abbrev finiteStageIntegralCoefficient {k : Type*} [Ring k] {V : Type u} [AddComm
   TopRep.res (r).toMonoidHom (discreteCoefficientTopRep ℤ Q (Rep.of ρ.underlyingIntegral))
 
 /-- The one-dimensional action of a scalar character on its coefficient field. -/
-def scalarCharacterRepresentation {k H : Type u} [Field k] [Group H]
+def scalarCharacterRepresentation {k H : Type*} [Field k] [Group H]
     (χ : H →* k) : Representation k H k :=
   (Algebra.lsmul k k k).toMonoidHom.comp χ
 

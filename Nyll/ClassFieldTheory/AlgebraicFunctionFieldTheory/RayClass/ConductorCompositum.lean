@@ -1,12 +1,14 @@
+module
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.NormCompositum
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.Conductor
-import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.ExtensionConductor
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.GlobalClassFields.NormCompositum
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.Conductor
+public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.RayClass.ExtensionConductor
 
 /-!
 # Conductors of composita of finite abelian extensions
@@ -15,6 +17,8 @@ The actual compositum norm group is the intersection of the two norm groups.
 The least effective conductor of that intersection is their componentwise
 maximum. No existence theorem for arbitrary class fields is needed.
 -/
+
+public section
 
 noncomputable section
 
