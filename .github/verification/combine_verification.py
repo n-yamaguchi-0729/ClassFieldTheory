@@ -17,6 +17,7 @@ import verify
 
 PHASE_STAGES = {
     "proof": ["build", "inventory", "selection", "export", "coverage", "nanoda"],
+    "proof-module": ["build", "inventory", "selection", "export", "coverage", "nanoda", "module-replay"],
     "replay": ["build", "inventory", "selection", "replay-compile", "replay-link", "replay"],
 }
 
@@ -70,7 +71,7 @@ def phase_evidence(directory, phase, root, commit, run_id):
             artifact = Path(artifact).resolve()
             verify.require(artifact.is_relative_to(directory), "Artifact outside phase directory")
             # This was checked and hashed by the successful proof job; avoid multi-GB upload.
-            if phase == "proof" and artifact == directory / "selected.ndjson":
+            if phase in ("proof", "proof-module") and artifact == directory / "selected.ndjson":
                 continue
             verify.require(artifact.is_file() and verify.digest(artifact) == sha,
                            "Stage artifact changed: " + str(artifact))
@@ -120,17 +121,39 @@ def finalize_proof(proof, root, commit, run_id):
     return final
 
 
+def finalize_module_replay(proof, root, commit, run_id):
+    verify.require(run_id and commit, "Missing workflow identity")
+    root, proof = root.resolve(), proof.resolve()
+    verify.require(not (proof / "final.json").exists(), "Aggregate receipt already exists")
+    pf, inputs = phase_evidence(proof, "proof-module", root, commit, run_id)
+    result = verify.check_module_replay((proof / "module-replay.log").read_text(),
+                                        set(inputs["moduleManifest"]["moduleRows"]))
+    final = {
+        "passed": True, "exitCode": 0, "status": "finished", "phase": "proof-module",
+        "completedUtc": verify.utc(), "repositoryCommit": commit, "workflowRun": run_id,
+        "safeSelectedDeclarations": pf["safeSelectedDeclarations"], "stages": pf["stages"],
+        "officialKernelReplay": "module-local", "moduleReplay": result,
+        "phaseEvidenceSha256": {str(proof / "phase-final.json"): verify.digest(proof / "phase-final.json")},
+    }
+    verify.write_json(proof / "final.json", final)
+    return final
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("proof", "package-root"):
         parser.add_argument("--" + arg, required=True, type=Path)
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--proof-only", action="store_true")
+    parser.add_argument("--require-module-replay", action="store_true")
     args = parser.parse_args()
-    if args.proof_only == (args.replay is not None):
-        parser.error("Specify exactly one of --proof-only or --replay")
+    if sum([args.proof_only, args.require_module_replay, args.replay is not None]) != 1:
+        parser.error("Specify exactly one verification policy")
     commit = subprocess.check_output(["git", "-C", str(args.package_root), "rev-parse", "HEAD"], text=True).strip()
-    if args.proof_only:
+    if args.require_module_replay:
+        finalize_module_replay(args.proof, args.package_root, commit, os.environ.get("GITHUB_RUN_ID"))
+        print("PASS: NanoDa, complete proof audit and exact per-module official Lean replay")
+    elif args.proof_only:
         finalize_proof(args.proof, args.package_root, commit, os.environ.get("GITHUB_RUN_ID"))
         print("PASS: NanoDa and complete proof audit; official kernel replay not run")
     else:

@@ -212,5 +212,15 @@ class PhaseTests(unittest.TestCase):
                     self.assertEqual(commands["replay-compile"][-1], str(verify.HERE / "ReplayKernel.lean"))
                     self.assertEqual(commands["replay-link"][0], str(pipeline.leanc))
 
+class ModuleReplayTests(unittest.TestCase):
+    def test_exact_replay_module_set(self):
+        expected = {"Nyll", "Nyll.A"}
+        valid = "replaying Nyll\nreplaying Nyll.A\n"
+        self.assertEqual(verify.check_module_replay(valid, expected)["moduleCount"], 2)
+        for bad in ("", valid + "replaying Nyll.A\n", valid.replace("Nyll.A", "Nyll.B")):
+            with self.assertRaises(verify.VerificationError):
+                verify.check_module_replay(bad, expected)
+
+
 if __name__ == '__main__':
     unittest.main()

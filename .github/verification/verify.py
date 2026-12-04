@@ -251,6 +251,14 @@ def export_coverage(exported, inventory, selectors):
             "metadata": metadata, "lines": lines}
 
 
+def check_module_replay(text, expected):
+    actual = re.findall(r"^replaying (\S+)$", text, re.MULTILINE)
+    require(expected and len(actual) == len(expected) and set(actual) == set(expected),
+            "Official leanchecker did not report the exact project module set")
+    return {"officialModuleReplay": "PASS", "moduleCount": len(actual),
+            "importsRecheckedFromEmpty": False}
+
+
 class Pipeline:
     def __init__(self, args):
         self.args = args
@@ -302,6 +310,10 @@ class Pipeline:
         prefix = Path(self.capture(["lake", "env", "lean", "--print-prefix"])).resolve()
         self.lean = prefix / "bin/lean"
         self.leanc = prefix / "bin/leanc"
+        if self.args.phase == "proof-module":
+            self.leanchecker = prefix / "bin/leanchecker"
+            require(self.leanchecker.is_file(), "Missing official Lean checker")
+            self.paths.append(self.leanchecker)
         require(self.lean.is_file(), "Missing active Lean executable")
         self.paths += [self.lean, self.leanc, prefix / "src/lean/Lean/Replay.lean"]
         # Bind the bundled compiler/linker, headers and native libraries used to
@@ -506,7 +518,7 @@ class Pipeline:
                        artifacts=[self.out / n for n in INVENTORY_FILES])
             self.stage("selection", validate=self.select_union,
                        artifacts=[self.out / "safe-union.txt"])
-            if self.args.phase in ("all", "proof"):
+            if self.args.phase in ("all", "proof", "proof-module"):
                 search = self.capture(["lake", "env", "printenv", "LEAN_PATH"])
                 self.exported = self.out / "selected.ndjson"
                 export_env = {"LEAN_PATH": search + os.pathsep + str(self.export_core_dir)}
@@ -536,13 +548,20 @@ class Pipeline:
                            str(replay_c)], artifacts=[replay_binary])
                 self.stage("replay", ["lake", "env", str(replay_binary), *roots],
                            validate=self.check_replay)
+            if self.args.phase == "proof-module":
+                self.stage("module-replay", ["lake", "env", str(self.leanchecker), "-v", *roots],
+                           validate=lambda: check_module_replay(
+                               (self.out / "module-replay.log").read_text(),
+                               set(self.manifest["moduleRows"])))
             self.guard()
             self.check_physical_snapshot()
             expected = ["build", "inventory", "selection"]
-            if self.args.phase in ("all", "proof"):
+            if self.args.phase in ("all", "proof", "proof-module"):
                 expected += ["export", "coverage", "nanoda"]
             if self.args.phase in ("all", "replay"):
                 expected += ["replay-compile", "replay-link", "replay"]
+            if self.args.phase == "proof-module":
+                expected += ["module-replay"]
             require([r["stage"] for r in self.stages] == expected
                     and all(r["passed"] for r in self.stages), "Missing mandatory successful stage")
             final.update(passed=self.args.phase == "all", phasePassed=True,
@@ -564,7 +583,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("package-root", "manifest", "output", "exporter-checkout", "nanoda-checkout", "nanoda-binary"):
         parser.add_argument("--" + flag, type=Path, required=True)
-    parser.add_argument("--phase", choices=("all", "proof", "replay"), default="all",
+    parser.add_argument("--phase", choices=("all", "proof", "proof-module", "replay"), default="all",
                         help="Partial phases require the combined verification gate.")
     args = parser.parse_args(argv)
     try:
