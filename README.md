@@ -122,8 +122,9 @@ lake --wfail build
 ## Verification
 
 [CI](.github/workflows/lean.yml) checks the import closure, builds with
-warnings as errors, audits declarations, and verifies proofs with NanoDa
-and the Lean kernel. The [public API contract](.github/verification/main-declarations.json)
+warnings as errors, audits declarations, and verifies proofs with NanoDa.
+The normal Lean build checks proofs with the kernel; CI does not run a separate
+kernel replay. The [public API contract](.github/verification/main-declarations.json)
 checks the named declarations and their source modules.
 
 ## Authorship
