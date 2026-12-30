@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -183,7 +183,9 @@ theorem separableLocalUpperRamificationGroup_zero_eq_ker_residueDegree :
       let : IsIntegralClosure 𝒪[F] 𝒪[K] F := localCompleteDVF_integerRing_isIntegralClosure K F
       let : Module.Finite 𝒪[K] 𝒪[F] := localCompleteDVF_integerRing_moduleFinite K F
       let residue := galoisGroupResidueAlgEquivHomOfIsIntegralClosure K F
-      let : IsMulCommutative Gal(𝓀[F]/𝓀[K]) := inferInstance
+      have comm (k l : Type u) [Field k] [Field l] [Algebra k l] [Finite l] :
+          IsMulCommutative Gal(l/k) := inferInstance
+      let : IsMulCommutative Gal(𝓀[F]/𝓀[K]) := comm 𝓀[K] 𝓀[F]
       rw [localUpperRamificationGroup_zero_eq_residue_ker K F]
       exact Group.Abelianization.commutator_le_ker (residue.comp r) hσ
     exact hmap

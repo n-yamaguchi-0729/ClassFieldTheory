@@ -158,45 +158,41 @@ theorem augmentation_groupRingDelta (g : G) :
     augmentation G (groupRingDelta g) = 0 := by
   rw [groupRingDelta, map_sub, augmentation_single, augmentation_single, sub_self]
 
+open FreeAddCommGroup (freeAddCommGroupEquivAdditive)
+
 /-- The exponent-sum vector of a free word. -/
 def wordExponent {X : Type*} (w : FreeGroup X) : X →₀ ℤ :=
-  FreeAbelianGroup.toFinsupp
-    (Additive.ofMul (Group.Abelianization.of w))
+  FreeAddCommGroup.toFinsupp
+    (freeAddCommGroupEquivAdditive.symm (Additive.ofMul (Group.Abelianization.of w)))
 
 @[simp]
 theorem wordExponent_one {X : Type*} :
     wordExponent (1 : FreeGroup X) = 0 := by
-  exact map_zero FreeAbelianGroup.toFinsupp
+  unfold wordExponent
+  rw [map_one]
+  change FreeAddCommGroup.toFinsupp (freeAddCommGroupEquivAdditive.symm
+    (0 : Additive (FreeCommGroup X))) = 0
+  rw [map_zero, map_zero]
 
 @[simp]
 theorem wordExponent_of {X : Type*} (x : X) :
-    wordExponent (FreeGroup.of x) =
-      Finsupp.single x 1 := by
-  exact FreeAbelianGroup.toFinsupp_of x
+    wordExponent (FreeGroup.of x) = Finsupp.single x 1 := by
+  change FreeAddCommGroup.toFinsupp
+    (freeAddCommGroupEquivAdditive.symm (Additive.ofMul (FreeCommGroup.of x))) = _
+  rw [FreeAddCommGroup.freeAddCommGroupEquivAdditive_symm_ofMul_of,
+    FreeAddCommGroup.toFinsupp_of]
 
 @[simp]
 theorem wordExponent_inv {X : Type*} (w : FreeGroup X) :
     wordExponent w⁻¹ = -wordExponent w := by
-  change
-    FreeAbelianGroup.toFinsupp
-        (-Additive.ofMul (Group.Abelianization.of w)) =
-      -FreeAbelianGroup.toFinsupp
-        (Additive.ofMul (Group.Abelianization.of w))
-  exact map_neg FreeAbelianGroup.toFinsupp _
+  unfold wordExponent
+  erw [map_inv, ofMul_inv, map_neg, map_neg]
 
 @[simp]
 theorem wordExponent_mul {X : Type*} (u v : FreeGroup X) :
-    wordExponent (u * v) =
-      wordExponent u + wordExponent v := by
-  change
-    FreeAbelianGroup.toFinsupp
-        (Additive.ofMul (Group.Abelianization.of u) +
-          Additive.ofMul (Group.Abelianization.of v)) =
-      FreeAbelianGroup.toFinsupp
-          (Additive.ofMul (Group.Abelianization.of u)) +
-        FreeAbelianGroup.toFinsupp
-          (Additive.ofMul (Group.Abelianization.of v))
-  exact map_add FreeAbelianGroup.toFinsupp _ _
+    wordExponent (u * v) = wordExponent u + wordExponent v := by
+  unfold wordExponent
+  erw [map_mul, ofMul_mul, map_add, map_add]
 
 /-- A right Fox expansion of a free word, together with the fact that the
 augmentation of each coefficient is the corresponding exponent sum.
@@ -254,7 +250,7 @@ theorem exists_rightFoxExpansion
         by_cases hxi : x = i
         · subst i
           rw [Pi.single_eq_same, map_neg, augmentation_single,
-            wordExponent_inv, wordExponent_of, Finsupp.neg_apply, Finsupp.single_eq_same]
+            wordExponent_inv, wordExponent_of, neg_apply, Finsupp.single_eq_same]
         · rw [Pi.single_eq_of_ne (Ne.symm hxi), map_zero,
             wordExponent_inv]
           change 0 = -(wordExponent (FreeGroup.of x) i)
@@ -281,17 +277,20 @@ theorem exists_rightFoxExpansion
 /-- The map on free abelianizations induced by a free presentation. -/
 def presentationMap
     {X : Type*} (φ : FreeGroup X →* G) :
-    FreeAbelianGroup X →+
+    FreeAddCommGroup X →+
       Additive (Group.Abelianization G) :=
-  (Group.Abelianization.map φ).toAdditive
+  (Group.Abelianization.map φ).toAdditive.comp freeAddCommGroupEquivAdditive.toAddMonoidHom
 
 @[simp]
 theorem presentationMap_of
     {X : Type*} (φ : FreeGroup X →* G) (x : X) :
-    presentationMap φ (FreeAbelianGroup.of x) =
+    presentationMap φ (FreeAddCommGroup.of x) =
       Additive.ofMul
         (Group.Abelianization.of (φ (FreeGroup.of x))) :=
-  rfl
+  by
+    unfold presentationMap
+    erw [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
+      FreeAddCommGroup.freeAddCommGroupEquivAdditive_of]
 
 theorem presentationMap_surjective
     {X : Type*} (φ : FreeGroup X →* G)
@@ -299,26 +298,28 @@ theorem presentationMap_surjective
     Function.Surjective (presentationMap φ) := by
   change
     ∀ a : Group.Abelianization G,
-      ∃ b : FreeAbelianGroup X,
+      ∃ b : FreeAddCommGroup X,
         presentationMap φ b = Additive.ofMul a
   intro a
   refine QuotientGroup.induction_on a ?_
   intro g
   obtain ⟨w, rfl⟩ := hφ g
-  exact
-    ⟨Additive.ofMul (Group.Abelianization.of w), rfl⟩
+  refine ⟨freeAddCommGroupEquivAdditive.symm (Additive.ofMul (Group.Abelianization.of w)), ?_⟩
+  unfold presentationMap
+  erw [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.apply_symm_apply]
+  rfl
 
 /-- The same presentation map, regarded as a `ℤ`-linear map. -/
 def presentationLinearMap
     {X : Type*} (φ : FreeGroup X →* G) :
-    FreeAbelianGroup X →ₗ[ℤ]
+    FreeAddCommGroup X →ₗ[ℤ]
       Additive (Group.Abelianization G) :=
   (presentationMap φ).toIntLinearMap
 
 @[simp]
 theorem presentationLinearMap_apply
     {X : Type*} (φ : FreeGroup X →* G)
-    (a : FreeAbelianGroup X) :
+    (a : FreeAddCommGroup X) :
     presentationLinearMap φ a =
       presentationMap φ a :=
   rfl
@@ -330,7 +331,7 @@ theorem presentationKernel_finrank_eq
     (φ : FreeGroup X →* G)
     [FiniteIndex (commutator G)] :
     Module.finrank ℤ (presentationLinearMap φ).ker =
-      Module.finrank ℤ (FreeAbelianGroup X) := by
+      Module.finrank ℤ (FreeAddCommGroup X) := by
   let : Fintype (Group.Abelianization G) :=
     (commutator G).fintypeQuotientOfFiniteIndex
   let f := presentationLinearMap φ
@@ -349,21 +350,21 @@ theorem presentationKernel_finrank_eq
     Module.finrank_eq_zero_iff_isTorsion.mpr ht
   have hzero :
       Module.finrank ℤ
-          ((FreeAbelianGroup X) ⧸ f.ker) = 0 :=
+          ((FreeAddCommGroup X) ⧸ f.ker) = 0 :=
     e.finrank_eq.trans hrange
   change
     Module.finrank ℤ f.ker =
-      Module.finrank ℤ (FreeAbelianGroup X)
+      Module.finrank ℤ (FreeAddCommGroup X)
   have hrank := f.ker.finrank_quotient_add_finrank
   calc
     Module.finrank ℤ f.ker =
         0 + Module.finrank ℤ f.ker := by
           rw [zero_add]
     _ = Module.finrank ℤ
-          ((FreeAbelianGroup X) ⧸ f.ker) +
+          ((FreeAddCommGroup X) ⧸ f.ker) +
         Module.finrank ℤ f.ker := by
           rw [hzero]
-    _ = Module.finrank ℤ (FreeAbelianGroup X) :=
+    _ = Module.finrank ℤ (FreeAddCommGroup X) :=
       hrank
 
 /-- A basis of the relation lattice, indexed by the generators. -/
@@ -373,7 +374,7 @@ noncomputable def relationBasis
     [FiniteIndex (commutator G)] :
     Module.Basis X ℤ (presentationLinearMap φ).ker :=
   Submodule.smithNormalFormBotBasis
-    (FreeAbelianGroup.basis X)
+    (FreeAddCommGroup.basis X)
     (presentationKernel_finrank_eq φ)
 
 /-- Every vector in the relation lattice is represented by an actual
@@ -387,29 +388,22 @@ theorem exists_relationWord
     (m : (presentationLinearMap φ).ker) :
     ∃ r : FreeGroup X,
       φ r = 1 ∧
-      Additive.ofMul (Group.Abelianization.of r) =
-        (m : FreeAbelianGroup X) := by
+      freeAddCommGroupEquivAdditive.symm (Additive.ofMul (Group.Abelianization.of r)) =
+        (m : FreeAddCommGroup X) := by
   obtain ⟨w, hw⟩ :=
     QuotientGroup.mk'_surjective
       (commutator (FreeGroup X))
-      (Additive.toMul (m : FreeAbelianGroup X))
-  have hw' :
-      Additive.ofMul (Group.Abelianization.of w) =
-        (m : FreeAbelianGroup X) :=
+      (Additive.toMul (freeAddCommGroupEquivAdditive (m : FreeAddCommGroup X)))
+  have hw' : Additive.ofMul (Group.Abelianization.of w) =
+      freeAddCommGroupEquivAdditive (m : FreeAddCommGroup X) :=
     congrArg Additive.ofMul hw
   have habAdd :
       Additive.ofMul
           (Group.Abelianization.of (φ w)) = 0 := by
-    calc
-      Additive.ofMul
-          (Group.Abelianization.of (φ w)) =
-          presentationLinearMap φ
-            (Additive.ofMul
-              (Group.Abelianization.of w)) := rfl
-      _ = presentationLinearMap φ
-            (m : FreeAbelianGroup X) := by
-              rw [hw']
-      _ = 0 := m.property
+    change (Group.Abelianization.map φ).toAdditive
+      (Additive.ofMul (Group.Abelianization.of w)) = 0
+    rw [hw']
+    exact m.property
   have hab :
       Group.Abelianization.of (φ w) = 1 := by
     exact congrArg Additive.toMul habAdd
@@ -434,8 +428,10 @@ theorem exists_relationWord
   refine ⟨w * c, ?_, ?_⟩
   · rw [map_mul, hcφ]
     exact mul_inv_cancel _
-  · rw [map_mul, ofMul_mul, hw', hcAb, ofMul_one]
-    exact add_zero _
+  · erw [map_mul, ofMul_mul, hw', hcAb]
+    change freeAddCommGroupEquivAdditive.symm
+      (freeAddCommGroupEquivAdditive (m : FreeAddCommGroup X) + 0) = _
+    erw [add_zero, AddEquiv.symm_apply_apply]
 
 /-- The group-ring map induced by abelianization. -/
 def abelianizationRingMap :
@@ -560,7 +556,7 @@ theorem ideal_mul_mem_mixed_of_abelianizationRingMap_eq_zero
               MonoidAlgebra.single r 1 *
                 (MonoidAlgebra.single (r⁻¹ * g) 1 -
                   MonoidAlgebra.single 1 1)
-          simp [mul_sub]
+          simp only [mul_sub, MonoidAlgebra.single_mul_single, mul_inv_cancel_left, mul_one]
         rw [hfactor, ← mul_assoc]
         apply AddSubgroup.subset_closure
         refine
@@ -652,11 +648,11 @@ theorem relationWord_map (j : X) :
 
 omit [DecidableEq X] in
 theorem relationWord_abelianization (j : X) :
-    Additive.ofMul
-        (Group.Abelianization.of (relationWord φ hφ j)) =
+    freeAddCommGroupEquivAdditive.symm
+        (Additive.ofMul (Group.Abelianization.of (relationWord φ hφ j))) =
       ((relationBasis φ j :
         (presentationLinearMap φ).ker) :
-          FreeAbelianGroup X) :=
+          FreeAddCommGroup X) :=
   (exists_relationWord φ hφ
     (relationBasis φ j)).choose_spec.2
 
@@ -694,10 +690,10 @@ omit [DecidableEq X] in
 theorem augmentation_foxCoefficient_eq_repr
     (i j : X) :
     augmentation G (foxCoefficient φ hφ i j) =
-      (FreeAbelianGroup.basis X).repr
+      (FreeAddCommGroup.basis X).repr
         (((relationBasis φ j :
           (presentationLinearMap φ).ker) :
-            FreeAbelianGroup X)) i := by
+            FreeAddCommGroup X)) i := by
   rw [augmentation_foxCoefficient]
   unfold wordExponent
   rw [relationWord_abelianization]
@@ -757,14 +753,15 @@ theorem abelianizationRingMap_foxAdjugateCoefficient
         ∑ j : X,
           foxMatrix φ hφ i j *
             (foxMatrix φ hφ).adjugate j k := by
-      simp [foxAdjugateCoefficient, foxMatrix]
+      simp only [foxAdjugateCoefficient, map_sum, map_mul,
+        abelianizationRingMap_adjugateCoefficientLift, foxMatrix]
     _ = ((foxMatrix φ hφ) *
           (foxMatrix φ hφ).adjugate) i k := by
       rw [Matrix.mul_apply]
     _ = if i = k then
           (foxMatrix φ hφ).det else 0 := by
       rw [Matrix.mul_adjugate]
-      simp [Matrix.one_apply]
+      simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
 
 theorem foxAdjugate_relation (k : X) :
     ∑ i : X,
@@ -959,11 +956,11 @@ theorem single_mul_foxMatrix_det
 theorem augmentation_foxMatrix_det :
     augmentation (Group.Abelianization G)
         (foxMatrix φ hφ).det =
-      (FreeAbelianGroup.basis X).det
+      (FreeAddCommGroup.basis X).det
         (fun j : X =>
           (((relationBasis φ j :
             (presentationLinearMap φ).ker) :
-              FreeAbelianGroup X))) := by
+              FreeAddCommGroup X))) := by
   calc
     augmentation (Group.Abelianization G)
         (foxMatrix φ hφ).det =
@@ -973,16 +970,17 @@ theorem augmentation_foxMatrix_det :
       RingHom.map_det
         (augmentation (Group.Abelianization G))
         (foxMatrix φ hφ)
-    _ = (FreeAbelianGroup.basis X).det
+    _ = (FreeAddCommGroup.basis X).det
         (fun j : X =>
           (((relationBasis φ j :
             (presentationLinearMap φ).ker) :
-              FreeAbelianGroup X))) := by
+              FreeAddCommGroup X))) := by
       rw [Module.Basis.det_apply]
       congr 1
       ext i j
-      simp [foxMatrix, Module.Basis.toMatrix_apply,
-        augmentation_foxCoefficient_eq_repr]
+      simp only [RingHom.mapMatrix_apply, Matrix.map_apply, foxMatrix,
+        augmentation_abelianizationRingMap, augmentation_foxCoefficient_eq_repr,
+        Module.Basis.toMatrix_apply]
 
 theorem natAbs_augmentation_foxMatrix_det :
     Int.natAbs
@@ -992,16 +990,16 @@ theorem natAbs_augmentation_foxMatrix_det :
   rw [augmentation_foxMatrix_det]
   calc
     Int.natAbs
-        ((FreeAbelianGroup.basis X).det
+        ((FreeAddCommGroup.basis X).det
           (fun j : X =>
             (((relationBasis φ j :
               (presentationLinearMap φ).ker) :
-                FreeAbelianGroup X)))) =
+                FreeAddCommGroup X)))) =
         Nat.card
-          ((FreeAbelianGroup X) ⧸
+          ((FreeAddCommGroup X) ⧸
             (presentationLinearMap φ).ker) :=
       Submodule.natAbs_det_basis_change
-        (FreeAbelianGroup.basis X)
+        (FreeAddCommGroup.basis X)
         (presentationLinearMap φ).ker
         (relationBasis φ)
     _ = Nat.card
@@ -1026,7 +1024,8 @@ theorem augmentation_groupNormElement
     augmentation Q (groupNormElement Q) =
       Nat.card Q := by
   let := Fintype.ofFinite Q
-  simp [groupNormElement, Nat.card_eq_fintype_card]
+  simp only [groupNormElement, map_sum, augmentation_single, Finset.sum_const, Finset.card_univ,
+    Int.nsmul_eq_mul, mul_one, Nat.card_eq_fintype_card]
 
 /-- The image in the abelianized group ring of the sum of any left
 transversal is the norm element of the abelianization. -/
@@ -1043,7 +1042,7 @@ theorem abelianizationRingMap_transversalNormElement
   intro q _
   rw [abelianizationRingMap_single]
   congr 2
-  exact T.2.leftQuotientEquiv.symm_apply_apply q
+  exact T.property.leftQuotientEquiv.symm_apply_apply q
 
 /-- A left-translation invariant element of a finite group ring is a
 scalar multiple of the norm element. -/
@@ -1064,7 +1063,8 @@ theorem eq_coeff_one_smul_groupNormElement
     z.coeff q =
       z.coeff 1 * (groupNormElement Q).coeff q
   rw [hcoeff]
-  simp [groupNormElement]
+  simp only [groupNormElement, MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single,
+    FunLike.coe_sum, Finset.sum_apply, Finsupp.univ_sum_single_apply', mul_one]
 
 section PresentationNorm
 

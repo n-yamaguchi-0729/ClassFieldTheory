@@ -324,12 +324,12 @@ theorem arithmeticPrimeArtin_eq_arithmeticFrobeniusAt
       (K := K) (L := L) v hunramQ
   let : IsNonarchimedeanLocalField.IsUnramifiedValuedExtension C E := hChosen
   let vK := HeightOneSpectrum.adicAbv K v
-  let eD : HilbertRamification.absoluteValueDecompositionGroup K w₀.1 ≃*
+  let eD : HilbertRamification.absoluteValueDecompositionGroup K w₀.val ≃*
       (E ≃ₐ[C] E) :=
     HilbertRamification.decompositionGroupEquivAlgebraicLocalizationAut
       vK (RayClass.adicAbv_isNontrivial v) w₀
   let f : E ≃ₐ[C] E := arithmeticFrobeniusOfUnramifiedValuation C E
-  let δ : HilbertRamification.absoluteValueDecompositionGroup K w₀.1 :=
+  let δ : HilbertRamification.absoluteValueDecompositionGroup K w₀.val :=
     eD.symm f
   have heDδ : eD δ = f := eD.apply_symm_apply f
   have hδ : (δ : G) =

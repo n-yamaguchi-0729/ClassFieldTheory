@@ -40,7 +40,7 @@ theorem embedsInRayClassField_iff_every_realization
         Nonempty (L →ₐ[K] R.extension) := by
   constructor
   · rintro ⟨R₀, ⟨f⟩⟩ R
-    have hEq : R₀.extension.1 = R.extension.1 :=
+    have hEq : R₀.extension.val = R.extension.val :=
       le_antisymm
         (rayClassFieldRealization_mono_modulus le_rfl R₀ R)
         (rayClassFieldRealization_mono_modulus le_rfl R R₀)

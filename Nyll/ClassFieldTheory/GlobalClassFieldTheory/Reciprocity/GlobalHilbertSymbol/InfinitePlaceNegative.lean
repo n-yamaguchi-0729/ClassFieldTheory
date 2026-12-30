@@ -38,7 +38,7 @@ theorem infinitePlaceKummerRootCharacter_eq_neg_one_of_real_of_neg_neg
     (ha : InfinitePlace.embedding_of_isReal hv (a : K) < 0)
     (hb : InfinitePlace.embedding_of_isReal hv (b : K) < 0) :
     let negOne : nthRootsSubgroup K (n : ℕ) :=
-      ⟨(-1 : Kˣ), by simp [hn]⟩
+      ⟨(-1 : Kˣ), by simp only [hn, mem_nthRootsSubgroup_iff, even_two, Even.neg_pow, one_pow]⟩
     infinitePlaceKummerRootCharacter K n hnK hmu v a b = negOne := by
   let L := chosenSimpleKummerExtension K n hnK b
   let : FiniteDimensional K L :=
@@ -52,7 +52,7 @@ theorem infinitePlaceKummerRootCharacter_eq_neg_one_of_real_of_neg_neg
   let sigma : Gal(L/K) :=
     chosenInfinitePlaceArtinMonoidHom (K := K) (L := L) v a_v
   let negOne : nthRootsSubgroup K (n : ℕ) :=
-    ⟨(-1 : Kˣ), by simp [hn]⟩
+    ⟨(-1 : Kˣ), by simp only [hn, mem_nthRootsSubgroup_iff, even_two, Even.neg_pow, one_pow]⟩
   have hArtin :
       sigma = chosenInfinitePlaceArtinMonoidHom
         (K := K) (L := L) v (-1 : v.Completionˣ) := by
@@ -72,7 +72,7 @@ theorem infinitePlaceKummerRootCharacter_eq_neg_one_of_real_of_neg_neg
         K n hnK hmu v b hn hv hb
   have hroot :
       rootQuotient (K := K) (L := L) beta sigma =
-        Units.map (algebraMap K L).toMonoidHom negOne.1 := by
+        Units.map (algebraMap K L).toMonoidHom negOne.val := by
     apply Units.ext
     simp only [rootQuotient, Units.val_div_eq_div_val, Units.coe_map]
     change sigma (beta : L) / (beta : L) =
@@ -108,14 +108,14 @@ theorem infinitePlaceKummerRootCharacter_localGlobal_of_real_of_neg_neg
     infinitePlaceKummerRootCharacter K n hnK hmu v a b =
       infinitePlaceHilbertSymbol K n v a b := by
   let negOne : nthRootsSubgroup K (n : ℕ) :=
-    ⟨(-1 : Kˣ), by simp [hn]⟩
+    ⟨(-1 : Kˣ), by simp only [hn, mem_nthRootsSubgroup_iff, even_two, Even.neg_pow, one_pow]⟩
   calc
     infinitePlaceKummerRootCharacter K n hnK hmu v a b = negOne :=
       infinitePlaceKummerRootCharacter_eq_neg_one_of_real_of_neg_neg
         K n hnK hmu v a b hn hv ha hb
     _ = infinitePlaceHilbertSymbol K n v a b := by
       apply Subtype.ext
-      simp [negOne, infinitePlaceHilbertSymbol, hn, hv, ha, hb]
+      simp only [infinitePlaceHilbertSymbol, hn, ↓reduceDIte, hv, ha, hb, negOne]
 
 end Reciprocity
 end GlobalClassFieldTheory

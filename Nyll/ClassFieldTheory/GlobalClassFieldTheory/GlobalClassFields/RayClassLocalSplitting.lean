@@ -115,7 +115,7 @@ theorem finitePlaceSplitsCompletely_rayClassFixedField_iff
 places, with no restriction on their intersection with the modulus support. -/
 noncomputable def rayClassLocalSplittingSubgroup (m : RayClass.Modulus K)
     (S : Set (HeightOneSpectrum (𝓞 K))) : Subgroup (RayClass.RayClassGroup m) :=
-  ⨆ v : S, (finitePlaceRayClassMap m v.1).range
+  ⨆ v : S, (finitePlaceRayClassMap m v.val).range
 
 /-- The specified places split exactly in the fixed fields whose defining
 subgroups contain all the corresponding local images. -/
@@ -129,10 +129,10 @@ theorem splitsCompletely_on_set_iff_rayClassLocalSplittingSubgroup_le
   · intro h
     apply iSup_le
     intro v
-    exact (finitePlaceSplitsCompletely_rayClassFixedField_iff m H v.1).mp (h v.1 v.2)
+    exact (finitePlaceSplitsCompletely_rayClassFixedField_iff m H v.val).mp (h v.val v.property)
   · intro h v hv
     apply (finitePlaceSplitsCompletely_rayClassFixedField_iff m H v).mpr
-    exact (le_iSup (fun w : S => (finitePlaceRayClassMap m w.1).range) ⟨v, hv⟩).trans h
+    exact (le_iSup (fun w : S => (finitePlaceRayClassMap m w.val).range) ⟨v, hv⟩).trans h
 
 /-- Every specified place splits in the field constructed from its full
 local images, including the places in the modulus support. -/

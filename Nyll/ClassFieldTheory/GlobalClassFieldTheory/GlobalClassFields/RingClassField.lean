@@ -220,7 +220,7 @@ private theorem rayClassRep_eq_of_idealRep (m : RayClass.Modulus K)
 private def orderPrimeToConductorIdeal_of_le
     {P : Subalgebra ℤ K} [Module.Finite ℤ P] [IsFractionRing P K] (h : O ≤ P)
     (J : orderPrimeToConductorIdeals O) : orderPrimeToConductorIdeals P :=
-  ⟨J.1, J.2.1, top_unique (J.2.2 ▸ sup_le_sup le_rfl (orderConductor_mono h))⟩
+  ⟨J.val, J.property.1, top_unique (J.property.2 ▸ sup_le_sup le_rfl (orderConductor_mono h))⟩
 
 private theorem primeToIdealMap_fractionalIdeal (m : RayClass.Modulus K)
     (b : RayClass.idelePrimeToModulusSubgroup m) :
@@ -228,7 +228,7 @@ private theorem primeToIdealMap_fractionalIdeal (m : RayClass.Modulus K)
 
 private theorem orderIntegralIdealToFractional_mk0 (J : orderPrimeToConductorIdeals O) :
     (orderIntegralIdealToFractional O J).val =
-      FractionalIdeal.mk0 K ⟨J.1, mem_nonZeroDivisors_iff_ne_zero.mpr J.2.1⟩ := rfl
+      FractionalIdeal.mk0 K ⟨J.val, mem_nonZeroDivisors_iff_ne_zero.mpr J.property.1⟩ := rfl
 
 private theorem primeToIdealMap_eq_orderIntegralIdealToFractional_of_le
     {P : Subalgebra ℤ K} [Module.Finite ℤ P] [IsFractionRing P K] (h : O ≤ P)
@@ -237,12 +237,14 @@ private theorem primeToIdealMap_eq_orderIntegralIdealToFractional_of_le
     (hb : RayClass.primeToIdealMap (orderConductorModulus O) b =
       orderIntegralIdealToFractional O J) :
     RayClass.primeToIdealMap (orderConductorModulus P)
-      ⟨b, RayClass.idelePrimeToModulusSubgroup_antitone (orderConductorModulus_antitone O h) b.2⟩ =
+      ⟨b, RayClass.idelePrimeToModulusSubgroup_antitone
+        (orderConductorModulus_antitone O h) b.property⟩ =
         orderIntegralIdealToFractional P (orderPrimeToConductorIdeal_of_le O h J) := by
   let m := orderConductorModulus O
   let m' := orderConductorModulus P
   let b' : RayClass.idelePrimeToModulusSubgroup m' :=
-    ⟨b, RayClass.idelePrimeToModulusSubgroup_antitone (orderConductorModulus_antitone O h) b.2⟩
+    ⟨b, RayClass.idelePrimeToModulusSubgroup_antitone
+      (orderConductorModulus_antitone O h) b.property⟩
   let J' := orderPrimeToConductorIdeal_of_le O h J
   have hb' : (RayClass.primeToIdealMap m' b').val = (RayClass.primeToIdealMap m b).val :=
     (primeToIdealMap_fractionalIdeal m' b').trans (primeToIdealMap_fractionalIdeal m b).symm
@@ -255,7 +257,7 @@ omit [IsFractionRing (↥O) K] in
 private theorem orderIdealClassMap_eq_one_of_principal_from_suborder
     {P : Subalgebra ℤ K} [Module.Finite ℤ P] [IsFractionRing P K] (h : O ≤ P)
     (J : orderPrimeToConductorIdeals P) (a : O)
-    (hJ : J.1 = Ideal.span ({orderToRingOfIntegers O a} : Set (𝓞 K))) :
+    (hJ : J.val = Ideal.span ({orderToRingOfIntegers O a} : Set (𝓞 K))) :
     orderIdealClassMap P J = 1 := by
   let a' : P := Subalgebra.inclusion h a
   have haa' : orderToRingOfIntegers O a = orderToRingOfIntegers P a' := Subtype.ext
@@ -267,13 +269,14 @@ private theorem orderIdealClassMap_eq_one_of_principal_from_suborder
 private theorem orderIdeleClassMap_eq_one_of_principalIdealRepresentative
     {P : Subalgebra ℤ K} [Module.Finite ℤ P] [IsFractionRing P K] (h : O ≤ P)
     (J : orderPrimeToConductorIdeals O) (a : O)
-    (hJ : J.1 = Ideal.span ({orderToRingOfIntegers O a} : Set (𝓞 K)))
+    (hJ : J.val = Ideal.span ({orderToRingOfIntegers O a} : Set (𝓞 K)))
     (b : RayClass.idelePrimeToModulusSubgroup (orderConductorModulus O))
     (hb : RayClass.primeToIdealMap (orderConductorModulus O) b =
       orderIntegralIdealToFractional O J) :
     orderIdeleClassMap P (IdeleGroup.toStandardClass K (b : IdeleGroup K)) = 1 := by
   let b' : RayClass.idelePrimeToModulusSubgroup (orderConductorModulus P) :=
-    ⟨b, RayClass.idelePrimeToModulusSubgroup_antitone (orderConductorModulus_antitone O h) b.2⟩
+    ⟨b, RayClass.idelePrimeToModulusSubgroup_antitone
+      (orderConductorModulus_antitone O h) b.property⟩
   let J' := orderPrimeToConductorIdeal_of_le O h J
   exact (orderIdeleClassMap_apply_integral P b' J'
     (primeToIdealMap_eq_orderIntegralIdealToFractional_of_le O h J b hb)).trans

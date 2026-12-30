@@ -80,7 +80,7 @@ omit [NumberField K] in
 theorem infinitePlaceHilbertSymbol_real_apply
     (n : ℕ+) (v : InfinitePlace K) (a b : Kˣ)
     (hn : (n : ℕ) = 2) (hv : v.IsReal) :
-    (infinitePlaceHilbertSymbol K n v a b).1 =
+    (infinitePlaceHilbertSymbol K n v a b).val =
       if InfinitePlace.embedding_of_isReal hv (a : K) < 0 ∧
           InfinitePlace.embedding_of_isReal hv (b : K) < 0 then
         (-1 : Kˣ)

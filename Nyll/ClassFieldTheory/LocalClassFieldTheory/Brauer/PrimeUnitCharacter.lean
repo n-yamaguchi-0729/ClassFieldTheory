@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,16 +37,17 @@ theorem exists_finiteLocalArtinCharacterStage {A : Type*} [CommGroup A] [Finite 
   let fields := shrinkFiniteAbelianFieldNormSubgroupOrderIso K
   let L : ClassFieldTheory.FiniteAbelianLocalExtension K := fields.symm H
   let E : FiniteGaloisIntermediateField K (SeparableClosure K) :=
-    { toIntermediateField := L.1
-      finiteDimensional := L.2.1
-      isGalois := L.2.2.toIsGalois }
-  let hE : IsAbelianGalois K E := L.2.2
+    { toIntermediateField := L.val
+      finiteDimensional := L.property.1
+      isGalois := L.property.2.toIsGalois }
+  let hE : IsAbelianGalois K E := L.property.2
   let : IsAbelianGalois K E := hE
   have hn : localNormSubgroup K E = χ.ker := by
     change L.normSubgroup = χ.ker
     rw [← shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply K L]
     exact congrArg
-      (fun J : (ClassFieldTheory.OpenFiniteIndexSubgroup K)ᵒᵈ => (OrderDual.ofDual J).1.toSubgroup)
+      (fun J : (ClassFieldTheory.OpenFiniteIndexSubgroup K)ᵒᵈ =>
+        (OrderDual.ofDual J).val.toSubgroup)
       (fields.apply_symm_apply H)
   let π := abelianLocalArtinMonoidHom K E
   have hπ : Function.Surjective π := abelianLocalArtinMonoidHom_surjective K E

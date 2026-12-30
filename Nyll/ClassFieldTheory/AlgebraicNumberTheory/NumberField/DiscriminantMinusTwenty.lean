@@ -52,8 +52,8 @@ discriminant −20. Its two generators have norms four and six. -/
 theorem negFive_two_ideal_not_isPrincipal :
     ¬ (Ideal.span ({(2 : ℤ√(-5)), 1 + sqrtd} : Set (ℤ√(-5)))).IsPrincipal := by
   let I := Ideal.span ({(2 : R), 1 + sqrtd} : Set R)
-  have h₂ : (2 : R) ∈ I := Ideal.subset_span (by simp)
-  have hsum : (1 + sqrtd : R) ∈ I := Ideal.subset_span (by simp)
+  have h₂ : (2 : R) ∈ I := Ideal.subset_span (Or.inl rfl)
+  have hsum : (1 + sqrtd : R) ∈ I := Ideal.subset_span (Or.inr rfl)
   let φ : R →+* ZMod 2 := Zsqrtd.lift ⟨1, by decide⟩
   have hker : I ≤ RingHom.ker φ := by
     apply Ideal.span_le.mpr
@@ -106,7 +106,7 @@ theorem negFive_two_ideal_not_homothetic
   let I := Ideal.span ({(2 : R), 1 + sqrtd} : Set R)
   have ha : a ∈ e '' (I : Set R) := by
     rw [h]
-    exact ⟨1, by simp⟩
+    exact ⟨1, by simp only [Int.reduceNeg, map_one, mul_one]⟩
   obtain ⟨b, hb, rfl⟩ := ha
   have hI : I = Ideal.span {b} := by
     apply le_antisymm
@@ -127,31 +127,35 @@ theorem negFive_span_quotient (n : ℕ) (hn : ((-5 : ℤ) : ZMod n) = 1) :
   let φ : R →+* ZMod n := Zsqrtd.lift ⟨-1, by simpa using hn.symm⟩
   have hφ (x : R) : φ x = ((x.re - x.im : ℤ) : ZMod n) := by
     change (x.re : ZMod n) + (x.im : ZMod n) * (-1) = _
-    simp [sub_eq_add_neg]
+    simp only [Int.reduceNeg, mul_neg, mul_one, sub_eq_add_neg, Int.cast_add, Int.cast_neg]
   have hker : RingHom.ker φ = I := by
     apply le_antisymm
     · intro x hx
       change φ x = 0 at hx
       rw [hφ, ZMod.intCast_zmod_eq_zero_iff_dvd] at hx
       obtain ⟨m, hm⟩ := hx
-      have h₁ : (n : R) ∈ I := Ideal.subset_span (by simp)
-      have h₂ : (1 + sqrtd : R) ∈ I := Ideal.subset_span (by simp)
+      have h₁ : (n : R) ∈ I := Ideal.subset_span (Or.inl rfl)
+      have h₂ : (1 + sqrtd : R) ∈ I := Ideal.subset_span (Or.inr rfl)
       have he : x = (m : R) * (n : R) + (x.im : R) * (1 + sqrtd) := by
         ext
-        · simp
+        · simp only [Int.reduceNeg, re_add, re_mul, re_intCast, re_natCast, im_intCast, mul_zero,
+            im_natCast, add_zero, re_one, re_sqrtd, mul_one, im_add, im_one, im_sqrtd, zero_add]
           linarith
-        · simp
+        · simp only [Int.reduceNeg, im_add, im_mul, re_intCast, im_natCast, mul_zero, im_intCast,
+            re_natCast, zero_mul, add_zero, im_one, im_sqrtd, zero_add, mul_one, re_add, re_one,
+            re_sqrtd]
       rw [he]
       exact I.add_mem (I.mul_mem_left _ h₁) (I.mul_mem_left _ h₂)
     · apply Ideal.span_le.mpr
       intro x hx
       rcases Set.mem_insert_iff.mp hx with rfl | hx
       · change φ n = 0
-        simp
+        simp only [map_natCast, CharP.cast_eq_zero]
       · obtain rfl := Set.mem_singleton_iff.mp hx
         change φ (1 + sqrtd) = 0
         rw [hφ]
-        simp
+        simp only [Int.reduceNeg, re_add, re_one, re_sqrtd, add_zero, im_add, im_one, im_sqrtd,
+            zero_add, sub_self, Int.cast_zero]
   have hsurj : Function.Surjective φ := by
     intro z
     obtain ⟨m, rfl⟩ := ZMod.intCast_surjective z
@@ -176,7 +180,7 @@ theorem negFive_principal_sublattice_quotient :
       · exact Ideal.mem_span_singleton.mpr ⟨1 - sqrtd, ha⟩
       · obtain rfl := Set.mem_singleton_iff.mp hx
         exact Ideal.mem_span_singleton_self _
-    · exact Ideal.span_mono (by simp)
+    · exact Ideal.span_mono (Set.subset_insert _ _)
   obtain ⟨e⟩ := negFive_span_quotient 6 (by decide)
   change (ℤ√(-5) ⧸ Ideal.span ({(6 : R), 1 + sqrtd} : Set R)) ≃+* ZMod 6 at e
   rw [hI] at e
@@ -199,7 +203,7 @@ theorem negFive_ideal_lattice_indices :
     change Nat.card (R ⧸ J) = 6
     rw [Nat.card_congr eJ.toEquiv, Nat.card_eq_fintype_card, ZMod.card]
   have h : J.toAddSubgroup ≤ I.toAddSubgroup :=
-    Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (Ideal.subset_span (by simp)))
+    Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (Ideal.subset_span (Or.inr rfl)))
   have hindex := AddSubgroup.relIndex_mul_index h
   rw [hI, hJ] at hindex
   exact ⟨hI, by omega⟩

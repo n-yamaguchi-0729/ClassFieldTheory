@@ -51,10 +51,10 @@ theorem not_isNormAtInfinitePlace_neg_one_of_real_complex
     change Algebra.norm v.Completion (y : v.Completion ⊗[K] L) =
       (-1 : v.Completion)
     simpa only [Units.coe_neg_one, map_neg, map_one] using hy
-  let : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   let : Algebra v.Completion w.Completion :=
-    AbsoluteValue.Completion.algebraOfLiesOver v.1 w.1
+    AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
   rw [infiniteTensorNormSubgroup_eq_localNormSubgroup
     (K := K) (L := L) v w hw] at hnorm
   obtain ⟨z, hz⟩ := hnorm

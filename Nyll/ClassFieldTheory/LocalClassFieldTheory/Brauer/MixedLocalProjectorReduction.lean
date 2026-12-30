@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -82,7 +82,7 @@ private theorem finite_baseIntegerRingPowerQuotient (n : ℕ) (hn : n ≠ 0) :
       exact ⟨⟨y, hy⟩, Subtype.ext ((nsmul_eq_mul n y).trans hxy)⟩
   have hOpen : IsOpen (A : Set 𝒪[K]) := by
     rw [hA]
-    exact ((isOpenMap_smul₀ hcast) _ hK).preimage continuous_subtype_val
+    exact ((isOpenMap_smul₀ hcast) _ hK).preimage continuous_subtypeVal
   exact AddSubgroup.quotient_finite_of_isOpen A hOpen
 
 omit [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L] [CharZero L]

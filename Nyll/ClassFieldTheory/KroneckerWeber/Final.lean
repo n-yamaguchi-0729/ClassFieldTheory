@@ -75,15 +75,15 @@ theorem kroneckerWeberCompositum_finrank_le_totient :
   let chosen : ∀ p : Nat.Primes,
       Ideal.primesOver (rationalPrimeIdeal p) (𝓞 M) := fun p ↦
     if hp : p ∈ S then
-      letI : Fact p.1.Prime := ⟨p.2⟩
+      letI : Fact p.val.Prime := ⟨p.property⟩
       let wM :=
         kroneckerWeberGlobalCompositumCyclotomicPadicExtension
           (L := L) p hp
-      have hpPrime : (⟨p.1, Fact.out⟩ : Nat.Primes) = p :=
+      have hpPrime : (⟨p.val, Fact.out⟩ : Nat.Primes) = p :=
         Subtype.ext rfl
-      ⟨globalPadicPrimeIdeal p.1 M wM,
-        globalPadicPrimeIdeal_isPrime p.1 M wM,
-        by simpa only [hpPrime] using globalPadicPrimeIdeal_liesOver p.1 M wM⟩
+      ⟨globalPadicPrimeIdeal p.val M wM,
+        globalPadicPrimeIdeal_isPrime p.val M wM,
+        by simpa only [hpPrime] using globalPadicPrimeIdeal_liesOver p.val M wM⟩
     else
       kroneckerWeberCompositumPrimeAbove (L := L) p
   have hunramifiedOutside :
@@ -95,20 +95,20 @@ theorem kroneckerWeberCompositum_finrank_le_totient :
       (L := L) A B eLA eCB hsup Q hQ
   have hcard : ∀ p ∈ S,
       Nat.card
-          (inertiaGroup (chosen p).1 (M ≃ₐ[ℚ] M)) ≤
-        Nat.totient (p.1 ^ e p) := by
+          (inertiaGroup (chosen p).val (M ≃ₐ[ℚ] M)) ≤
+        Nat.totient (p.val ^ e p) := by
     intro p hp
-    let _ : Fact p.1.Prime := ⟨p.2⟩
+    let _ : Fact p.val.Prime := ⟨p.property⟩
     let wM :=
       kroneckerWeberGlobalCompositumCyclotomicPadicExtension
         (L := L) p hp
     have hchosen :
-        (chosen p).1 = globalPadicPrimeIdeal p.1 M wM := by
+        (chosen p).val = globalPadicPrimeIdeal p.val M wM := by
       simp only [chosen, dite_eq_left hp]
       congr 1
     rw [hchosen]
     have hbridge :=
-      globalPadicPrimeIdeal_inertia_natCard_le_valuationInertia p.1 M wM
+      globalPadicPrimeIdeal_inertia_natCard_le_valuationInertia p.val M wM
     have hlocal :=
       kroneckerWeberGlobalCompositumValuationInertiaCard_le
         (L := L) p hp
@@ -117,7 +117,7 @@ theorem kroneckerWeberCompositum_finrank_le_totient :
   have hdegree :=
     finrank_le_totient_prod_primePowers_of_chosen_primes
       M S e chosen hunramifiedOutside hcard
-  simpa [M, S, e, kroneckerWeberConductorCandidate] using hdegree
+  exact hdegree
 
 /-- The actual embedding into the cyclotomic field whose order is the
 conductor candidate assembled from the finitely many ramified primes. -/

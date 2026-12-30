@@ -123,9 +123,8 @@ noncomputable def padicAbsoluteValueCompletionRingEquiv :
 /-- The same comparison as a `ℚ`-algebra equivalence, in the form needed
 to transport the global cyclotomic local extension to the local cyclotomic theorem. -/
 noncomputable def padicAbsoluteValueCompletionAlgEquiv :
-    (Rat.AbsoluteValue.padic p).Completion ≃ₐ[ℚ] ℚ_[p] where
-  __ := padicAbsoluteValueCompletionRingEquiv p
-  commutes' q := by
+    (Rat.AbsoluteValue.padic p).Completion ≃ₐ[ℚ] ℚ_[p] :=
+  AlgEquiv.ofCommutes (padicAbsoluteValueCompletionRingEquiv p) fun q => by
     rw [← AbsoluteValue.toCompletion_eq_algebraMap, AbsoluteValue.toCompletion_apply]
     change padicAbsoluteValueCompletionRingHom p
         (((WithAbs.equiv (Rat.AbsoluteValue.padic p)).symm q :

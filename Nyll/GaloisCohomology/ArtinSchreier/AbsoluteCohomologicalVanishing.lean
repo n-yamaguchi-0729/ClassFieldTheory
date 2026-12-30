@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -62,7 +62,7 @@ theorem finiteIntegralH2_isZero_of_charP (X : TopRep.{u} ℤ G) [Finite X] [Disc
   let F := ↥(H : Subgroup G)
   let Y := TopRep.res H.toSubgroup.subtype X
   have hY : Continuous (fun fy : F × Y => Y.ρ fy.1 fy.2) :=
-    hX.comp (continuous_subtype_val.prodMap continuous_id)
+    hX.comp (continuous_subtypeVal.prodMap continuous_id)
   have h := continuousModuleH2_isZero_of_pGroup_image F p
     (openTrivialIntegralH2_isZero p H) Y hY hpX hρ
   apply continuousModuleComplex_isZero_of_cohomology_eq_zero G X 2

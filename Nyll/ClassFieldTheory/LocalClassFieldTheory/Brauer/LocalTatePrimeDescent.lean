@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -82,7 +82,7 @@ private theorem localTatePairingAdjoints_bijective_prime_of_primitive
   let : DiscreteTopology V := inferInstanceAs (DiscreteTopology A)
   let : Module ℤ V := (V).hV2
   have hV : Continuous (fun g'a : Γabs' × V => (V).ρ g'a.1 g'a.2) :=
-    hA.comp ((continuous_subtype_val.comp (e).continuous).prodMap continuous_id)
+    hA.comp ((continuous_subtypeVal.comp (e).continuous).prodMap continuous_id)
   have hρV : IsPGroup (n : ℕ) (V).ρ.toRepresentation.asGroupHom.range := by
     let α := (V).ρ.toRepresentation.asGroupHom
     let β := Representation.asGroupHom (A.ρ.toRepresentation.comp (S).toSubgroup.subtype)
@@ -134,7 +134,7 @@ theorem localTatePairingAdjoints_bijective_prime
   let : Finite V := inferInstanceAs (Finite A)
   let : DiscreteTopology V := inferInstanceAs (DiscreteTopology A)
   have hV : Continuous (fun g'a : Γabs' × V => (V).ρ g'a.1 g'a.2) :=
-    hA.comp ((continuous_subtype_val.comp (e).continuous).prodMap continuous_id)
+    hA.comp ((continuous_subtypeVal.comp (e).continuous).prodMap continuous_id)
   have hnE : ((n : ℕ) : E) ≠ 0 := by
     have h := (algebraMap K E).injective.ne hn
     simpa only [map_natCast, map_zero] using h

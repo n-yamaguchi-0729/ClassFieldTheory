@@ -25,7 +25,6 @@ public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.Pub
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.FullModulus
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Ideal
 public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldConstruction
-public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldConstruction
 public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Degree
 public import Nyll.ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealArtinMap
 
@@ -75,7 +74,7 @@ theorem exists_unramifiedOutsideModulus
   have hf : ∀ v, f v ≠ 0 → v ∈ S := by
     intro v hv
     by_contra hnot
-    exact hv (by simp [f, hnot])
+    exact hv (by simp only [hnot, ↓reduceIte, f])
   let m : RayClassModulus K :=
     { finitePart := Finsupp.onFinset S f hf
       infinitePart := Finset.univ }

@@ -29,7 +29,7 @@ variable [hNF : NumberField L] [hLab : IsAbelianGalois ℚ L]
 /-- The prime-to-`p` factor of the common local target. -/
 noncomputable def kroneckerWeberLocalCompositumCoprimePart
     (p : Nat.Primes) : ℕ :=
-  (p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) *
+  (p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) *
     kroneckerWeberConductorCoprimePart (L := L) p
 
 /-- The common local cyclotomic order, retaining exactly the conductor
@@ -37,36 +37,36 @@ exponent chosen at `p`. -/
 noncomputable def kroneckerWeberLocalCompositumOrder
     (p : Nat.Primes) : ℕ :=
   kroneckerWeberLocalCompositumCoprimePart (L := L) p *
-    p.1 ^ kroneckerWeberLocalRamificationExponent (L := L) p
+    p.val ^ kroneckerWeberLocalRamificationExponent (L := L) p
 
 /-- The prime-to-`p` part of the common local target is coprime to `p`. -/
 theorem kroneckerWeberLocalCompositumCoprimePart_coprime
     (p : Nat.Primes) :
-    Nat.Coprime p.1
+    Nat.Coprime p.val
       (kroneckerWeberLocalCompositumCoprimePart (L := L) p) := by
-  let : Fact p.1.Prime := ⟨p.2⟩
+  let : Fact p.val.Prime := ⟨p.property⟩
   rw [kroneckerWeberLocalCompositumCoprimePart]
-  have hprimeTo : Nat.Coprime p.1
-      (p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) := by
-    rw [p.2.coprime_iff_not_dvd]
+  have hprimeTo : Nat.Coprime p.val
+      (p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) := by
+    rw [p.property.coprime_iff_not_dvd]
     intro hdiv
-    have hpow : p.1 ∣
-        p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p :=
-      dvd_pow_self p.1
+    have hpow : p.val ∣
+        p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p :=
+      dvd_pow_self p.val
         (kroneckerWeberLocalUnramifiedDegree_pos (L := L) p).ne'
     have hpowgt : 1 <
-        p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p :=
-      one_lt_pow₀ p.2.one_lt
+        p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p :=
+      one_lt_pow₀ p.property.one_lt
         (kroneckerWeberLocalUnramifiedDegree_pos (L := L) p).ne'
     have hdiff :
-        p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p -
-            (p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) =
+        p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p -
+            (p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) =
           1 := by
       omega
-    have hone : p.1 ∣ 1 := by
+    have hone : p.val ∣ 1 := by
       rw [← hdiff]
       exact Nat.dvd_sub hpow hdiv
-    exact p.2.ne_one (Nat.dvd_one.mp hone)
+    exact p.property.ne_one (Nat.dvd_one.mp hone)
   exact hprimeTo.mul_right
     (kroneckerWeberConductorCoprimePart_coprime (L := L) p)
 
@@ -79,17 +79,17 @@ theorem kroneckerWeberLocalCompositumOrder_pos
   apply Nat.mul_pos
   · apply Nat.mul_pos
     · exact Nat.sub_pos_of_lt
-        (one_lt_pow₀ p.2.one_lt
+        (one_lt_pow₀ p.property.one_lt
           (kroneckerWeberLocalUnramifiedDegree_pos (L := L) p).ne')
     · rw [kroneckerWeberConductorCoprimePart]
-      exact Finset.prod_pos fun q _ ↦ pow_pos q.2.pos _
-  · exact pow_pos p.2.pos _
+      exact Finset.prod_pos fun q _ ↦ pow_pos q.property.pos _
+  · exact pow_pos p.property.pos _
 
 /-- The structured local cyclotomic order divides the common local order. -/
 theorem kroneckerWeberLocalStructuredOrder_dvd_compositumOrder
     (p : Nat.Primes) :
-    (p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) *
-        p.1 ^ kroneckerWeberLocalRamificationExponent (L := L) p ∣
+    (p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) *
+        p.val ^ kroneckerWeberLocalRamificationExponent (L := L) p ∣
       kroneckerWeberLocalCompositumOrder (L := L) p := by
   refine ⟨kroneckerWeberConductorCoprimePart (L := L) p, ?_⟩
   rw [kroneckerWeberLocalCompositumOrder,
@@ -105,7 +105,7 @@ theorem kroneckerWeberConductorCandidate_dvd_localCompositumOrder
       kroneckerWeberLocalCompositumOrder (L := L) p := by
   rw [kroneckerWeberConductorCandidate_eq_primePower_mul_coprimePart
     (L := L) p hp]
-  refine ⟨p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1, ?_⟩
+  refine ⟨p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1, ?_⟩
   rw [kroneckerWeberLocalCompositumOrder,
     kroneckerWeberLocalCompositumCoprimePart]
   ac_rfl

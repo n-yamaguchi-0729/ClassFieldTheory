@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -94,7 +94,7 @@ private theorem completedDifferent_exponent_eq_multiplicity_and_ramificationInde
     RamificationTheory.DiscreteValuationField.ValuedExtension.differentIdealOfFiniteSeparable
         base target = target.maximalIdeal ^ d →
       ramificationIndex base.toDVF target.toDVF =
-        v.asIdeal.ramificationIdx' (finitePlaceExtensionCentre v w).asIdeal ∧
+        (finitePlaceExtensionCentre v w).asIdeal.ramificationIdx (𝓞 K) ∧
       d = multiplicity (finitePlaceExtensionCentre v w).asIdeal (differentIdeal (𝓞 K) (𝓞 L)) := by
   intro vK E algebraOwner finiteOwner abelianOwner valuationOwner localFieldOwner
     base target towerOwner hd
@@ -117,7 +117,7 @@ equals the actual different multiplicity times the Galois order. -/
 theorem ramificationIdx_mul_finsum_characterConductor_eq_card_mul_differentMultiplicity
     (v : HeightOneSpectrum (𝓞 K)) (P : HeightOneSpectrum (𝓞 L))
     (hP : finitePlaceBelow (K := K) P = v) :
-    v.asIdeal.ramificationIdx' P.asIdeal *
+    P.asIdeal.ramificationIdx (𝓞 K) *
       (∑ᶠ χ : Gal(L / K) →* ℂˣ, (abelianCharacterConductor K L χ).finitePart v) =
       Nat.card Gal(L / K) * multiplicity P.asIdeal (differentIdeal (𝓞 K) (𝓞 L)) := by
   let vK := HeightOneSpectrum.adicAbv K v
@@ -163,35 +163,33 @@ theorem count_relativeDiscriminantIdeal_eq_finsum_characterConductor
   let Q := p.primesOver (𝓞 L)
   let : Fintype Q := (Algebra.QuasiFinite.finite_primesOver (S := 𝓞 L) p).fintype
   let toAbove (x : T) : Q :=
-    ⟨x.1.asIdeal, x.1.isPrime, ⟨(congrArg HeightOneSpectrum.asIdeal x.2).symm⟩⟩
+    ⟨x.val.asIdeal, x.val.isPrime, ⟨(congrArg HeightOneSpectrum.asIdeal x.property).symm⟩⟩
   have hto : Function.Bijective toAbove := by
     constructor
     · intro x y h
       exact Subtype.ext (HeightOneSpectrum.ext (congrArg Subtype.val h))
     · intro q
-      let : q.1.LiesOver p := q.2.2
-      have hq : q.1 ≠ ⊥ := by
+      let : q.val.LiesOver p := q.property.2
+      have hq : q.val ≠ ⊥ := by
         intro hz
-        have hle : p.map (algebraMap (𝓞 K) (𝓞 L)) ≤ q.1 :=
-          Ideal.map_le_iff_le_comap.mpr (show p ≤ q.1.under (𝓞 K) from (Ideal.over_def q.1 p).le)
+        have hle : p.map (algebraMap (𝓞 K) (𝓞 L)) ≤ q.val :=
+          Ideal.map_le_iff_le_comap.mpr (show p ≤
+            q.val.under (𝓞 K) from (Ideal.over_def q.val p).le)
         exact (Ideal.map_ne_bot_of_ne_bot v.ne_bot) (le_bot_iff.mp (hz ▸ hle))
-      let P : HeightOneSpectrum (𝓞 L) := ⟨q.1, q.2.1, hq⟩
-      exact ⟨⟨P, HeightOneSpectrum.ext (Ideal.over_def q.1 p).symm⟩, Subtype.ext rfl⟩
+      let P : HeightOneSpectrum (𝓞 L) := ⟨q.val, q.property.1, hq⟩
+      exact ⟨⟨P, HeightOneSpectrum.ext (Ideal.over_def q.val p).symm⟩, Subtype.ext rfl⟩
   let e := Equiv.ofBijective toAbove hto
-  let degree (x : T) := x.1.asIdeal.inertiaDeg (𝓞 K)
-  let ram (x : T) := p.ramificationIdx' x.1.asIdeal
+  let degree (x : T) := x.val.asIdeal.inertiaDeg (𝓞 K)
+  let ram (x : T) := x.val.asIdeal.ramificationIdx (𝓞 K)
   let D := differentIdeal (𝓞 K) (𝓞 L)
-  let d (x : T) := multiplicity x.1.asIdeal D
+  let d (x : T) := multiplicity x.val.asIdeal D
   let c := ∑ᶠ χ : Gal(L / K) →* ℂˣ, (abelianCharacterConductor K L χ).finitePart v
   let g := Nat.card Gal(L / K)
   have hf : (∑ x : T, ram x * degree x) = g := by
     calc
-      (∑ x : T, ram x * degree x) = ∑ q : Q, q.1.ramificationIdx (𝓞 K) * q.1.inertiaDeg (𝓞 K) := by
-        refine Fintype.sum_equiv e _ _ fun x => ?_
-        let : x.1.asIdeal.LiesOver p := (toAbove x).2.2
-        change p.ramificationIdx' x.1.asIdeal * degree x =
-          x.1.asIdeal.ramificationIdx (𝓞 K) * degree x
-        rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ v.ne_bot]
+      (∑ x : T, ram x * degree x) = ∑ q : Q,
+        q.val.ramificationIdx (𝓞 K) * q.val.inertiaDeg (𝓞 K) := by
+        exact Fintype.sum_equiv e _ _ fun _ => rfl
       _ = g := Ideal.sum_ramification_inertia_eq_card p (𝓞 L) (G := Gal(L / K))
   have hsum : (∑ x : T, degree x * d x) = c := by
     apply Nat.eq_of_mul_eq_mul_left (show 0 < g from Finite.card_pos)
@@ -205,7 +203,8 @@ theorem count_relativeDiscriminantIdeal_eq_finsum_characterConductor
         apply Finset.sum_congr rfl
         intro x _
         have hx : ram x * c = g * d x :=
-          ramificationIdx_mul_finsum_characterConductor_eq_card_mul_differentMultiplicity v x.1 x.2
+          ramificationIdx_mul_finsum_characterConductor_eq_card_mul_differentMultiplicity v x.val
+            x.property
         calc
           _ = degree x * (ram x * c) := congrArg (degree x * ·) hx.symm
           _ = _ := by ac_rfl
@@ -228,13 +227,13 @@ theorem count_relativeDiscriminantIdeal_eq_finsum_characterConductor
       _ = ∑ P ∈ s, f P := by
         refine (Finset.sum_subset Finset.subset_union_right fun P _ hP => ?_).symm
         exact ite_eq_right (fun hp => hP (Tfin.mem_toFinset.mpr hp))
-      _ = ∑ x : T, f x.1 := Finset.sum_subtype _ (fun _ => Tfin.mem_toFinset) _
+      _ = ∑ x : T, f x.val := Finset.sum_subtype _ (fun _ => Tfin.mem_toFinset) _
       _ = ∑ x : T, ((degree x * d x : ℕ) : ℤ) := by
         apply Finset.sum_congr rfl
         intro x _
-        change (if finitePlaceBelow (K := K) x.1 = v then
-          (x.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) * Dexp x.1 else 0) = _
-        rw [ite_eq_left x.2, hDexp, Nat.cast_mul]
+        change (if finitePlaceBelow (K := K) x.val = v then
+          (x.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) * Dexp x.val else 0) = _
+        rw [ite_eq_left x.property, hDexp, Nat.cast_mul]
   rw [Discriminant.count_relativeDiscriminantIdeal K L v, Finsupp.sum]
   change (∑ P ∈ Dexp.support, f P) = (c : ℤ)
   rw [hcount, ← Nat.cast_sum, hsum]

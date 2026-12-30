@@ -88,37 +88,37 @@ theorem localHigherUnitGroup_le_norm_preimage_of_depth
     (v : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) // finitePlaceBelow (K := K) W = v})
     {n m : ℕ}
-    (hn : W.1.asIdeal.ramificationIdx (𝓞 K) * (m - 1) < n) :
-    let : Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+    (hn : W.val.asIdeal.ramificationIdx (𝓞 K) * (m - 1) < n) :
+    let : Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L v W).toAlgebra
-    ClassFieldTheory.rayLocalHigherUnitGroup W.1 n ≤
+    ClassFieldTheory.rayLocalHigherUnitGroup W.val n ≤
       (ClassFieldTheory.rayLocalHigherUnitGroup v m).comap
-      (LocalFieldTheory.normUnits (v.adicCompletion K) (W.1.adicCompletion L)) := by
+      (LocalFieldTheory.normUnits (v.adicCompletion K) (W.val.adicCompletion L)) := by
   intro completionAlgebra
   have hn' : ClassFieldTheory.finitePlaceCompletionRamificationIndex K L v W * (m - 1) < n := by
     rw [ClassFieldTheory.finitePlaceCompletionRamificationIndex_eq]
     exact hn
   let : ValuativeRel (v.adicCompletion K) :=
     ClassFieldTheory.finitePlaceCompletionValuativeRel K v
-  let : ValuativeRel (W.1.adicCompletion L) :=
-    ClassFieldTheory.finitePlaceCompletionValuativeRel L W.1
+  let : ValuativeRel (W.val.adicCompletion L) :=
+    ClassFieldTheory.finitePlaceCompletionValuativeRel L W.val
   let : IsNonarchimedeanLocalField (v.adicCompletion K) :=
     ClassFieldTheory.finitePlaceCompletionIsNonarchimedeanLocalField K v
-  let : IsNonarchimedeanLocalField (W.1.adicCompletion L) :=
-    ClassFieldTheory.finitePlaceCompletionIsNonarchimedeanLocalField L W.1
+  let : IsNonarchimedeanLocalField (W.val.adicCompletion L) :=
+    ClassFieldTheory.finitePlaceCompletionIsNonarchimedeanLocalField L W.val
   let : (ValuativeRel.valuation (v.adicCompletion K)).HasExtension
-      (ValuativeRel.valuation (W.1.adicCompletion L)) :=
+      (ValuativeRel.valuation (W.val.adicCompletion L)) :=
     ClassFieldTheory.finitePlaceCompletion_hasExtension K L v W
-  let : FiniteDimensional (v.adicCompletion K) (W.1.adicCompletion L) :=
+  let : FiniteDimensional (v.adicCompletion K) (W.val.adicCompletion L) :=
     finitePlaceAdicCompletionMap_moduleFinite K L v W
   let : CharZero (v.adicCompletion K) :=
     charZero_of_injective_algebraMap (algebraMap K (v.adicCompletion K)).injective
-  let : Algebra.IsIntegral (v.adicCompletion K) (W.1.adicCompletion L) :=
+  let : Algebra.IsIntegral (v.adicCompletion K) (W.val.adicCompletion L) :=
     Algebra.IsIntegral.of_finite _ _
-  let : Algebra.IsSeparable (v.adicCompletion K) (W.1.adicCompletion L) :=
+  let : Algebra.IsSeparable (v.adicCompletion K) (W.val.adicCompletion L) :=
     Algebra.IsSeparable.of_integral _ _
   rw [localHigherUnitGroup_eq_fieldPrincipalUnits, localHigherUnitGroup_eq_fieldPrincipalUnits]
   exact LocalFieldTheory.fieldPrincipalUnits_le_norm_preimage_of_isSeparable
-    (v.adicCompletion K) (W.1.adicCompletion L) hn'
+    (v.adicCompletion K) (W.val.adicCompletion L) hn'
 
 end RayClass

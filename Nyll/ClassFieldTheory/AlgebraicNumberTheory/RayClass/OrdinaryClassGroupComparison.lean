@@ -54,7 +54,7 @@ private theorem ordinary_rayPrincipalIdealSubgroup_eq_range :
         ((toPrincipalIdeal (𝓞 K) K).range : Set _) := by
     ext I
     simp only [IsRayCongruent, ordinaryRayClassModulus, Finsupp.support_zero, Finset.notMem_empty,
-      Finsupp.coe_zero, Pi.zero_apply, IsEmpty.forall_iff, implies_true, and_self,
+      FunLike.coe_zero, Pi.zero_apply, IsEmpty.forall_iff, implies_true, and_self,
       toPrincipalIdeal_eq_iff, true_and, Set.mem_ofPred_eq, MonoidHom.coe_range, Set.mem_range]
   calc
     rayPrincipalIdealSubgroup (ordinaryRayClassModulus K) =
@@ -71,7 +71,7 @@ noncomputable def ordinaryRayIdealsEquiv :
 
 private theorem ordinaryRayIdealsEquiv_apply
     (I : rayClassPrimeToIdeals (ordinaryRayClassModulus K)) :
-    ordinaryRayIdealsEquiv I = I.1 := rfl
+    ordinaryRayIdealsEquiv I = I.val := rfl
 
 /-- The ordinary ray principal subgroup maps to the principal fractional ideals. -/
 theorem ordinary_rayPrincipalIdealSubgroup_map :
@@ -82,7 +82,7 @@ theorem ordinary_rayPrincipalIdealSubgroup_map :
   ext I
   constructor
   · rintro ⟨J, hJ, rfl⟩
-    change J.1 ∈ rayPrincipalIdealSubgroup (ordinaryRayClassModulus K) at hJ
+    change J.val ∈ rayPrincipalIdealSubgroup (ordinaryRayClassModulus K) at hJ
     rw [ordinary_rayPrincipalIdealSubgroup_eq_range (K := K)] at hJ
     change ordinaryRayIdealsEquiv J ∈ (toPrincipalIdeal (𝓞 K) K).range
     rw [ordinaryRayIdealsEquiv_apply]

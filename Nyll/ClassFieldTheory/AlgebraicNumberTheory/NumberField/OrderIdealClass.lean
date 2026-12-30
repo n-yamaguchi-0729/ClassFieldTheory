@@ -57,14 +57,15 @@ theorem orderContractedIdealUnit_mul
 of the original order. -/
 def orderContractedIdealUnitMap :
     orderPrimeToConductorIdeals O →* (FractionalIdeal O⁰ K)ˣ where
-  toFun I := orderContractedIdealUnit O I.1 I.2.1 I.2.2
+  toFun I := orderContractedIdealUnit O I.val I.property.1 I.property.2
   map_one' := by
     apply Units.ext
     rw [orderContractedIdealUnit_val, Units.val_one]
     change ((1 : Ideal (𝓞 K)).comap (orderToRingOfIntegers O).toRingHom :
       FractionalIdeal O⁰ K) = 1
     rw [Ideal.one_eq_top, Ideal.comap_top, FractionalIdeal.coeIdeal_top]
-  map_mul' I J := orderContractedIdealUnit_mul O I.1 J.1 I.2.1 J.2.1 I.2.2 J.2.2
+  map_mul' I J := orderContractedIdealUnit_mul O I.val J.val I.property.1 J.property.1 I.property.2
+    J.property.2
 
 /-- The prime-to-conductor ideal class map uses Mathlib's invertible-ideal
 class group of the original, possibly nonmaximal, order. -/
@@ -74,6 +75,6 @@ def orderIdealClassMap : orderPrimeToConductorIdeals O →* ClassGroup O :=
 /-- Evaluation is the class of the original contracted invertible ideal. -/
 @[simp]
 theorem orderIdealClassMap_apply (I : orderPrimeToConductorIdeals O) :
-    orderIdealClassMap O I = orderContractedIdealClass O I.1 I.2.1 I.2.2 := rfl
+    orderIdealClassMap O I = orderContractedIdealClass O I.val I.property.1 I.property.2 := rfl
 
 end NumberField

@@ -31,10 +31,10 @@ theorem smallHilbertClassField_le_big
     (E F : FiniteAbelianExtension K)
     (hE : IsSmallHilbertClassField E)
     (hF : IsBigHilbertClassField F) :
-    E.1 ≤ F.1 := by
+    E.val ≤ F.val := by
   obtain ⟨f⟩ := hF.2 E hE.1.1
-  let σ : E →ₐ[K] SeparableClosure K := F.1.val.comp f
-  have hσ : σ.fieldRange = E.1 := AlgHom.fieldRange_of_normal σ
+  let σ : E →ₐ[K] SeparableClosure K := F.val.val.comp f
+  have hσ : σ.fieldRange = E.val := AlgHom.fieldRange_of_normal σ
   rw [← hσ]
   intro x hx
   obtain ⟨y, rfl⟩ := AlgHom.mem_fieldRange.mp hx

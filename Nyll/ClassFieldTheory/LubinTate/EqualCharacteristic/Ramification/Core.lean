@@ -87,14 +87,14 @@ private noncomputable def
       equalCharacteristicLubinTateUnitParameterToGal_mem_lowerRamificationGroup_zero
         F n a⟩
   invFun sigma :=
-    (equalCharacteristicLubinTateUnitParameterEquivGal F n).symm sigma.1
+    (equalCharacteristicLubinTateUnitParameterEquivGal F n).symm sigma.val
   left_inv a :=
     (equalCharacteristicLubinTateUnitParameterEquivGal F n).symm_apply_apply a
   right_inv sigma := by
     apply Subtype.ext
     exact
       (equalCharacteristicLubinTateUnitParameterEquivGal F n).apply_symm_apply
-        sigma.1
+        sigma.val
 
 private theorem equalCharacteristicLubinTateRealLowerRamificationGroup_zero_natCard
     (F : LocalField.{u, v} K₀)

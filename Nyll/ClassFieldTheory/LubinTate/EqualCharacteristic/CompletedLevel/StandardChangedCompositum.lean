@@ -222,9 +222,10 @@ noncomputable def equalCharacteristicCompletedStandardChangedRelativeInverseFrob
     (a : F.residueField⟦X⟧ˣ) (n : ℕ) :
     equalCharacteristicCompletedStandardChangedCompositum F a n
       ≃ₐ[equalCharacteristicCompletedFrobeniusFixedField F a n]
-        equalCharacteristicCompletedStandardChangedCompositum F a n where
-  __ := (equalCharacteristicCompletedStandardChangedInverseFrobenius F a n).toRingEquiv
-  commutes' := equalCharacteristicCompletedStandardChangedInverseFrobenius_fixedField F a n
+        equalCharacteristicCompletedStandardChangedCompositum F a n :=
+  AlgEquiv.ofCommutes
+    (equalCharacteristicCompletedStandardChangedInverseFrobenius F a n).toRingEquiv
+    (equalCharacteristicCompletedStandardChangedInverseFrobenius_fixedField F a n)
 
 end EqualCharacteristic
 end LubinTate

@@ -128,7 +128,7 @@ theorem adjoinRoot_decompose_chosenMinpoly
     (Ideal.quotEquivOfEq hIJ).trans
       (Ideal.quotientMulEquivQuotientProd I J hIcoprime)
   let e : AdjoinRoot p ≃ₐ[K] (AdjoinRoot q × AdjoinRoot r) :=
-    AlgEquiv.ofRingEquiv (f := eRing) (fun _ => rfl)
+    AlgEquiv.ofCommutes (e := eRing) (fun _ => rfl)
   exact ⟨r, hr, hcoprime, ⟨e⟩⟩
 
 /-- The norm from the canonical Kummer algebra factors through the chosen
@@ -324,7 +324,7 @@ theorem adjoinRoot_norm_decompose_coprime
     (Ideal.quotEquivOfEq hIJ).trans
       (Ideal.quotientMulEquivQuotientProd I J hIcoprime)
   let e : AdjoinRoot (q * r) ≃ₐ[K] (AdjoinRoot q × AdjoinRoot r) :=
-    AlgEquiv.ofRingEquiv (f := eRing) (fun _ => rfl)
+    AlgEquiv.ofCommutes (e := eRing) (fun _ => rfl)
   have : Module.Free K (AdjoinRoot q) := hq.free_adjoinRoot
   have : Module.Finite K (AdjoinRoot q) := hq.finite_adjoinRoot
   have : Module.Free K (AdjoinRoot r) := hr.free_adjoinRoot

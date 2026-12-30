@@ -52,16 +52,16 @@ theorem classField_normSubgroup
     [TotallyDisconnectedSpace G]
     (K : FiniteAbstractField G)
     (N : NormOpenAddSubgroup A K.field) :
-    (classField v hcf K N).normSubgroup A = N.1 := by
+    (classField v hcf K N).normSubgroup A = N.val := by
   calc
     (classField v hcf K N).normSubgroup A =
         (OrderDual.ofDual
-          (normSubgroupOrderIso v hcf K (classField v hcf K N))).1 := by
+          (normSubgroupOrderIso v hcf K (classField v hcf K N))).val := by
             exact (normSubgroupOrderIso_apply
               v hcf K (classField v hcf K N)).symm
-    _ = N.1 := by
+    _ = N.val := by
       exact congrArg
-        (fun N : OrderDual (NormOpenAddSubgroup A K.field) => (OrderDual.ofDual N).1)
+        (fun N : OrderDual (NormOpenAddSubgroup A K.field) => (OrderDual.ofDual N).val)
         ((normSubgroupOrderIso v hcf K).apply_symm_apply (OrderDual.toDual N))
 
 /-- Taking the class field is inverse to taking the norm subgroup. -/
@@ -85,7 +85,7 @@ theorem eq_classField_iff_normSubgroup_eq
     (K : FiniteAbstractField G)
     (L : FiniteAbelianSubextension K.field)
     (N : NormOpenAddSubgroup A K.field) :
-    L = classField v hcf K N ↔ L.normSubgroup A = N.1 := by
+    L = classField v hcf K N ↔ L.normSubgroup A = N.val := by
   constructor
   · rintro rfl
     exact classField_normSubgroup v hcf K N
@@ -102,7 +102,7 @@ theorem classField_le_classField_iff
     [TotallyDisconnectedSpace G]
     (K : FiniteAbstractField G)
     (N₁ N₂ : NormOpenAddSubgroup A K.field) :
-    classField v hcf K N₁ ≤ classField v hcf K N₂ ↔ N₂.1 ≤ N₁.1 := by
+    classField v hcf K N₁ ≤ classField v hcf K N₂ ↔ N₂.val ≤ N₁.val := by
   simp only [le_iff_normSubgroup_le v hcf K, classField_normSubgroup]
 
 /-- A finite abelian extension lies in the class field of `N` exactly when
@@ -114,7 +114,7 @@ theorem le_classField_iff
     (K : FiniteAbstractField G)
     (L : FiniteAbelianSubextension K.field)
     (N : NormOpenAddSubgroup A K.field) :
-    L ≤ classField v hcf K N ↔ N.1 ≤ L.normSubgroup A := by
+    L ≤ classField v hcf K N ↔ N.val ≤ L.normSubgroup A := by
   simp only [le_iff_normSubgroup_le v hcf K, classField_normSubgroup]
 
 /-- The class field of `N` lies in `L` exactly when the norm subgroup of
@@ -126,7 +126,7 @@ theorem classField_le_iff
     (K : FiniteAbstractField G)
     (N : NormOpenAddSubgroup A K.field)
     (L : FiniteAbelianSubextension K.field) :
-    classField v hcf K N ≤ L ↔ L.normSubgroup A ≤ N.1 := by
+    classField v hcf K N ≤ L ↔ L.normSubgroup A ≤ N.val := by
   simp only [le_iff_normSubgroup_le v hcf K, classField_normSubgroup]
 
 /-- Intersection of two norm-open subgroups, with its openness produced
@@ -135,12 +135,12 @@ def normOpenInf
     (K : FiniteAbstractField G)
     (N₁ N₂ : NormOpenAddSubgroup A K.field) :
     NormOpenAddSubgroup A K.field := by
-  refine ⟨N₁.1 ⊓ N₂.1, ?_⟩
+  refine ⟨N₁.val ⊓ N₂.val, ?_⟩
   rw [normTopology_addSubgroup_isOpen_iff]
   obtain ⟨E₁, hE₁⟩ :=
-    (normTopology_addSubgroup_isOpen_iff A K.field N₁.1).1 N₁.2
+    (normTopology_addSubgroup_isOpen_iff A K.field N₁.val).1 N₁.property
   obtain ⟨E₂, hE₂⟩ :=
-    (normTopology_addSubgroup_isOpen_iff A K.field N₂.1).1 N₂.2
+    (normTopology_addSubgroup_isOpen_iff A K.field N₂.val).1 N₂.property
   refine ⟨E₁.compositum E₂, le_inf ?_ ?_⟩
   · exact (FiniteGaloisSubextension.normSubgroup_compositum_le_left
       A E₁ E₂).trans hE₁
@@ -153,24 +153,24 @@ def normOpenSup
     (K : FiniteAbstractField G)
     (N₁ N₂ : NormOpenAddSubgroup A K.field) :
     NormOpenAddSubgroup A K.field := by
-  refine ⟨N₁.1 ⊔ N₂.1, ?_⟩
+  refine ⟨N₁.val ⊔ N₂.val, ?_⟩
   rw [normTopology_addSubgroup_isOpen_iff]
   obtain ⟨E₁, hE₁⟩ :=
-    (normTopology_addSubgroup_isOpen_iff A K.field N₁.1).1 N₁.2
+    (normTopology_addSubgroup_isOpen_iff A K.field N₁.val).1 N₁.property
   exact ⟨E₁, hE₁.trans le_sup_left⟩
 
 @[simp]
 theorem normOpenInf_val
     (K : FiniteAbstractField G)
     (N₁ N₂ : NormOpenAddSubgroup A K.field) :
-    (normOpenInf K N₁ N₂).1 = N₁.1 ⊓ N₂.1 :=
+    (normOpenInf K N₁ N₂).val = N₁.val ⊓ N₂.val :=
   rfl
 
 @[simp]
 theorem normOpenSup_val
     (K : FiniteAbstractField G)
     (N₁ N₂ : NormOpenAddSubgroup A K.field) :
-    (normOpenSup K N₁ N₂).1 = N₁.1 ⊔ N₂.1 :=
+    (normOpenSup K N₁ N₂).val = N₁.val ⊔ N₂.val :=
   rfl
 
 /-- The class field of an intersection of norm groups is the compositum of

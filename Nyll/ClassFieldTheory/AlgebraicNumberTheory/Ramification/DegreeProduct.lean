@@ -32,18 +32,18 @@ open scoped BigOperators IsMulCommutative
 distinct primes. -/
 theorem totient_prod_primePowers
     (S : Finset Nat.Primes) (e : Nat.Primes → ℕ) :
-    Nat.totient (∏ p ∈ S, p.1 ^ e p) =
-      ∏ p ∈ S, Nat.totient (p.1 ^ e p) := by
+    Nat.totient (∏ p ∈ S, p.val ^ e p) =
+      ∏ p ∈ S, Nat.totient (p.val ^ e p) := by
   classical
   induction S using Finset.induction_on with
   | empty => simp only [Finset.prod_empty, Nat.totient_one]
   | @insert p S hp ih =>
-      have hcoprime : Nat.Coprime (p.1 ^ e p) (∏ q ∈ S, q.1 ^ e q) := by
+      have hcoprime : Nat.Coprime (p.val ^ e p) (∏ q ∈ S, q.val ^ e q) := by
         rw [Nat.coprime_prod_right_iff]
         intro q hq
         apply Nat.Coprime.pow_left
         apply Nat.Coprime.pow_right
-        exact (Nat.coprime_primes p.2 q.2).2
+        exact (Nat.coprime_primes p.property q.property).2
           (Subtype.coe_ne_coe.mpr fun hpq => hp (hpq.symm ▸ hq))
       rw [Finset.prod_insert hp, Finset.prod_insert hp,
         Nat.totient_mul hcoprime, ih]
@@ -55,9 +55,9 @@ theorem finrank_le_totient_prod_primePowers_of_inertia_bounds
     (S : Finset Nat.Primes) (e : Nat.Primes → ℕ)
     (I : Nat.Primes → Subgroup (M ≃ₐ[ℚ] M))
     (hgenerate : S.sup I = ⊤)
-    (hcard : ∀ p ∈ S, Nat.card (I p) ≤ Nat.totient (p.1 ^ e p)) :
+    (hcard : ∀ p ∈ S, Nat.card (I p) ≤ Nat.totient (p.val ^ e p)) :
     Module.finrank ℚ M ≤
-      Nat.totient (∏ p ∈ S, p.1 ^ e p) := by
+      Nat.totient (∏ p ∈ S, p.val ^ e p) := by
   calc
     Module.finrank ℚ M = Nat.card (M ≃ₐ[ℚ] M) :=
       (IsGalois.card_aut_eq_finrank ℚ M).symm
@@ -66,9 +66,9 @@ theorem finrank_le_totient_prod_primePowers_of_inertia_bounds
     _ ≤ ∏ p ∈ S, Nat.card (I p) :=
       natCard_finsetSup_le_prod_natCard
         (G := M ≃ₐ[ℚ] M) (ι := Nat.Primes) S I
-    _ ≤ ∏ p ∈ S, Nat.totient (p.1 ^ e p) := by
+    _ ≤ ∏ p ∈ S, Nat.totient (p.val ^ e p) := by
       exact Finset.prod_le_prod (fun p hp => hcard p hp)
-    _ = Nat.totient (∏ p ∈ S, p.1 ^ e p) :=
+    _ = Nat.totient (∏ p ∈ S, p.val ^ e p) :=
       (totient_prod_primePowers S e).symm
 
 end AlgebraicNumberTheory.Ramification

@@ -60,7 +60,7 @@ theorem exists_finitePlaceRayArtin_decomposition
       (ι : (v.adicCompletion K)ˣ →* RayClassGroup D.modulus),
       (D.artin.comp ι).ker = finitePlaceTensorNormSubgroup K L v ∧
       ∀ (x : (v.adicCompletion K)ˣ) (y : L),
-        w.1 ((D.artin (ι x)) y) < 1 ↔ w.1 y < 1 := by
+        w.val ((D.artin (ι x)) y) < 1 ↔ w.val y < 1 := by
   classical
   let m := GlobalClassFieldComparison.rayClassModulusToOriginal K D.modulus
   let e := GlobalClassFieldComparison.rayClassGroupEquivOriginalIdele K D.modulus
@@ -103,16 +103,16 @@ theorem exists_finitePlaceRayArtin_decomposition
     have hgeo :
         GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
           (K := K) (L := L) v x ∈
-          HilbertRamification.absoluteValueDecompositionGroup K w.1 := by
+          HilbertRamification.absoluteValueDecompositionGroup K w.val := by
       change GlobalClassFieldTheory.Reciprocity.finitePlaceArtinMonoidHomOfExtension
         (K := K) (L := L) v w x ∈ _
       rw [GlobalClassFieldTheory.Reciprocity.finitePlaceArtinMonoidHomOfExtension_factor,
         MonoidHom.comp_apply]
-      change ((HilbertRamification.absoluteValueDecompositionGroup K w.1).subtype
+      change ((HilbertRamification.absoluteValueDecompositionGroup K w.val).subtype
         _) ∈ _
       exact Subtype.property _
     have hinv :=
-      (HilbertRamification.absoluteValueDecompositionGroup K w.1).inv_mem hgeo
+      (HilbertRamification.absoluteValueDecompositionGroup K w.val).inv_mem hgeo
     exact hinv y
 
 end ClassFieldTheory

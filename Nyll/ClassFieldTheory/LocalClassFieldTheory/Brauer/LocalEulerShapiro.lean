@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -54,7 +54,7 @@ private def continuousModuleHomologyEquiv_of_groupEquiv {G H : Type u}
   let B := TopRep.res e.toMonoidHom A
   let e₁ := continuousModuleHomologyIso G A i
   let e₂ := continuousModuleHomologyIso H B i
-  let r := ContinuousCohomology.map (e : H →ₜ* G) (𝟙 B) i
+  let r := ContinuousCohomology.map (ContinuousMonoidHom.ofClass e) (𝟙 B) i
   have hr : Function.Bijective r := restriction_equiv_bijective e A i
   exact (Equiv.ofBijective e₁.hom (ConcreteCategory.bijective_of_isIso e₁.hom)).trans
     ((Equiv.ofBijective r hr).trans
@@ -107,6 +107,11 @@ variable (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
 local notation "Ω" => SeparableClosure K
 local notation "G" => Gal(Ω/K)
 local notation "C[" Γ "]" => continuousModuleComplexFunctor Γ
+
+attribute [local instance] stageSeparableClosureAlgebra
+
+@[reducible] noncomputable local instance localEulerStageSMul (E : IntermediateField K Ω) :
+    SMul E (SeparableClosure E) := (stageSeparableClosureAlgebra K E).toSMul
 
 /-- Finite extension coinduction preserves the local Euler formula with the
 normalized coefficient order on the actual ground field. -/

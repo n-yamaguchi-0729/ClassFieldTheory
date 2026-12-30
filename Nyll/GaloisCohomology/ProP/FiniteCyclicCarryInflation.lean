@@ -157,7 +157,7 @@ coordinate of the new generator in the old character. -/
 theorem finiteCyclicCarry_changeGenerator_eq_nsmul
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap)
     (b : LinearMap.ker (Rep.applyAsHom A h - 𝟙 A).hom.toLinearMap)
-    (hab : a.1 = b.1) :
+    (hab : a.val = b.val) :
     groupCohomology.H2π A (finiteCyclicCarryTwoCocycle A g hg a) =
       (finiteCyclicGeneratorCoordinate g hg h).val •
         groupCohomology.H2π A (finiteCyclicCarryTwoCocycle A h hh b) := by
@@ -206,21 +206,21 @@ theorem finiteCyclicCarry_inflation_eq_class
     (d : ℕ) (hcard : Nat.card H = d * Nat.card G)
     (a : LinearMap.ker (Rep.applyAsHom A g - 𝟙 A).hom.toLinearMap)
     (b : LinearMap.ker (Rep.applyAsHom B h - 𝟙 B).hom.toLinearMap)
-    (hb : b.1 = d • φ.hom a.1) :
+    (hb : b.val = d • φ.hom a.val) :
     groupCohomology.map f φ 2
         (groupCohomology.H2π A (finiteCyclicCarryTwoCocycle A g hg a)) =
       groupCohomology.H2π B (finiteCyclicCarryTwoCocycle B h hh b) := by
   let q : H → ℤ := fun z => ((finiteCyclicGeneratorCoordinate h hh z).val / Nat.card G : ℕ)
-  let v : B := φ.hom a.1
-  have ha : a.1 ∈ A.ρ.invariants := by
-    apply (Representation.mem_invariants_iff_of_forall_mem_zpowers A.ρ g hg a.1).mpr
-    have ha₀ := a.2
-    change A.ρ g a.1 - a.1 = 0 at ha₀
+  let v : B := φ.hom a.val
+  have ha : a.val ∈ A.ρ.invariants := by
+    apply (Representation.mem_invariants_iff_of_forall_mem_zpowers A.ρ g hg a.val).mpr
+    have ha₀ := a.property
+    change A.ρ g a.val - a.val = 0 at ha₀
     exact sub_eq_zero.mp ha₀
   have hv (x : H) : B.ρ x v = v := by
-    change B.ρ x (φ.hom a.1) = φ.hom a.1
+    change B.ρ x (φ.hom a.val) = φ.hom a.val
     rw [← Rep.hom_comm_apply]
-    change φ.hom (A.ρ (f x) a.1) = φ.hom a.1
+    change φ.hom (A.ρ (f x) a.val) = φ.hom a.val
     rw [ha (f x)]
   let z := groupCohomology.mapCocycles₂ f φ (finiteCyclicCarryTwoCocycle A g hg a) -
     finiteCyclicCarryTwoCocycle B h hh b
@@ -229,7 +229,7 @@ theorem finiteCyclicCarry_inflation_eq_class
     refine ⟨fun x => -(q x • v), funext (fun p => ?_)⟩
     obtain ⟨x, y⟩ := p
     change B.ρ x (-(q y • v)) - -(q (x * y) • v) + -(q x • v) =
-      φ.hom (finiteCyclicCarry g hg (f x) (f y) • a.1) - finiteCyclicCarry h hh x y • b.1
+      φ.hom (finiteCyclicCarry g hg (f x) (f y) • a.val) - finiteCyclicCarry h hh x y • b.val
     rw [map_neg, map_zsmul, hv, map_nsmul, hb]
     have hsum := congrArg (fun m : ℤ => m • v)
       (finiteCyclicCarry_quotient_balance g hg h hh f hf d hcard x y)

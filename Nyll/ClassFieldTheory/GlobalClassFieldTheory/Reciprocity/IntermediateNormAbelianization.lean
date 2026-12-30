@@ -83,21 +83,10 @@ theorem
         (globalNormResidueAbelianizationMonoidHom M N)).range =
       M.fixingSubgroup.map
         (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K)) := by
-  calc
-    ((intermediateAbelianizedRestriction (K := K) (N := N) M).comp
-        (globalNormResidueAbelianizationMonoidHom M N)).range =
-        (intermediateAbelianizedRestriction (K := K) (N := N) M).range := by
-      apply le_antisymm
-      · rintro z ⟨c, rfl⟩
-        exact ⟨globalNormResidueAbelianizationMonoidHom M N c, rfl⟩
-      · rintro z ⟨q, rfl⟩
-        obtain ⟨c, hc⟩ :=
-          globalNormResidueAbelianizationMonoidHom_surjective M N q
-        refine ⟨c, ?_⟩
-        simp only [MonoidHom.comp_apply, hc]
-    _ = M.fixingSubgroup.map
-        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K)) :=
-      intermediateAbelianizedRestriction_range_eq_fixingSubgroup_image M
+  rw [MonoidHom.range_comp,
+    MonoidHom.range_eq_top.mpr (globalNormResidueAbelianizationMonoidHom_surjective M N),
+    ← MonoidHom.range_eq_map]
+  exact intermediateAbelianizedRestriction_range_eq_fixingSubgroup_image M
 
 /-- Ordinary idèle-class norm from an arbitrary intermediate field agrees
 with restriction of the finite-Galois global norm-residue symbol after
@@ -132,49 +121,19 @@ theorem ideleClassNorm_range_eq_artin_preimage_abelianizedFixingSubgroup
   have hrange :=
     intermediateAbelianizedRestriction_range_eq_fixingSubgroup_image
       (K := K) (N := N) M
-  ext x
-  constructor
-  · rintro ⟨c, rfl⟩
-    change f (n c) ∈
-      M.fixingSubgroup.map
-        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K))
-    have hpoint : f (n c) = r (g c) :=
-      DFunLike.congr_fun hnat c
-    rw [hpoint, ← hrange]
-    exact ⟨g c, rfl⟩
-  · intro hx
-    change f x ∈
-      M.fixingSubgroup.map
-        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K))
-      at hx
-    have hxrange : f x ∈ r.range := by
-      rw [hrange]
-      exact hx
-    obtain ⟨q, hq⟩ := hxrange
-    obtain ⟨c, hc⟩ :=
-      globalNormResidueAbelianizationMonoidHom_surjective M N q
-    have hpoint : f (n c) = r (g c) :=
-      DFunLike.congr_fun hnat c
-    have heq : f x = f (n c) := by
-      calc
-        f x = r q := hq.symm
-        _ = r (g c) := congrArg r hc.symm
-        _ = f (n c) := hpoint.symm
-    have hker : x * (n c)⁻¹ ∈ f.ker := by
-      change f (x * (n c)⁻¹) = 1
-      rw [map_mul, map_inv, heq, mul_inv_cancel]
-    have htop :
-        x * (n c)⁻¹ ∈ (_root_.ideleClassNorm K N).range := by
-      rw [← globalNormResidueAbelianizationMonoidHom_ker K N]
-      exact hker
-    have htopIntermediate :
-        x * (n c)⁻¹ ∈ (_root_.ideleClassNorm K M).range :=
-      GlobalClassFieldTheory.GlobalClassFields.ideleClassNorm_range_le_of_tower
-        (K := K) (M := M) (L := N) htop
-    have hnc : n c ∈ (_root_.ideleClassNorm K M).range := ⟨c, rfl⟩
-    have hproduct :=
-      (_root_.ideleClassNorm K M).range.mul_mem htopIntermediate hnc
-    simpa only [inv_mul_cancel_right] using hproduct
+  have himage : n.range.map f = r.range := by
+    rw [MonoidHom.map_range, show f.comp n = r.comp g from hnat,
+      MonoidHom.range_comp,
+      MonoidHom.range_eq_top.mpr (globalNormResidueAbelianizationMonoidHom_surjective M N),
+      ← MonoidHom.range_eq_map]
+  have hker : f.ker ≤ n.range := by
+    rw [show f.ker = (_root_.ideleClassNorm K N).range from
+      globalNormResidueAbelianizationMonoidHom_ker K N]
+    exact GlobalClassFieldTheory.GlobalClassFields.ideleClassNorm_range_le_of_tower
+      (K := K) (M := M) (L := N)
+  change n.range = _
+  rw [← hrange, ← himage]
+  exact (Subgroup.comap_map_eq_self hker).symm
 
 end Reciprocity
 end GlobalClassFieldTheory

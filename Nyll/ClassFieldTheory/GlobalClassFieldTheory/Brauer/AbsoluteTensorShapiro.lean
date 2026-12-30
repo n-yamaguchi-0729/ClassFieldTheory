@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -232,33 +232,19 @@ private theorem localTensorRelativeH2Equiv_original_apply :
   intro baseAlgebra finrankVM unitAction x
   exact (discreteOriginalH2Equiv (galoisUnitsRep V M)).apply_symm_apply _
 
-private theorem localTensorRelativeH2Equiv_map_discrete (e : V ≃ₐ[K] F) :
-    let : Algebra V M := localizedCompletionBaseAlgebra v w
-    let : FiniteDimensional V M := localizedCompletionFiniteDimensional v hv w
-    let : MulDistribMulAction D Mˣ := decompositionGroupLocalUnitsAction v hv w
-    let A : Rep ℤ G := Rep.ofMulDistribMulAction G (F ⊗[K] E)ˣ
-    let T : Rep ℤ D := Rep.ofMulDistribMulAction D Mˣ
-    let B : Rep ℤ Gal(M/V) := Rep.ofAlgebraAutOnUnits V M
-    let t := tensorUnitsRepBaseAlgEquiv (L := E) e.symm
-    let d := decompositionGroupEquivAlgebraicLocalizationAut v hv w
-    let dk := (groupCohomology.mapIso (A := B) (B := T)
-      d (LinearEquiv.refl ℤ (Additive Mˣ)) (fun _ => rfl) 2).hom
-    ∀ (r : Gal(M/V) →ₜ* G) (p : Rep.res r.toMonoidHom A ⟶ B)
-      (x : groupCohomology A 2),
-      let X := (groupCohomology.functor ℤ G 2).map t.hom x
-      groupCohomology.map r.toMonoidHom p 2 x = dk ((localTensorShapiro v hv w 2).hom X) →
-      localTensorRelativeH2Equiv v hv w X = ContinuousCohomology.map r
-        (discreteTopRepMap r p) 2 ((discreteTopRepH2Equiv A).symm x) := by
-  intro algebraVM finrankVM action A T B t d dk r p x X ht
-  let z := (discreteTopRepH2Equiv A).symm x
-  let zM := ContinuousCohomology.map r (discreteTopRepMap r p) 2 z
-  let h₂ := discreteOriginalH2Equiv (galoisUnitsRep V M)
-  have hα : discreteTopRepH2Equiv B zM = groupCohomology.map r.toMonoidHom p 2 x :=
-    discreteTopRepH2Equiv_map_symm A B r p x
-  have hdisc : discreteTopRepH2Equiv B zM = h₂ zM :=
-    galoisUnitsDiscreteH2_eq_original (K := V) (E := M) zM
-  have hlocal := localTensorRelativeH2Equiv_original_apply v hv w X
-  exact h₂.injective (hlocal.trans ((hα.trans ht).symm.trans hdisc))
+private theorem discreteMap_eq_of_original
+    {P k L : Type} [Group P] [TopologicalSpace P] [IsTopologicalGroup P] [DiscreteTopology P]
+    [Field k] [Field L] [Algebra k L] [FiniteDimensional k L]
+    (A : Rep ℤ P) (r : Gal(L/k) →ₜ* P)
+    (p : Rep.res r.toMonoidHom A ⟶ Rep.ofAlgebraAutOnUnits k L)
+    (x : groupCohomology A 2) (y : continuousCohomology 2 (galoisUnitsRep k L))
+    (h : groupCohomology.map r.toMonoidHom p 2 x =
+      discreteOriginalH2Equiv (galoisUnitsRep k L) y) :
+    y = ContinuousCohomology.map r (discreteTopRepMap r p) 2
+      ((discreteTopRepH2Equiv A).symm x) := by
+  apply (discreteTopRepH2Equiv (Rep.ofAlgebraAutOnUnits k L)).injective
+  exact (galoisUnitsDiscreteH2_eq_original (K := k) (E := L) y).trans
+    (h.symm.trans (discreteTopRepH2Equiv_map_symm A _ r p x).symm)
 
 private theorem tensorH2ToCompletedBrauer_apply_comparison (e : V ≃ₐ[K] F) :
     let : Algebra V M := localizedCompletionBaseAlgebra v w
@@ -342,7 +328,9 @@ theorem tensorH2ToCompletedBrauer_eq_absoluteTensorH2Map (e : V ≃ₐ[K] F)
   have ht : groupCohomology.map r.toMonoidHom p 2 x = dk (sd X) := by
     refine (groupCohomologyMap_restrictThenCompose (D).subtype q t.hom m k x).trans ?_
     exact (congrArg (groupCohomology.map q k 2) hs.symm).trans (hk (sd X)).symm
-  have hlocal := localTensorRelativeH2Equiv_map_discrete v hv w e r p x ht
+  have hlocal := discreteMap_eq_of_original (k := V) (L := M) A r p x
+    (localTensorRelativeH2Equiv v hv w X)
+    (ht.trans (localTensorRelativeH2Equiv_original_apply v hv w X).symm)
   have hleft : tensorH2ToCompletedBrauer v hv w e x =
       ContinuousCohomology.map s β 2 (localTensorRelativeH2Equiv v hv w X) :=
     tensorH2ToCompletedBrauer_apply_comparison v hv w e x

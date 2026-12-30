@@ -87,7 +87,8 @@ theorem padicCyclotomicTotallyRamified_one_sub_primitiveRoot_prime
     rw [Algebra.PowerBasis.norm_gen_eq_coeff_zero_minpoly,
       ← Algebra.adjoin.powerBasis'_minpoly_gen hintα, hmin,
       coeff_zero_eq_eval_zero]
-    simp [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, eval_comp]
+    simp only [padicCyclotomicTotallyRamifiedShiftedCyclotomicPadicInt, eval_comp, eval_add,
+      eval_X, eval_one, zero_add, eval_one_cyclotomic_prime_pow]
   have hirrNorm : Irreducible (Algebra.norm ℤ_[p] B.gen) := by
     rw [hnorm]
     have ha : Associated
@@ -105,8 +106,8 @@ theorem padicCyclotomicTotallyRamified_one_sub_primitiveRoot_prime
   apply (MulEquiv.prime_iff e).mp
   convert hprimeNegGen using 1
   apply Subtype.ext
-  simp [e, padicCyclotomicTotallyRamifiedOneSubPrimitiveRootInteger, B,
-    Algebra.adjoin.powerBasis'_gen, α, Aζ, A]
+  rw [show B.gen = _ from Algebra.adjoin.powerBasis'_gen hintα]
+  exact (neg_sub ζ 1).symm
 
 end CyclotomicExtension
 

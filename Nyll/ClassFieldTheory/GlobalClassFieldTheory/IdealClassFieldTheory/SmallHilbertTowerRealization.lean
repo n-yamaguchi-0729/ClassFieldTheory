@@ -340,8 +340,8 @@ noncomputable def
     smallHilbertNormNeighborhoodSeparableClosureEquiv :
     let j := smallHilbertNormNeighborhoodEmbedding K L
     let i := j.comp (smallHilbertTowerNormAmbientAlgHom K L)
-    let : Algebra E (SeparableClosure ℚ) :=
-      i.toRingHom.toAlgebra
+    let alg : Algebra E (SeparableClosure ℚ) := i.toRingHom.toAlgebra
+    letI : SMul E (SeparableClosure ℚ) := alg.toSMul
     SeparableClosure E ≃ₐ[E] SeparableClosure ℚ := by
   intro j i alg
   let : @IsScalarTower ℚ E (SeparableClosure ℚ)
@@ -543,11 +543,9 @@ private theorem
 
 private noncomputable def
     smallHilbertFiniteGaloisNormNeighborhoodRelativeTopEquiv :
-    N ≃ₐ[E] E₂ := {
-  smallHilbertFiniteGaloisNormNeighborhoodTopEquiv K L with
-  commutes' := fun x =>
-    smallHilbertFiniteGaloisNormNeighborhoodTopEquiv_algebraMap
-      K L x }
+    N ≃ₐ[E] E₂ :=
+  AlgEquiv.ofCommutes (smallHilbertFiniteGaloisNormNeighborhoodTopEquiv K L).toRingEquiv
+    (smallHilbertFiniteGaloisNormNeighborhoodTopEquiv_algebraMap K L)
 
 private theorem
     smallHilbertFiniteGaloisNormNeighborhood_ordinaryNorm_le :

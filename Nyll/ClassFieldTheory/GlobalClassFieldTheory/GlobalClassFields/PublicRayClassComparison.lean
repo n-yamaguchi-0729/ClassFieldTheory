@@ -60,31 +60,30 @@ universe u v w
 library, preserving both its finite exponents and selected real places. -/
 def rayClassModulusToOriginal
     (K : Type u) [Field K] [NumberField K]
-    (m : RayClassModulus K) : RayClass.Modulus K where
-  finitePart := m.finitePart
-  infinitePart := m.infinitePart
+    (m : RayClassModulus K) : RayClass.Modulus K :=
+  ⟨m.finitePart, m.infinitePart⟩
 
 /-- At a real place, positivity of a principal idele component is exactly
 positivity of its field generator under the corresponding real embedding. -/
 private theorem principalIdele_mem_infinitePositiveSubgroup_iff
     (K : Type u) [Field K] [NumberField K] (x : Kˣ)
     (v : {v : InfinitePlace K // v.IsReal}) :
-    IdeleGroup.infiniteComponent v.1 (IdeleGroup.principalIdele K x) ∈
-        RayClass.infinitePositiveSubgroup v.1 ↔
-      0 < v.1.embedding_of_isReal v.2 (x : K) := by
+    IdeleGroup.infiniteComponent v.val (IdeleGroup.principalIdele K x) ∈
+        RayClass.infinitePositiveSubgroup v.val ↔
+      0 < v.val.embedding_of_isReal v.property (x : K) := by
   rw [RayClass.mem_infinitePositiveSubgroup_iff]
-  have hcoe (hv : v.1.IsReal) :
+  have hcoe (hv : v.val.IsReal) :
       NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal hv
-          ((IdeleGroup.infiniteComponent v.1
-              (IdeleGroup.principalIdele K x) : v.1.Completionˣ) :
-            v.1.Completion) =
-        v.1.embedding_of_isReal hv (x : K) := by
+          ((IdeleGroup.infiniteComponent v.val
+              (IdeleGroup.principalIdele K x) : v.val.Completionˣ) :
+            v.val.Completion) =
+        v.val.embedding_of_isReal hv (x : K) := by
     rw [IdeleGroup.infiniteComponent_principalIdele,
       NumberField.InfinitePlace.Completion.extensionEmbeddingOfIsReal_coe]
     rfl
   constructor
   · intro h
-    simpa only [hcoe] using h v.2
+    simpa only [hcoe] using h v.property
   · intro h hv
     simpa only [hcoe] using h
 
@@ -101,7 +100,7 @@ theorem principalIdele_mem_primeTo_iff_isRayCongruent
       IdeleGroup.infinitePart (IdeleGroup.principalIdele K x) ∈
           (rayClassModulusToOriginal K m).infiniteCongruenceSubgroup ↔
         ∀ v : RayClass.RealPlace K, v ∈ m.infinitePart →
-          0 < v.1.embedding_of_isReal v.2 (x : K) := by
+          0 < v.val.embedding_of_isReal v.property (x : K) := by
     rw [RayClass.Modulus.mem_infiniteCongruenceSubgroup_iff]
     exact ⟨fun h v hv =>
       (principalIdele_mem_infinitePositiveSubgroup_iff K x v).mp (h v hv),
@@ -232,7 +231,7 @@ noncomputable def rayClassGroupEquivOriginal
     RayClass.principalRayIdealSubgroup (rayClassModulusToOriginal K m)
   have hMN : M = N := rayPrincipalIdealSubgroup_eq K m
   let hComm : IsMulCommutative G :=
-    IsMulCommutative.of_comm (fun a b => Subtype.ext (mul_comm a.1 b.1))
+    IsMulCommutative.of_comm (fun a b => Subtype.ext (mul_comm a.val b.val))
   have hM : M.Normal := @Subgroup.normal_of_isMulCommutative G _ hComm M
   have hN : N.Normal := @Subgroup.normal_of_isMulCommutative G _ hComm N
   exact @QuotientGroup.quotientMulEquivOfEq G _ M N hM hN hMN
@@ -255,7 +254,7 @@ theorem rayClassGroupEquivOriginal_prime
     RayClass.principalRayIdealSubgroup (rayClassModulusToOriginal K m)
   have hMN : M = N := rayPrincipalIdealSubgroup_eq K m
   let hComm : IsMulCommutative G :=
-    IsMulCommutative.of_comm (fun a b => Subtype.ext (mul_comm a.1 b.1))
+    IsMulCommutative.of_comm (fun a b => Subtype.ext (mul_comm a.val b.val))
   have hM : M.Normal := @Subgroup.normal_of_isMulCommutative G _ hComm M
   have hN : N.Normal := @Subgroup.normal_of_isMulCommutative G _ hComm N
   change (@QuotientGroup.quotientMulEquivOfEq G _ M N hM hN hMN)
@@ -372,7 +371,7 @@ theorem unramifiedOutsideModulus_of_definingModulus
   let H :=
     GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
       (K := K) (L := E)
-  have hDefining : GlobalClassFieldTheory.GlobalClassFields.IsDefiningModulus H.1 m' := by
+  have hDefining : GlobalClassFieldTheory.GlobalClassFields.IsDefiningModulus H.val m' := by
     change m'.congruenceSubgroup ≤ (_root_.ideleClassNorm K E).range
     exact hm
   have hfinite := H.narrowFiniteConductor_le hDefining
@@ -546,9 +545,6 @@ theorem normFullConductor_isAbelianConductor
             (K := K) (L := L)).fullConductor.infinitePart } := by
   let H := GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
     (K := K) (L := L)
-  let c : RayClassModulus K :=
-    { finitePart := H.fullConductor.finitePart
-      infinitePart := H.fullConductor.infinitePart }
   intro m
   let m' := GlobalClassFieldComparison.rayClassModulusToOriginal K m
   have hnorm (R : RayClassFieldRealization K m) :
@@ -584,7 +580,7 @@ theorem normFullConductor_isAbelianConductor
             (K := K) (L := E) v :=
         (GlobalClassFieldComparison.arithmeticPrimeArtin_eq_arithmeticFrobeniusAt
           (K := K) (L := E) v w hw hunram).symm
-  change EmbedsInRayClassField K L m ↔ c ≤ m
+  change EmbedsInRayClassField K L m ↔ H.fullConductor ≤ m'
   constructor
   · rintro ⟨R, ⟨f⟩⟩
     have hR := hnorm R

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -452,7 +452,7 @@ noncomputable def localFixedFieldAbsoluteTransfer
     (e : SeparableClosure F ≃ₐ[F] Ω) :
     localAbsoluteAbelianProfinite K →ₜ* localAbsoluteAbelianProfinite F :=
   let k := FunctionField.fixedFieldAbsoluteGaloisEquivOfClosure K Ω H e
-  (ContinuousMonoidHom.toContinuousMonoidHom (TopologicalAbelianization.congr k.symm)).comp
+  (ContinuousMonoidHom.ofClass (TopologicalAbelianization.congr k.symm)).comp
     (openSubgroupTransfer (localFixedFieldOpenSubgroup K H))
 
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
@@ -550,7 +550,7 @@ noncomputable def localWeilFixedFieldTransfer
     (e : SeparableClosure F ≃ₐ[F] Ω) :
     TopologicalAbelianization (localWeilGroup K) →ₜ*
       TopologicalAbelianization (localWeilGroup F) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (TopologicalAbelianization.congr (localWeilFixedFieldInclusionEquivRange K H e).symm)).comp
       (openSubgroupTransfer (localWeilFixedFieldOpenImage K H e))
 
@@ -572,12 +572,12 @@ theorem localWeilFixedFieldTransfer_toAbsolute
   have hcomap : (B : Subgroup Gal(Ω/K)).comap f.toMonoidHom =
       (W : Subgroup (localWeilGroup K)) :=
     (localWeilFixedFieldInclusion_range K H e).symm
-  have hm (w : W) : f w.1 ∈ (B : Subgroup Gal(Ω/K)) :=
-    show w.1 ∈ (B : Subgroup Gal(Ω/K)).comap f.toMonoidHom from hcomap.symm ▸ w.property
+  have hm (w : W) : f w.val ∈ (B : Subgroup Gal(Ω/K)) :=
+    show w.val ∈ (B : Subgroup Gal(Ω/K)).comap f.toMonoidHom from hcomap.symm ▸ w.property
   let fW : W →ₜ* B :=
     { toMonoidHom := (f.toMonoidHom.comp (W : Subgroup (localWeilGroup K)).subtype).codRestrict
         (B : Subgroup Gal(Ω/K)) hm
-      continuous_toFun := (f.continuous.comp continuous_subtype_val).subtype_mk hm }
+      continuous_toFun := (f.continuous.comp continuous_subtypeVal).subtype_mk hm }
   have hinverse (w : W) :
       localWeilToAbsolute F (wEquiv.symm w) = bEquiv.symm (fW w) := by
     apply bEquiv.injective
@@ -591,8 +591,8 @@ theorem localWeilFixedFieldTransfer_toAbsolute
   have hmap (x : TopologicalAbelianization W) :
       localWeilAbelianizationToAbsolute F (TopologicalAbelianization.congr wEquiv.symm x) =
         TopologicalAbelianization.congr bEquiv.symm (TopologicalAbelianization.map fW x) := by
-    exact abelianizedSquare_apply (ContinuousMonoidHom.toContinuousMonoidHom wEquiv.symm) fW
-      (localWeilToAbsolute F) (ContinuousMonoidHom.toContinuousMonoidHom bEquiv.symm) hinverse x
+    exact abelianizedSquare_apply (ContinuousMonoidHom.ofClass wEquiv.symm) fW
+      (localWeilToAbsolute F) (ContinuousMonoidHom.ofClass bEquiv.symm) hinverse x
   change localWeilAbelianizationToAbsolute F
       (TopologicalAbelianization.congr wEquiv.symm (openSubgroupTransfer W z)) =
     TopologicalAbelianization.congr bEquiv.symm
@@ -611,7 +611,7 @@ theorem localWeilFixedFieldTransfer_degree
         (ValuativeRel.valuation K) (ValuativeRel.valuation F) :=
       finiteExtensionSpectralValuation_hasExtension K F
     (localWeilAbelianizationDegree F (localWeilFixedFieldTransfer K H e x)).toAdd =
-      Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[F] : Ideal 𝒪[F]) •
+      (𝓂[F] : Ideal 𝒪[F]).ramificationIdx 𝒪[K] •
         (localWeilAbelianizationDegree K x).toAdd := by
   intro hVal
   let hInt : IsIntegralClosure 𝒪[F] 𝒪[K] F :=
@@ -621,17 +621,17 @@ theorem localWeilFixedFieldTransfer_degree
     inferInstanceAs (IsTopologicalGroup ↥(W : Subgroup (localWeilGroup K)))
   let k := localWeilFixedFieldInclusionEquivRange K H e
   let d := H.residueDegree (localResidueDatum K)
-  let r := Ideal.ramificationIdx' (𝓂[K] : Ideal 𝒪[K]) (𝓂[F] : Ideal 𝒪[F])
+  let r := (𝓂[F] : Ideal 𝒪[F]).ramificationIdx 𝒪[K]
   let i : W →ₜ* localWeilGroup K :=
-    ⟨(W : Subgroup (localWeilGroup K)).subtype, continuous_subtype_val⟩
+    ⟨(W : Subgroup (localWeilGroup K)).subtype, continuous_subtypeVal⟩
   let compare := TopologicalAbelianization.congr k.symm
   let dW := TopologicalAbelianization.lift ((localWeilDegree K).comp i)
   let P (z : TopologicalAbelianization W) :=
     (dW z).toAdd = (d : ℕ) • (localWeilAbelianizationDegree F (compare z)).toAdd
   have hW_mk (w : W) : P (TopologicalAbelianization.mk W w) := by
-    have hw : localWeilFixedFieldInclusion K H e (k.symm w) = w.1 :=
+    have hw : localWeilFixedFieldInclusion K H e (k.symm w) = w.val :=
       congrArg Subtype.val (k.apply_symm_apply w)
-    change (localWeilDegree K w.1).toAdd = (d : ℕ) • (localWeilDegree F (k.symm w)).toAdd
+    change (localWeilDegree K w.val).toAdd = (d : ℕ) • (localWeilDegree F (k.symm w)).toAdd
     have he := congrArg (fun w : localWeilGroup K => (localWeilDegree K w).toAdd) hw
     exact he.symm.trans (localWeilFixedFieldInclusion_degree K H e (k.symm w))
   have hW : ∀ p : TopologicalAbelianization W, P p :=

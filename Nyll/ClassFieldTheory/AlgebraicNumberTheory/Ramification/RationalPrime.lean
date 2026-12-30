@@ -29,20 +29,20 @@ abbrev rationalPrimeIdeal (p : Nat.Primes) : Ideal ℤ :=
 /-- The height-one ideal represented by a positive rational prime is its
 usual principal ideal. -/
 theorem rationalPrimeIdeal_eq_span (p : Nat.Primes) :
-    rationalPrimeIdeal p = Ideal.span {(p.1 : ℤ)} := by
+    rationalPrimeIdeal p = Ideal.span {(p.val : ℤ)} := by
   let v : IsDedekindDomain.HeightOneSpectrum ℤ :=
     Rat.HeightOneSpectrum.primesEquiv.symm p
-  have hgen : Rat.HeightOneSpectrum.natGenerator v = p.1 := by
+  have hgen : Rat.HeightOneSpectrum.natGenerator v = p.val := by
     have h := congrArg Subtype.val
       ((Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).apply_symm_apply p)
     exact h
   have he : Rat.IsIntegralClosure.intEquiv ℤ = RingEquiv.refl ℤ := by
     apply RingEquiv.toRingHom_injective
     exact Subsingleton.elim _ _
-  change v.asIdeal = Ideal.span {(p.1 : ℤ)}
+  change v.asIdeal = Ideal.span {(p.val : ℤ)}
   symm
   calc
-    Ideal.span {(p.1 : ℤ)} =
+    Ideal.span {(p.val : ℤ)} =
         Ideal.span
           {(Rat.HeightOneSpectrum.natGenerator v : ℤ)} := by rw [hgen]
     _ = v.asIdeal.map (Rat.IsIntegralClosure.intEquiv ℤ) :=

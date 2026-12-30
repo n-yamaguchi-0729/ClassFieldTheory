@@ -26,7 +26,6 @@ public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocit
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.Filtered.Compositum
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.Filtered.EqualCharacteristic
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.Filtered.EqualCharacteristicStandardCompositum
-public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.UniverseFiltered
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.Filtered.StandardCompositum
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.Filtered.Unramified
 public import Nyll.ValuedFieldTheory.Ramification.LocalField.Core
@@ -187,11 +186,11 @@ theorem
     {t : ℝ} (ht : IsLocalUpperRamificationJump K L t) :
     ∃ z : ℤ, t = z := by
   rcases isLocalUpperRamificationJump_eq_neg_one_or_nonneg K L ht with hneg | ht0
-  · exact ⟨-1, by simpa using hneg⟩
+  · exact ⟨-1, by simpa only [Int.cast_neg, Int.cast_one] using hneg⟩
   · obtain ⟨n, hn⟩ :=
       isLocalUpperRamificationJump_integer_of_filteredLocalReciprocity
         K L hfiltered ht0 ht
-    exact ⟨n, by simpa using hn⟩
+    exact ⟨n, by simpa only [Int.cast_natCast] using hn⟩
 
 /-- Hasse--Arf integrality: every actual upper ramification jump of
 a finite Abelian local extension is an integer. -/
@@ -344,13 +343,13 @@ noncomputable def chosenLowerRamificationGroupEquiv
   have htop := chosenLocalExtension_decompositionSubgroup_eq_top K L
   refine {
     toFun := fun g =>
-      ⟨g.1.1,
+      ⟨g.val.val,
         (mem_chosenLowerRamificationGroup_iff_mem_localLowerRamificationGroup
-          K L n g.1.1 g.1.2).mp g.2⟩
+          K L n g.val.val g.val.property).mp g.property⟩
     invFun := fun g =>
-      ⟨⟨g.1, by rw [htop]; trivial⟩,
+      ⟨⟨g.val, by rw [htop]; trivial⟩,
         (mem_chosenLowerRamificationGroup_iff_mem_localLowerRamificationGroup
-          K L n g.1 (by rw [htop]; trivial)).mpr g.2⟩
+          K L n g.val (by rw [htop]; trivial)).mpr g.property⟩
     left_inv := ?_
     right_inv := ?_ }
   · intro g
@@ -691,7 +690,7 @@ theorem upperRamificationGroup_map_subtype_eq_localUpperRamificationGroup
   · intro h
     obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp h
     exact (mem_canonicalUpperRamificationGroup_iff_mem_localUpperRamificationGroup
-      K L t g.1 g.2).mp hg
+      K L t g.val g.property).mp hg
   · intro h
     have hσ : σ ∈
         ((ValuativeRel.valuation L).valuationSubring).decompositionSubgroup K := by
@@ -750,8 +749,8 @@ theorem chosenLowerRamificationGroup_eq_iff_localLowerRamificationGroup_eq
   · intro h
     apply Subgroup.ext
     intro σ
-    rw [mem_chosenLowerRamificationGroup_iff_mem_localLowerRamificationGroup K L m σ.1 σ.2,
-      mem_chosenLowerRamificationGroup_iff_mem_localLowerRamificationGroup K L n σ.1 σ.2,
+    rw [mem_chosenLowerRamificationGroup_iff_mem_localLowerRamificationGroup K L m σ.val σ.property,
+      mem_chosenLowerRamificationGroup_iff_mem_localLowerRamificationGroup K L n σ.val σ.property,
       h]
 
 /-- The canonical lower-jump predicate is exactly a strict change in the
@@ -840,7 +839,7 @@ theorem isLocalUpperRamificationJump_herbrand_nat_of_lower_ne_succ
       (inverseHerbrandFunctionOfUniqueExtension_strictMono
         (base := base) (target := target) huniq) s.property
     have hs : (n : ℝ) < inverseHerbrandFunctionOfUniqueExtension
-        (base := base) (target := target) huniq s.1 := by
+        (base := base) (target := target) huniq s.val := by
       change inverseHerbrandFunctionOfUniqueExtension
         (base := base) (target := target) huniq
           (herbrandFunctionOfUniqueExtension
@@ -912,7 +911,7 @@ theorem shrink_valuationSubring_eq_comap
     ext x
     change (ValuativeRel.valuation (Shrink.{0} L)) x ≤ 1 ↔
       (ValuativeRel.valuation L) (Shrink.ringEquiv L x) ≤ 1
-    exact hv.le_one_iff_le_one.trans (by simp [v, shrinkLocalFieldValuation])
+    exact hv.le_one_iff_le_one
 
 /-- Conjugation of Galois automorphisms preserves the pointwise action on the
 canonical valuation rings. -/
@@ -940,28 +939,12 @@ theorem shrink_mem_pointwise_smul_iff
     have hleft := ValuationSubring.mem_smul_pointwise_iff_exists σ x B
     have hright := ValuationSubring.mem_smul_pointwise_iff_exists
       (shrinkGalEquiv K L σ) (e x) A
-    constructor
-    · intro hx
-      obtain ⟨y, hy, heq⟩ := hleft.mp hx
-      apply hright.mpr
-      refine ⟨e y, (hmem y).mp hy, ?_⟩
-      change σ y = x at heq
-      change shrinkGalEquiv K L σ (e y) = e x
-      rw [shrinkGalEquiv_apply K L σ y]
-      exact congrArg e heq
-    · intro hx
-      obtain ⟨z, hz, heq⟩ := hright.mp hx
-      let y := e.symm z
-      apply hleft.mpr
-      refine ⟨y, (hmem y).mpr ?_, ?_⟩
-      · simpa [y] using hz
-      · change shrinkGalEquiv K L σ z = e x at heq
-        change σ y = x
-        apply e.injective
-        have hnat := shrinkGalEquiv_apply K L σ y
-        change shrinkGalEquiv K L σ (e y) = e (σ y) at hnat
-        rw [← hnat]
-        simpa [y] using heq
+    rw [hleft, hright, e.surjective.exists]
+    apply exists_congr
+    intro y
+    refine and_congr (hmem y) ?_
+    change σ y = x ↔ shrinkGalEquiv K L σ (e y) = e x
+    rw [shrinkGalEquiv_apply K L σ y, e.injective.eq_iff]
 
 /-- A Galois automorphism stabilizes the small canonical valuation ring
 exactly when its conjugate stabilizes the original canonical valuation ring. -/
@@ -987,24 +970,8 @@ theorem shrink_mem_decompositionSubgroup_iff
       rfl
     intro σ
     change σ • B = B ↔ shrinkGalEquiv K L σ • A = A
-    constructor
-    · intro h
-      apply ValuationSubring.ext
-      intro z
-      let x := e.symm z
-      calc
-        z ∈ shrinkGalEquiv K L σ • A ↔ x ∈ σ • B := by
-          simpa [x, e] using (shrink_mem_pointwise_smul_iff K L σ x).symm
-        _ ↔ x ∈ B := by rw [h]
-        _ ↔ z ∈ A := by simpa [x] using hmem x
-    · intro h
-      apply ValuationSubring.ext
-      intro x
-      calc
-        x ∈ σ • B ↔ e x ∈ shrinkGalEquiv K L σ • A :=
-          shrink_mem_pointwise_smul_iff K L σ x
-        _ ↔ e x ∈ A := by rw [h]
-        _ ↔ x ∈ B := (hmem x).symm
+    rw [SetLike.ext_iff, SetLike.ext_iff, e.surjective.forall]
+    exact forall_congr' fun x => iff_congr (shrink_mem_pointwise_smul_iff K L σ x) (hmem x)
 
 /-- The field equivalence restricts to the two canonical integer rings. -/
 noncomputable def shrink_valuationSubringRingEquiv
@@ -1101,12 +1068,8 @@ theorem shrink_mem_lowerRamificationGroup_iff
       (∀ y : A,
         (⟨τ, hτ⟩ : A.decompositionSubgroup K) • y - y ∈
           (IsLocalRing.maximalIdeal A) ^ (n + 1))
-    constructor
-    · intro h y
-      have hy := (hpow (e.symm y)).mp (h (e.symm y))
-      simpa using hy
-    · intro h x
-      exact (hpow x).mpr (h (e x))
+    rw [e.surjective.forall]
+    exact forall_congr' hpow
 
 /-- The decomposition groups of the two equivalent local extensions are
 equivalent as finite types. -/
@@ -1140,7 +1103,7 @@ noncomputable def shrinkLowerRamificationGroupEquiv
   intro reusedStructure1 reusedStructure2
   exact (shrinkDecompositionGroupEquiv K L).subtypeEquiv (by
     intro σ
-    exact shrink_mem_lowerRamificationGroup_iff K L n σ.1 σ.2)
+    exact shrink_mem_lowerRamificationGroup_iff K L n σ.val σ.property)
 
 /-- The canonical lower groups have equal cardinalities at every natural
 index before and after shrinking the field carriers. -/
@@ -1183,29 +1146,9 @@ theorem shrink_lowerRamificationGroup_eq_iff
     have hmem (i : ℕ) (σ : B.decompositionSubgroup (Shrink.{0} K)) :
         σ ∈ ClassFieldTheory.lowerRamificationGroup (Shrink.{0} K) B i ↔
           e σ ∈ ClassFieldTheory.lowerRamificationGroup K A i :=
-      shrink_mem_lowerRamificationGroup_iff K L i σ.1 σ.2
-    constructor
-    · intro h
-      apply Subgroup.ext
-      intro τ
-      let σ := e.symm τ
-      calc
-        τ ∈ ClassFieldTheory.lowerRamificationGroup K A m ↔
-            σ ∈ ClassFieldTheory.lowerRamificationGroup (Shrink.{0} K) B m := by
-              simpa [σ] using (hmem m σ).symm
-        _ ↔ σ ∈ ClassFieldTheory.lowerRamificationGroup (Shrink.{0} K) B n := by
-              rw [h]
-        _ ↔ τ ∈ ClassFieldTheory.lowerRamificationGroup K A n := by
-              simpa [σ] using hmem n σ
-    · intro h
-      apply Subgroup.ext
-      intro σ
-      calc
-        σ ∈ ClassFieldTheory.lowerRamificationGroup (Shrink.{0} K) B m ↔
-            e σ ∈ ClassFieldTheory.lowerRamificationGroup K A m := hmem m σ
-        _ ↔ e σ ∈ ClassFieldTheory.lowerRamificationGroup K A n := by rw [h]
-        _ ↔ σ ∈ ClassFieldTheory.lowerRamificationGroup (Shrink.{0} K) B n :=
-          (hmem n σ).symm
+      shrink_mem_lowerRamificationGroup_iff K L i σ.val σ.property
+    rw [SetLike.ext_iff, SetLike.ext_iff, e.surjective.forall]
+    exact forall_congr' fun σ => iff_congr (hmem m σ) (hmem n σ)
 
 /-- The public lower-jump predicate is invariant under changing to the
 small representatives of a local extension. -/

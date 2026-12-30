@@ -7,7 +7,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 module
 
 public import Mathlib.RingTheory.TensorProduct.Maps
-public import Nyll.ClassFieldTheory.Algebra.Brauer.FiniteBaseChange
+public import Nyll.ClassFieldTheory.Algebra.Brauer.EmbeddedInflation
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Algebra
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.Tensor
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.ClassFormation.Valuation
@@ -223,16 +223,17 @@ def localTensorDiagonalRepHom : Rep.ofAlgebraAutOnUnits K L ⟶
     Rep.ofMulDistribMulAction Gal(L/K) Tˣ :=
   tensorDiagonalRepHom Kᵥ
 
+-- Use the field's semiring for the localized embedding, as in transportCohomology.
+local instance : Semiring M :=
+  (inferInstance : Field M).toSemifield.toCommSemiring.toSemiring
+
 /-- Restriction to the actual localized finite field before absolute inflation. -/
 def localizedFieldRelativeRestriction :
     continuousCohomology 2 (galoisUnitsRep K L) →+
       continuousCohomology 2 (galoisUnitsRep Kᵥ M) := by
   let : Algebra K M := localizedCompletionGlobalAlgebra vK w
   have : IsScalarTower K Kᵥ M := localizedCompletionIsScalarTower vK w
-  let j := localizedCompletionToAlgHom vK w
-  let r := embeddedGaloisRestriction (B := Kᵥ) j
-  let φ := galoisUnitsMap r j.toRingHom (embeddedGaloisRestriction_commutes (B := Kᵥ) j)
-  exact (ContinuousCohomology.map r φ 2).hom.toLinearMap.toAddMonoidHom
+  exact embeddedUnitsRestriction (A := Kᵥ) (localizedCompletionToAlgHom vK w)
 
 /-- The tensor block cohomology identifies with the actual continuous
 relative field-unit cohomology of the chosen completed extension. -/

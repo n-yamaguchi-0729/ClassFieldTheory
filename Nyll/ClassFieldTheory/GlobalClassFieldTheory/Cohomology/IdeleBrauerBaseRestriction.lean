@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -55,7 +55,7 @@ theorem absoluteTensorH2Map_baseRestriction (f : F →ₐ[K] H)
       algebraMap H ΩH (algebraMap K H a)
     exact (separableClosureLift_algebraMap f.toRingHom (algebraMap K F a)).trans
       (congrArg (algebraMap H ΩH) (f.commutes a))
-  let J : ΩF →ₐ[K] ΩH := ⟨u, hJ⟩
+  let J : ΩF →ₐ[K] ΩH := { u with commutes' := hJ }
   let i' := J.comp i
   let j' := j.restrictScalars K
   let r : Gal(E/M) →ₜ* Gal(E/K) :=

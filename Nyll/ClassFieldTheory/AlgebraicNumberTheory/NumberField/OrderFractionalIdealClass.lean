@@ -32,16 +32,16 @@ variable {K : Type*} [Field K] [NumberField K]
 noncomputable def orderIntegralIdealToFractional :
     orderPrimeToConductorIdeals O →* RayClass.primeToModulusIdeals (orderConductorModulus O) where
   toFun I :=
-    ⟨FractionalIdeal.mk0 K ⟨I.1, mem_nonZeroDivisors_iff_ne_zero.mpr I.2.1⟩,
-      (orderIdeal_coprime_conductor_iff O I.1 I.2.1).mp I.2.2⟩
+    ⟨FractionalIdeal.mk0 K ⟨I.val, mem_nonZeroDivisors_iff_ne_zero.mpr I.property.1⟩,
+      (orderIdeal_coprime_conductor_iff O I.val I.property.1).mp I.property.2⟩
   map_one' := by
     apply Subtype.ext
     exact (FractionalIdeal.mk0 K).map_one
   map_mul' I J := by
     apply Subtype.ext
     exact (FractionalIdeal.mk0 K).map_mul
-      ⟨I.1, mem_nonZeroDivisors_iff_ne_zero.mpr I.2.1⟩
-      ⟨J.1, mem_nonZeroDivisors_iff_ne_zero.mpr J.2.1⟩
+      ⟨I.val, mem_nonZeroDivisors_iff_ne_zero.mpr I.property.1⟩
+      ⟨J.val, mem_nonZeroDivisors_iff_ne_zero.mpr J.property.1⟩
 
 /-- A prime away from the conductor modulus is coprime to the actual conductor ideal. -/
 theorem orderPrime_coprime_conductor (v : HeightOneSpectrum (𝓞 K))
@@ -79,13 +79,13 @@ theorem exists_orderIntegralIdeals_fractional_mul
   let f : orderPrimeToConductorIdeals O →* NumberFieldFractionalIdealGroup K :=
     (RayClass.primeToModulusIdeals (orderConductorModulus O)).subtype.comp
       (orderIntegralIdealToFractional O)
-  let e := NumberFieldFractionalIdealGroup.countVector I.1
+  let e := NumberFieldFractionalIdealGroup.countVector I.val
   let A := e.prod fun v n => conductorCoprimeIntegralPrime O v ^ n.toNat
   let D := e.prod fun v n => conductorCoprimeIntegralPrime O v ^ (-n).toNat
   have hprime (v : HeightOneSpectrum (𝓞 K)) (hv : v ∈ e.support) :
       f (conductorCoprimeIntegralPrime O v) = finitePrimeFractionalIdeal v := by
     have hv' : v ∉ (orderConductorModulus O).finitePart.support := fun hm =>
-      (Finsupp.mem_support_iff.mp hv) (I.2 v hm)
+      (Finsupp.mem_support_iff.mp hv) (I.property v hm)
     exact orderIntegralIdealToFractional_conductorCoprimeIntegralPrime O v hv'
   have he : f A * (f D)⁻¹ =
       NumberFieldFractionalIdealGroup.factorization (Multiplicative.ofAdd e) := by
@@ -100,10 +100,10 @@ theorem exists_orderIntegralIdeals_fractional_mul
     rw [← zpow_natCast, ← zpow_natCast, ← zpow_neg, ← zpow_add]
     congr 1
     omega
-  have hI : NumberFieldFractionalIdealGroup.factorization (Multiplicative.ofAdd e) = I.1 :=
-    (NumberFieldFractionalIdealGroup.factorizationEquiv (K := K)).apply_symm_apply I.1
+  have hI : NumberFieldFractionalIdealGroup.factorization (Multiplicative.ofAdd e) = I.val :=
+    (NumberFieldFractionalIdealGroup.factorizationEquiv (K := K)).apply_symm_apply I.val
   refine ⟨A, D, Subtype.ext ?_⟩
-  change f A = I.1 * f D
+  change f A = I.val * f D
   rw [← hI, ← he, mul_assoc, inv_mul_cancel, mul_one]
 
 /-- The invertible contraction of a signed power of a prime away from the conductor. -/
@@ -117,16 +117,16 @@ noncomputable def conductorPrimePowerContraction (v : HeightOneSpectrum (𝓞 K)
 of the original order. The omitted factors have exponent zero by the ray support condition. -/
 noncomputable def orderFractionalContraction :
     RayClass.primeToModulusIdeals (orderConductorModulus O) →* (FractionalIdeal O⁰ K)ˣ :=
-  MonoidHom.mk' (fun I => (NumberFieldFractionalIdealGroup.countVector I.1).prod
+  MonoidHom.mk' (fun I => (NumberFieldFractionalIdealGroup.countVector I.val).prod
     fun v n => conductorPrimePowerContraction O v (Multiplicative.ofAdd n))
     (fun I J => by
-      change (NumberFieldFractionalIdealGroup.countVector (I.1 * J.1)).prod _ = _
-      have hcount : NumberFieldFractionalIdealGroup.countVector (I.1 * J.1) =
-          NumberFieldFractionalIdealGroup.countVector I.1 +
-            NumberFieldFractionalIdealGroup.countVector J.1 := by
+      change (NumberFieldFractionalIdealGroup.countVector (I.val * J.val)).prod _ = _
+      have hcount : NumberFieldFractionalIdealGroup.countVector (I.val * J.val) =
+          NumberFieldFractionalIdealGroup.countVector I.val +
+            NumberFieldFractionalIdealGroup.countVector J.val := by
         simpa only [toAdd_mul, NumberFieldFractionalIdealGroup.factorizationEquiv_symm_toAdd] using
           congrArg Multiplicative.toAdd
-            ((NumberFieldFractionalIdealGroup.factorizationEquiv (K := K)).symm.map_mul I.1 J.1)
+            ((NumberFieldFractionalIdealGroup.factorizationEquiv (K := K)).symm.map_mul I.val J.val)
       rw [hcount]
       exact Finsupp.prod_hom_add_index (conductorPrimePowerContraction O))
 
@@ -142,11 +142,11 @@ theorem orderFractionalContraction_integral (I : orderPrimeToConductorIdeals O) 
   let e := NumberFieldFractionalIdealGroup.countVector (f I)
   let J := e.prod fun v n => conductorCoprimeIntegralPrime O v ^ n.toNat
   have hcount (v : HeightOneSpectrum (𝓞 K)) : 0 ≤ e v :=
-    FractionalIdeal.count_coeIdeal_nonneg K v I.1
+    FractionalIdeal.count_coeIdeal_nonneg K v I.val
   have hprime (v : HeightOneSpectrum (𝓞 K)) (hv : v ∈ e.support) :
       f (conductorCoprimeIntegralPrime O v) = finitePrimeFractionalIdeal v := by
     have hv' : v ∉ (orderConductorModulus O).finitePart.support := fun hm =>
-      (Finsupp.mem_support_iff.mp hv) ((orderIntegralIdealToFractional O I).2 v hm)
+      (Finsupp.mem_support_iff.mp hv) ((orderIntegralIdealToFractional O I).property v hm)
     exact orderIntegralIdealToFractional_conductorCoprimeIntegralPrime O v hv'
   have hJI : J = I := by
     have hval : f J = f I := calc

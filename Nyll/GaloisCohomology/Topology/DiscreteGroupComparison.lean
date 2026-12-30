@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -84,7 +84,7 @@ def homogeneousEvaluationEquiv (n : ℕ) :
       map_add' z w := by
         funext a
         change resolutionTupleHomeomorph G X (n + 1) (z.val + w.val) (Fin.partialProd a) = _
-        rw [resolutionTupleHomeomorph_add, ContinuousMap.add_apply]
+        rw [resolutionTupleHomeomorph_add, add_apply]
         rfl
     }
 

@@ -58,6 +58,6 @@ theorem unramifiedNormQuotientEquivZMod_inverseIntegerRingUniformizerFieldUnit_z
   rw [map_zpow,
     unramifiedNormQuotientEquivZMod_inverseIntegerRingUniformizerFieldUnit]
   rw [← ofAdd_zsmul]
-  simp [zsmul_eq_mul]
+  simp only [zsmul_eq_mul, mul_one]
 
 end LocalClassFieldTheory

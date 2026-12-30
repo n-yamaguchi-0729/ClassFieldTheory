@@ -1,14 +1,10 @@
-/-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Naganori Yamaguchi (assisted by OpenAI Codex), The Tau Ceti contributors
-
-The degree-shifting construction follows Tau Ceti's
-`RepresentationTheory/Homological/TateCohomology/Cup/Product.lean`.
--/
-
 module
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
 
 public import Mathlib.Algebra.Ring.NegOnePow
 public import Mathlib.LinearAlgebra.BilinearMap
@@ -121,64 +117,60 @@ def tateDegreeEquiv (A : Rep.{u} ℤ G) {i j : ℤ} (h : i = j) :
     tate A i ≃ₗ[ℤ] tate A j :=
   (eqToIso (congrArg (tate A) h)).toLinearEquiv
 
-/-- A representation map commutes with a transport of the degree. -/
-theorem tateDegreeEquiv_naturality {A B : Rep.{u} ℤ G} (f : A ⟶ B)
-    {i j : ℤ} (h : i = j) (x : tate A i) :
-    (tateFunctor G j).map f (tateDegreeEquiv A h x) =
-      tateDegreeEquiv B h ((tateFunctor G i).map f x) := by
-  subst j
+/-- Propagate data outwards along the integer line. Each edge is traversed
+only in the direction away from the chosen initial value at zero. -/
+def fromOrigin {F : ℤ → Type*} (z : F 0)
+    (up : ∀ i, F i → F (i + 1)) (down : ∀ i, F (i + 1) → F i) (q : ℤ) : F q :=
+  match q with
+  | .ofNat n => Nat.rec (motive := fun m => F (Int.ofNat m)) z (fun m => up m) n
+  | .negSucc n => Nat.rec (motive := fun m => F (Int.negSucc m)) (down (Int.negSucc 0) z)
+      (fun m => down (Int.negSucc (m + 1))) n
+
+private theorem fromOrigin_up {F : ℤ → Type*} (z : F 0)
+    (up : ∀ i, F i → F (i + 1)) (down : ∀ i, F (i + 1) → F i) {i : ℤ} (hi : 0 ≤ i) :
+    fromOrigin z up down (i + 1) = up i (fromOrigin z up down i) := by
+  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi
   rfl
 
-/-- The total degree with a nonnegative increment, computed by right shifts. -/
-def cupNonnegativeDegree (p : ℤ) : ℕ → ℤ
-  | 0 => p
-  | n + 1 => cupNonnegativeDegree p n + 1
+private theorem fromOrigin_down {F : ℤ → Type*} (z : F 0)
+    (up : ∀ i, F i → F (i + 1)) (down : ∀ i, F (i + 1) → F i) {i : ℤ} (hi : i < 0) :
+    fromOrigin z up down i = down i (fromOrigin z up down (i + 1)) := by
+  obtain ⟨n, rfl⟩ := Int.eq_negSucc_of_lt_zero hi
+  cases n <;> rfl
 
-/-- The shifted total degree is the sum of the input degrees. -/
-theorem cupNonnegativeDegree_eq (p : ℤ) (n : ℕ) : cupNonnegativeDegree p n = p + n := by
-  induction n with
-  | zero => exact (add_zero p).symm
-  | succ n ih =>
-    change cupNonnegativeDegree p n + 1 = p + (n + 1 : ℕ)
-    rw [ih, Nat.cast_succ, add_assoc]
+/-- Keep the target degree universally quantified so that each boundary
+can choose the degree required by its own source. -/
+abbrev CupRow (A : Rep.{u} ℤ G) (p q : ℤ) :=
+  ∀ (B : Rep.{u} ℤ G) (r : ℤ), p + q = r →
+    (tate A p →ₗ[ℤ] tate B q →ₗ[ℤ] tate (A ⊗ᵣ B) r)
 
-/-- Cup product with a class in a nonnegative right degree. -/
-def tateCupNonnegative (A : Rep.{u} ℤ G) (p : ℤ) :
-    (n : ℕ) → (B : Rep.{u} ℤ G) →
-      tate A p →ₗ[ℤ] tate B n →ₗ[ℤ] tate (A ⊗ᵣ B) (cupNonnegativeDegree p n)
-  | 0, B => tensorCupZeroRight A B p
-  | n + 1, B => integerBilinearMapAlong (tateCupNonnegative A p n (Rep.coindShiftUp B))
-    LinearMap.id (coindShiftUpEquiv B n).symm.toLinearMap
-    ((p.negOnePow : ℤ) • (tensorCoindShiftEquiv A B (cupNonnegativeDegree p n)).toLinearMap)
+/-- The tensor pairing in right degree zero. -/
+def cupRowZero (A : Rep.{u} ℤ G) (p : ℤ) : CupRow A p 0 :=
+  fun B _ h => integerBilinearMapAlong (tensorCupZeroRight A B p) LinearMap.id LinearMap.id
+    (tateDegreeEquiv (A ⊗ᵣ B) ((add_zero p).symm.trans h)).toLinearMap
 
-/-- Cup product with a class in a negative right degree. -/
-def tateCupNegative (A : Rep.{u} ℤ G) (p : ℤ) :
-    (n : ℕ) → (B : Rep.{u} ℤ G) →
-      tate A p →ₗ[ℤ] tate B (Int.negSucc n) →ₗ[ℤ] tate (A ⊗ᵣ B) (p - (n + 1 : ℕ))
-  | 0, B =>
-    let e := tensorIndShiftEquiv A B (p - (0 + 1 : ℕ))
-    let c := tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (show p = p - (0 + 1 : ℕ) + 1 by omega)
-    integerBilinearMapAlong (tensorCupZeroRight A (Rep.indShiftDown B) p) LinearMap.id
-      (indShiftDownEquiv B (Int.negSucc 0)).toLinearMap
-      ((p.negOnePow : ℤ) • (c.trans e.symm).toLinearMap)
-  | n + 1, B =>
-    let e := tensorIndShiftEquiv A B (p - (n + 1 + 1 : ℕ))
-    let c := tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B)
-      (show p - (n + 1 : ℕ) = p - (n + 1 + 1 : ℕ) + 1 by omega)
-    integerBilinearMapAlong (tateCupNegative A p n (Rep.indShiftDown B)) LinearMap.id
-      (indShiftDownEquiv B (Int.negSucc (n + 1))).toLinearMap
-      ((p.negOnePow : ℤ) • (c.trans e.symm).toLinearMap)
+/-- Raise the right degree by the signed coinduction boundary. -/
+def cupRowUp (A : Rep.{u} ℤ G) (p i : ℤ) (row : CupRow A p i) :
+    CupRow A p (i + 1) :=
+  fun B _ h =>
+    let boundary := tensorCoindShiftEquiv A B (p + i)
+    let target := tateDegreeEquiv (A ⊗ᵣ B) ((add_assoc p i 1).trans h)
+    integerBilinearMapAlong (row (Rep.coindShiftUp B) (p + i) rfl)
+      LinearMap.id (coindShiftUpEquiv B i).symm.toLinearMap
+      ((p.negOnePow : ℤ) • (boundary.trans target).toLinearMap)
 
-/-- The bilinear cup product on the original integral Tate groups in all
-integer degrees. It uses the original tensor representation. -/
+/-- Lower the right degree by the signed induction boundary. -/
+def cupRowDown (A : Rep.{u} ℤ G) (p i : ℤ) (row : CupRow A p (i + 1)) :
+    CupRow A p i :=
+  fun B r h =>
+    integerBilinearMapAlong (row (Rep.indShiftDown B) (r + 1) (by omega))
+      LinearMap.id (indShiftDownEquiv B i).toLinearMap
+      ((p.negOnePow : ℤ) • (tensorIndShiftEquiv A B r).symm.toLinearMap)
+
+/-- Extend the degree-zero pairing to every right degree by signed boundaries. -/
 def tateCup (A B : Rep.{u} ℤ G) (p q r : ℤ) (h : p + q = r) :
     tate A p →ₗ[ℤ] tate B q →ₗ[ℤ] tate (A ⊗ᵣ B) r :=
-  match q, h with
-  | .ofNat n, h => integerBilinearMapAlong (tateCupNonnegative A p n B) LinearMap.id LinearMap.id
-    (tateDegreeEquiv (A ⊗ᵣ B) ((cupNonnegativeDegree_eq p n).trans h)).toLinearMap
-  | .negSucc n, h =>
-    let e := tateDegreeEquiv (A ⊗ᵣ B) ((show p - (n + 1 : ℕ) = p + Int.negSucc n by omega).trans h)
-    integerBilinearMapAlong (tateCupNegative A p n B) LinearMap.id LinearMap.id e.toLinearMap
+  fromOrigin (F := CupRow A p) (cupRowZero A p) (cupRowUp A p) (cupRowDown A p) q B r h
 
 /-- The cup product with a degree-zero right factor is the actual tensor pairing. -/
 theorem tateCup_zero_right (A B : Rep.{u} ℤ G) (p : ℤ) (h : p + 0 = p) :
@@ -189,162 +181,51 @@ theorem tateCup_zero_right (A B : Rep.{u} ℤ G) (p : ℤ) (h : p + 0 = p) :
   intro y
   rfl
 
-/-- The upward recursion uses the canonical tensor connecting map and the
-sign of the left degree. -/
-theorem tateCupNonnegative_succ_apply (A B : Rep.{u} ℤ G) (p : ℤ) (n : ℕ)
-    (x : tate A p) (y : tate B (n + 1 : ℕ)) :
-    tateCupNonnegative A p (n + 1) B x y = p.negOnePow •
-      tensorCoindShiftEquiv A B (cupNonnegativeDegree p n)
-        (tateCupNonnegative A p n (Rep.coindShiftUp B) x ((coindShiftUpEquiv B n).symm y)) := rfl
-
-/-- The downward step from degree zero uses the specified inverse connecting map. -/
-theorem tateCupNegative_zero_apply (A B : Rep.{u} ℤ G) (p : ℤ) (x : tate A p)
-    (y : tate B (Int.negSucc 0)) :
-    tateCupNegative A p 0 B x y = p.negOnePow •
-      (tensorIndShiftEquiv A B (p - (0 + 1 : ℕ))).symm
-        (tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (by omega)
-          (tensorCupZeroRight A (Rep.indShiftDown B) p x
-            (indShiftDownEquiv B (Int.negSucc 0) y))) := by
-  rw [tateCupNegative]
-  rfl
-
-/-- The downward recursion uses the same tensor connecting map in each lower degree. -/
-theorem tateCupNegative_succ_apply (A B : Rep.{u} ℤ G) (p : ℤ) (n : ℕ)
-    (x : tate A p) (y : tate B (Int.negSucc (n + 1))) :
-    tateCupNegative A p (n + 1) B x y = p.negOnePow •
-      (tensorIndShiftEquiv A B (p - (n + 1 + 1 : ℕ))).symm
-        (tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (by omega)
-          (tateCupNegative A p n (Rep.indShiftDown B) x
-            (indShiftDownEquiv B (Int.negSucc (n + 1)) y))) := rfl
-
-/-- In nonnegative degrees the defining cup identity is the signed
-connecting-map identity for the actual coinduced sequence. -/
-theorem tateCupNonnegative_connecting (A B : Rep.{u} ℤ G) (p : ℤ) (n : ℕ)
-    (x : tate A p) (y : tate (Rep.coindShiftUp B) n) :
-    tateCupNonnegative A p (n + 1) B x (coindShiftUpEquiv B n y) = p.negOnePow •
-      tensorCoindShiftEquiv A B (cupNonnegativeDegree p n)
-        (tateCupNonnegative A p n (Rep.coindShiftUp B) x y) := by
-  rw [tateCupNonnegative_succ_apply, LinearEquiv.symm_apply_apply]
-
-/-- The negative recursion satisfies the signed connecting-map identity at
-the transition from degree minus one to degree zero. -/
-theorem tateCupNegative_zero_connecting (A B : Rep.{u} ℤ G) (p : ℤ)
-    (x : tate A p) (y : tate B (Int.negSucc 0)) :
-    tensorIndShiftEquiv A B (p - (0 + 1 : ℕ)) (tateCupNegative A p 0 B x y) =
-      p.negOnePow • tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (by omega)
-        (tensorCupZeroRight A (Rep.indShiftDown B) p x
-          (indShiftDownEquiv B (Int.negSucc 0) y)) := by
-  rw [tateCupNegative_zero_apply]
-  simp only [Units.smul_def]
-  let e := tensorIndShiftEquiv A B (p - (0 + 1 : ℕ))
-  exact (map_zsmul e.toLinearMap.toAddMonoidHom (p.negOnePow : ℤ) _).trans
-    (congrArg ((p.negOnePow : ℤ) • ·) (e.apply_symm_apply _))
-
-/-- Below degree minus one, applying the actual tensor connecting map
-recovers the previous product with the prescribed sign. -/
-theorem tateCupNegative_succ_connecting (A B : Rep.{u} ℤ G) (p : ℤ) (n : ℕ)
-    (x : tate A p) (y : tate B (Int.negSucc (n + 1))) :
-    tensorIndShiftEquiv A B (p - (n + 1 + 1 : ℕ)) (tateCupNegative A p (n + 1) B x y) =
-      p.negOnePow • tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (by omega)
-        (tateCupNegative A p n (Rep.indShiftDown B) x
-          (indShiftDownEquiv B (Int.negSucc (n + 1)) y)) := by
-  rw [tateCupNegative_succ_apply]
-  simp only [Units.smul_def]
-  let e := tensorIndShiftEquiv A B (p - (n + 1 + 1 : ℕ))
-  exact (map_zsmul e.toLinearMap.toAddMonoidHom (p.negOnePow : ℤ) _).trans
-    (congrArg ((p.negOnePow : ℤ) • ·) (e.apply_symm_apply _))
-
 /-- The signed coinduction connecting rule in the original integer-degree indexing. -/
 theorem tateCup_coindShift_connecting (A B : Rep.{u} ℤ G) {p q r : ℤ}
     (hq : 0 ≤ q) (h : p + q = r) (x : tate A p) (y : tate (Rep.coindShiftUp B) q) :
     tateCup A B p (q + 1) (r + 1) (by omega) x (coindShiftUpEquiv B q y) =
       p.negOnePow • tensorCoindShiftEquiv A B r
         (tateCup A (Rep.coindShiftUp B) p q r h x y) := by
-  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hq
-  obtain rfl : r = cupNonnegativeDegree p n := h.symm.trans (cupNonnegativeDegree_eq p n).symm
-  change tateCupNonnegative A p (n + 1) B x (coindShiftUpEquiv B n y) =
-    p.negOnePow • tensorCoindShiftEquiv A B (cupNonnegativeDegree p n)
-      (tateCupNonnegative A p n (Rep.coindShiftUp B) x y)
-  exact tateCupNonnegative_connecting A B p n x y
+  subst r
+  unfold tateCup
+  rw [fromOrigin_up (F := CupRow A p) (cupRowZero A p) (cupRowUp A p) (cupRowDown A p) hq]
+  change p.negOnePow • tensorCoindShiftEquiv A B (p + q)
+    (tateCup A (Rep.coindShiftUp B) p q (p + q) rfl x
+      ((coindShiftUpEquiv B q).symm (coindShiftUpEquiv B q y))) = _
+  exact congrArg (fun v => p.negOnePow • tensorCoindShiftEquiv A B (p + q)
+    (tateCup A (Rep.coindShiftUp B) p q (p + q) rfl x v))
+    ((coindShiftUpEquiv B q).symm_apply_apply y)
+
+private theorem cupBelowZero (A B : Rep.{u} ℤ G) {p q r : ℤ}
+    (hq : q < 0) (h : p + q = r) (x : tate A p) (y : tate B q) :
+    tateCup A B p q r h x y = p.negOnePow • (tensorIndShiftEquiv A B r).symm
+      (tateCup A (Rep.indShiftDown B) p (q + 1) (r + 1) (by omega) x
+        (indShiftDownEquiv B q y)) := by
+  unfold tateCup
+  exact congrArg (fun row : CupRow A p q => row B r h x y)
+    (fromOrigin_down (F := CupRow A p) (cupRowZero A p) (cupRowUp A p) (cupRowDown A p) hq)
 
 /-- The signed induction connecting rule in the original integer-degree indexing. -/
 theorem tateCup_indShift_connecting (A B : Rep.{u} ℤ G) {p q r : ℤ}
     (hq : q < 0) (h : p + q = r) (x : tate A p) (y : tate B q) :
     tateCup A (Rep.indShiftDown B) p (q + 1) (r + 1) (by omega) x (indShiftDownEquiv B q y) =
       p.negOnePow • tensorIndShiftEquiv A B r (tateCup A B p q r h x y) := by
-  obtain ⟨n, rfl⟩ := Int.eq_negSucc_of_lt_zero hq
-  obtain rfl : r = p - (n + 1 : ℕ) := by omega
-  cases n with
-  | zero =>
-    change tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (by omega)
-        (tensorCupZeroRight A (Rep.indShiftDown B) p x (indShiftDownEquiv B (-1) y)) =
-      p.negOnePow • tensorIndShiftEquiv A B (p - (0 + 1 : ℕ)) (tateCupNegative A p 0 B x y)
-    rw [tateCupNegative_zero_connecting, smul_smul, Int.units_mul_self, one_smul]
-    rfl
-  | succ n =>
-    change tateDegreeEquiv (A ⊗ᵣ Rep.indShiftDown B) (by omega)
-        (tateCupNegative A p n (Rep.indShiftDown B) x
-          (indShiftDownEquiv B (Int.negSucc (n + 1)) y)) =
-      p.negOnePow • tensorIndShiftEquiv A B (p - (n + 1 + 1 : ℕ))
-        (tateCupNegative A p (n + 1) B x y)
-    rw [tateCupNegative_succ_connecting, smul_smul, Int.units_mul_self, one_smul]
+  let e := tensorIndShiftEquiv A B r
+  let z := tateCup A (Rep.indShiftDown B) p (q + 1) (r + 1) (by omega) x
+    (indShiftDownEquiv B q y)
+  have cancel : e (p.negOnePow • e.symm z) = p.negOnePow • z := by
+    simp only [Units.smul_def]
+    exact (map_zsmul e.toLinearMap.toAddMonoidHom (p.negOnePow : ℤ) _).trans
+      (congrArg ((p.negOnePow : ℤ) • ·) (e.apply_symm_apply z))
+  rw [cupBelowZero A B hq h]
+  change z = p.negOnePow • e (p.negOnePow • e.symm z)
+  rw [cancel, smul_smul, Int.units_mul_self, one_smul]
 
-private theorem tateMap_smul {A B : Rep.{u} ℤ G} (f : A ⟶ B) (n c : ℤ) (x : tate A n) :
-    (tateFunctor G n).map f (c • x) = c • (tateFunctor G n).map f x :=
-  map_zsmul ((tateFunctor G n).map f).hom.toAddMonoidHom c x
-
-private theorem tateCupNonnegative_naturality {A C : Rep.{u} ℤ G}
-    (f : A ⟶ C) (p : ℤ) (x : tate A p) (n : ℕ) :
-    ∀ {B D : Rep.{u} ℤ G} (g : B ⟶ D) (y : tate B n),
-      (tateFunctor G (cupNonnegativeDegree p n)).map (f ⊗ᵣₘ g)
-        (tateCupNonnegative A p n B x y) =
-      tateCupNonnegative C p n D ((tateFunctor G p).map f x) ((tateFunctor G n).map g y) := by
-  induction n with
-  | zero =>
-    intro B D g y
-    exact tensorCupZeroRight_natural f g p x y
-  | succ n ih =>
-    intro B D g y
-    have hpre : (tateFunctor G n).map (Rep.coindShiftUpMap g) ((coindShiftUpEquiv B n).symm y) =
-        (coindShiftUpEquiv D n).symm ((tateFunctor G (n + 1 : ℕ)).map g y) := by
-      apply (coindShiftUpEquiv D n).injective
-      rw [LinearEquiv.apply_symm_apply, ← coindShiftUpEquiv_naturality_apply,
-        LinearEquiv.apply_symm_apply]
-      rfl
-    simp only [tateCupNonnegative_succ_apply, Units.smul_def]
-    have hsmul := tateMap_smul (f ⊗ᵣₘ g) (cupNonnegativeDegree p n + 1)
-      (p.negOnePow : ℤ) (tensorCoindShiftEquiv A B (cupNonnegativeDegree p n)
-        (tateCupNonnegative A p n (Rep.coindShiftUp B) x ((coindShiftUpEquiv B n).symm y)))
-    refine hsmul.trans ?_
-    rw [tensorCoindShiftEquiv_naturality, ih, hpre]
-
-private theorem tateCupNegative_naturality {A C : Rep.{u} ℤ G}
-    (f : A ⟶ C) (p : ℤ) (x : tate A p) (n : ℕ) :
-    ∀ {B D : Rep.{u} ℤ G} (g : B ⟶ D) (y : tate B (Int.negSucc n)),
-      (tateFunctor G (p - (n + 1 : ℕ))).map (f ⊗ᵣₘ g) (tateCupNegative A p n B x y) =
-      tateCupNegative C p n D ((tateFunctor G p).map f x)
-        ((tateFunctor G (Int.negSucc n)).map g y) := by
-  induction n with
-  | zero =>
-    intro B D g y
-    simp only [tateCupNegative_zero_apply, Units.smul_def, tateMap_smul]
-    rw [tensorIndShiftEquiv_symm_naturality, tateDegreeEquiv_naturality,
-      tensorCupZeroRight_natural]
-    let e := tensorIndShiftEquiv C D (p - (0 + 1 : ℕ))
-    let t := tateDegreeEquiv (C ⊗ᵣ Rep.indShiftDown D) (show p = p - (0 + 1 : ℕ) + 1 by omega)
-    let z := (tateFunctor G p).map f x
-    exact congrArg (fun b => (p.negOnePow : ℤ) • e.symm (t (tensorCupZeroRight C _ p z b)))
-      (indShiftDownEquiv_naturality_apply g (Int.negSucc 0) y)
-  | succ n ih =>
-    intro B D g y
-    simp only [tateCupNegative_succ_apply, Units.smul_def, tateMap_smul]
-    rw [tensorIndShiftEquiv_symm_naturality, tateDegreeEquiv_naturality, ih]
-    let e := tensorIndShiftEquiv C D (p - (n + 1 + 1 : ℕ))
-    let t := tateDegreeEquiv (C ⊗ᵣ Rep.indShiftDown D)
-      (show p - (n + 1 : ℕ) = p - (n + 1 + 1 : ℕ) + 1 by omega)
-    let z := (tateFunctor G p).map f x
-    exact congrArg (fun b => (p.negOnePow : ℤ) • e.symm (t (tateCupNegative C p n _ z b)))
-      (indShiftDownEquiv_naturality_apply g (Int.negSucc (n + 1)) y)
+private theorem tateMap_sign {A B : Rep.{u} ℤ G} (f : A ⟶ B) (n p : ℤ) (x : tate A n) :
+    (tateFunctor G n).map f (p.negOnePow • x) = p.negOnePow • (tateFunctor G n).map f x := by
+  simp only [Units.smul_def]
+  exact map_zsmul ((tateFunctor G n).map f).hom.toAddMonoidHom (p.negOnePow : ℤ) x
 
 /-- Cup products in every bidegree commute with the original equivariant
 maps of both coefficients. -/
@@ -352,14 +233,31 @@ theorem tateCup_naturality {A B C D : Rep.{u} ℤ G} (f : A ⟶ C) (g : B ⟶ D)
     (p q r : ℤ) (h : p + q = r) (x : tate A p) (y : tate B q) :
     (tateFunctor G r).map (f ⊗ᵣₘ g) (tateCup A B p q r h x y) =
       tateCup C D p q r h ((tateFunctor G p).map f x) ((tateFunctor G q).map g y) := by
-  cases q with
-  | ofNat n =>
-    simp only [tateCup, integerBilinearMapAlong_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
-      tateDegreeEquiv_naturality, tateCupNonnegative_naturality]
-    rfl
-  | negSucc n =>
-    simp only [tateCup, integerBilinearMapAlong_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
-      tateDegreeEquiv_naturality, tateCupNegative_naturality]
+  let P (i : ℤ) := ∀ {U V : Rep.{u} ℤ G} (j : U ⟶ V) (d : ℤ) (e : p + i = d) (z : tate U i),
+    (tateFunctor G d).map (f ⊗ᵣₘ j) (tateCup A U p i d e x z) =
+      tateCup C V p i d e ((tateFunctor G p).map f x) ((tateFunctor G i).map j z)
+  suffices all : P q from all g r h y
+  refine Int.inductionOn' (motive := P) q 0 ?_ ?_ ?_
+  · intro U V j d e z
+    have hd : d = p := e.symm.trans (add_zero p)
+    cases hd
+    rw [tateCup_zero_right, tateCup_zero_right]
+    exact tensorCupZeroRight_natural f j p x z
+  · intro i hi ih U V j d e z
+    obtain rfl : d = p + i + 1 := by omega
+    obtain ⟨v, rfl⟩ := (coindShiftUpEquiv U i).surjective z
+    rw [coindShiftUpEquiv_naturality_apply,
+      tateCup_coindShift_connecting A U (p := p) hi rfl,
+      tateCup_coindShift_connecting C V (p := p) hi rfl,
+      tateMap_sign, tensorCoindShiftEquiv_naturality,
+      ih (Rep.coindShiftUpMap j) (p + i) rfl v]
+  · intro i hi ih U V j d e z
+    have next : P (i - 1 + 1) := (sub_add_cancel i 1).symm ▸ ih
+    have neg : i - 1 < 0 := by omega
+    rw [cupBelowZero A U neg e, cupBelowZero C V neg e, tateMap_sign,
+      tensorIndShiftEquiv_symm_naturality,
+      next (Rep.indShiftDownMap j) (d + 1) (by omega) (indShiftDownEquiv U (i - 1) z),
+      indShiftDownEquiv_naturality_apply]
 
 /-- The same cup construction with independently sized groups and coefficient
 carriers uses the established native Tate comparisons, and the original tensor. -/

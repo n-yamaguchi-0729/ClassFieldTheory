@@ -39,7 +39,7 @@ theorem ramificationCondition_mem_inertiaGroup
   rw [← residueAction_ker (K := K) A, MonoidHom.mem_ker]
   ext z
   change sigma • z = z
-  induction z using Quotient.inductionOn' with
+  induction z using Quotient.inductionOn with
   | h a =>
       change sigma • IsLocalRing.residue A a = IsLocalRing.residue A a
       rw [← IsLocalRing.ResidueField.residue_smul]
@@ -58,9 +58,8 @@ theorem ramificationCondition_mem_inertiaGroup
             (((sigma • a - a : A) : A) : L) =
               (a : L) *
                 ((automorphismUnitQuotient K A sigma x : L) - 1) := by
-          simp [automorphismUnitQuotient, x, div_eq_mul_inv, mul_sub, ha,
-            mul_comm]
-          rfl
+          rw [automorphismUnitQuotient, Units.val_div_eq_div_val, mul_sub, mul_one]
+          exact congrArg (· - (a : L)) (mul_div_cancel₀ _ ha).symm
         rw [show ((sigma • a - a : A) : L) =
             (a : L) *
               ((automorphismUnitQuotient K A sigma x : L) - 1) by

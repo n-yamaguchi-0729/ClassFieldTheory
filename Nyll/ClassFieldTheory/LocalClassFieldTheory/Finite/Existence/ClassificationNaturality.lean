@@ -39,13 +39,13 @@ def mapBaseEquiv (e : K ≃+* M)
     (hc : ∀ a : K, c (algebraMap K (SeparableClosure K) a) =
       algebraMap M (SeparableClosure M) (e a))
     (E : FiniteAbelianLocalExtension K) : FiniteAbelianLocalExtension M :=
-  ⟨intermediateFieldMapRingEquiv e c hc E.1,
+  ⟨intermediateFieldMapRingEquiv e c hc E.val,
     Module.Finite.of_equiv_equiv e
-      (intermediateFieldMapRingEquivEquiv e c hc E.1)
-      (intermediateFieldMapRingEquivEquiv_commutes e c hc E.1),
+      (intermediateFieldMapRingEquivEquiv e c hc E.val)
+      (intermediateFieldMapRingEquivEquiv_commutes e c hc E.val),
     isAbelianGalois_of_equiv_equiv e
-      (intermediateFieldMapRingEquivEquiv e c hc E.1)
-      (intermediateFieldMapRingEquivEquiv_commutes e c hc E.1)⟩
+      (intermediateFieldMapRingEquivEquiv e c hc E.val)
+      (intermediateFieldMapRingEquivEquiv_commutes e c hc E.val)⟩
 
 /-- Finite abelian fields are order-isomorphic under the specified base and
 ambient equivalences. The two inverses are the actual inverse image maps. -/
@@ -57,8 +57,8 @@ def baseEquivOrderIso (e : K ≃+* M)
   toFun := mapBaseEquiv e c hc
   invFun := mapBaseEquiv e.symm c.symm
     (intermediateFieldMapRingEquiv_symm_commutes e c hc)
-  left_inv E := Subtype.ext ((intermediateFieldRingEquivOrderIso e c hc).left_inv E.1)
-  right_inv E := Subtype.ext ((intermediateFieldRingEquivOrderIso e c hc).right_inv E.1)
+  left_inv E := Subtype.ext ((intermediateFieldRingEquivOrderIso e c hc).left_inv E.val)
+  right_inv E := Subtype.ext ((intermediateFieldRingEquivOrderIso e c hc).right_inv E.val)
   map_rel_iff' := by
     intro E F
     exact (intermediateFieldRingEquivOrderIso e c hc).le_iff_le
@@ -72,12 +72,12 @@ theorem mapBaseEquiv_normSubgroup (e : K ≃+* M)
     (E : FiniteAbelianLocalExtension K) :
     E.normSubgroup.map (Units.mapEquiv e.toMulEquiv).toMonoidHom =
       (mapBaseEquiv e c hc E).normSubgroup := by
-  change (LocalFieldTheory.localNormSubgroup K E.1).map
+  change (LocalFieldTheory.localNormSubgroup K E.val).map
       (Units.mapEquiv e.toMulEquiv).toMonoidHom =
-    LocalFieldTheory.localNormSubgroup M (intermediateFieldMapRingEquiv e c hc E.1)
+    LocalFieldTheory.localNormSubgroup M (intermediateFieldMapRingEquiv e c hc E.val)
   exact LocalFieldTheory.localNormSubgroup_map_ringEquiv e
-    (intermediateFieldMapRingEquivEquiv e c hc E.1)
-    (intermediateFieldMapRingEquivEquiv_commutes e c hc E.1)
+    (intermediateFieldMapRingEquivEquiv e c hc E.val)
+    (intermediateFieldMapRingEquivEquiv_commutes e c hc E.val)
 
 end FiniteAbelianLocalExtension
 
@@ -89,11 +89,11 @@ variable [TopologicalSpace K] [TopologicalSpace M]
 isomorphism of unit groups. -/
 def mapContinuousMulEquiv (e : Kˣ ≃ₜ* Mˣ)
     (H : OpenFiniteIndexSubgroup K) : OpenFiniteIndexSubgroup M :=
-  ⟨⟨H.1.toSubgroup.map e.toMonoidHom, by
-    change IsOpen (e '' (H.1 : Set Kˣ))
-    exact e.toHomeomorph.isOpenMap _ H.1.isOpen'⟩, by
-    let : H.1.toSubgroup.FiniteIndex := H.2
-    exact Subgroup.FiniteIndex.map_of_surjective H.1.toSubgroup e.surjective⟩
+  ⟨⟨H.val.toSubgroup.map e.toMonoidHom, by
+    change IsOpen (e '' (H.val : Set Kˣ))
+    exact e.toHomeomorph.isOpenMap _ H.val.isOpen'⟩, by
+    let : H.val.toSubgroup.FiniteIndex := H.property
+    exact Subgroup.FiniteIndex.map_of_surjective H.val.toSubgroup e.surjective⟩
 
 end OpenFiniteIndexSubgroup
 
@@ -130,8 +130,8 @@ theorem shrinkFiniteAbelianFieldNormSubgroupOrderIso_mapBaseEquiv
   apply Subtype.ext
   apply OpenSubgroup.toSubgroup_injective
   change (OrderDual.ofDual (shrinkFiniteAbelianFieldNormSubgroupOrderIso M
-      (FiniteAbelianLocalExtension.mapBaseEquiv e c hc E))).1.toSubgroup =
-    (OrderDual.ofDual (shrinkFiniteAbelianFieldNormSubgroupOrderIso K E)).1.toSubgroup.map
+      (FiniteAbelianLocalExtension.mapBaseEquiv e c hc E))).val.toSubgroup =
+    (OrderDual.ofDual (shrinkFiniteAbelianFieldNormSubgroupOrderIso K E)).val.toSubgroup.map
       (Units.mapEquiv e.toMulEquiv).toMonoidHom
   rw [shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply,
     shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply]
@@ -179,9 +179,9 @@ theorem finiteAbelianLocalExtension_mapBaseEquiv_independent
   apply Subtype.ext
   apply OpenSubgroup.toSubgroup_injective
   change (OrderDual.ofDual (shrinkFiniteAbelianFieldNormSubgroupOrderIso M
-      (FiniteAbelianLocalExtension.mapBaseEquiv e c hc E))).1.toSubgroup =
+      (FiniteAbelianLocalExtension.mapBaseEquiv e c hc E))).val.toSubgroup =
     (OrderDual.ofDual (shrinkFiniteAbelianFieldNormSubgroupOrderIso M
-      (FiniteAbelianLocalExtension.mapBaseEquiv e d hd E))).1.toSubgroup
+      (FiniteAbelianLocalExtension.mapBaseEquiv e d hd E))).val.toSubgroup
   rw [shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply,
     shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply]
   exact (FiniteAbelianLocalExtension.mapBaseEquiv_normSubgroup e c hc E).symm.trans

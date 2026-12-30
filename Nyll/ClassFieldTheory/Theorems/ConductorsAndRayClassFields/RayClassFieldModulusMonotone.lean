@@ -34,11 +34,11 @@ theorem rayClassFieldRealization_mono_modulus
     {m n : RayClassModulus K} (hmn : m ≤ n)
     (Rm : RayClassFieldRealization K m)
     (Rn : RayClassFieldRealization K n) :
-    Rm.extension.1 ≤ Rn.extension.1 := by
+    Rm.extension.val ≤ Rn.extension.val := by
   obtain ⟨f, _⟩ := exists_rayArtin_modulusProjection hmn Rm Rn
   let σ : Rm.extension →ₐ[K] SeparableClosure K :=
-    (IntermediateField.val Rn.extension.1).comp f
-  have hσ : σ.fieldRange = Rm.extension.1 :=
+    (IntermediateField.val Rn.extension.val).comp f
+  have hσ : σ.fieldRange = Rm.extension.val :=
     AlgHom.fieldRange_of_normal σ
   rw [← hσ]
   intro x hx

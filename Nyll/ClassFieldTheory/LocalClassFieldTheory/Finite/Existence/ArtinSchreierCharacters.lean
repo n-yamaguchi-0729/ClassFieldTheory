@@ -51,7 +51,7 @@ theorem exists_artinSchreier_extension_of_character (p : ℕ) [Fact p.Prime] [Ch
     change E.normSubgroup = H.val.toSubgroup
     rw [← finiteAbelianFieldNormSubgroupOrderIso_apply K E]
     exact congrArg (fun J : ClassFieldTheory.OpenFiniteIndexSubgroup K =>
-      J.1.toSubgroup) (classFields.apply_symm_apply H)
+      J.val.toSubgroup) (classFields.apply_symm_apply H)
   let π : Kˣ →* Gal(E.val/K) := abelianLocalArtinMonoidHom K E.val
   have hπ : Function.Surjective π := abelianLocalArtinMonoidHom_surjective K E.val
   have hker : π.ker = χ.toMonoidHom.ker :=

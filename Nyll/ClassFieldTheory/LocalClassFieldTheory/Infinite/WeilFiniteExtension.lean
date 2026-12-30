@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -132,7 +132,8 @@ local notation "fixedClosure" =>
 
 attribute [local instance] finiteFixedFieldFiniteDimensional finiteFixedFieldNormedField
   finiteFixedFieldValuativeRel finiteFixedFieldLocalField
-  finiteFixedFieldSeparableClosureAlgebra weilFixedFieldAmbientAlgebra weilFixedFieldAmbientTower
+  finiteFixedFieldSeparableClosureAlgebra finiteFixedFieldSeparableClosureSMul
+  weilFixedFieldAmbientAlgebra weilFixedFieldAmbientTower
 
 /-- The original upper field is isomorphic to the fixed field of its image subgroup. -/
 noncomputable def localFiniteExtensionFixedFieldEquiv : L ≃ₐ[K] F :=
@@ -253,7 +254,7 @@ private theorem fixedFieldEquiv_map_baseUnits (x : Kˣ) :
 noncomputable def localFiniteExtensionAbsoluteInclusion :
     Gal(SeparableClosure L/L) →ₜ* Gal(SeparableClosure K/K) :=
   (localFixedFieldAbsoluteInclusion K H fixedClosure).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom (localFiniteExtensionUpperAbsoluteEquiv K L i e))
+    (ContinuousMonoidHom.ofClass (localFiniteExtensionUpperAbsoluteEquiv K L i e))
 
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
     [ValuativeRel L] [TopologicalSpace L] [IsNonarchimedeanLocalField L]
@@ -272,7 +273,7 @@ theorem localFiniteExtensionAbsoluteInclusion_apply
 /-- The ordinary Weil group of the original extension embeds continuously into the lower group. -/
 noncomputable def localWeilFiniteExtensionInclusion : localWeilGroup L →ₜ* localWeilGroup K :=
   (localWeilFixedFieldInclusion K H fixedClosure).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom (localFiniteExtensionUpperWeilEquiv K L i e))
+    (ContinuousMonoidHom.ofClass (localFiniteExtensionUpperWeilEquiv K L i e))
 
 /-- Weil and absolute inclusion use the same action on the original closure. -/
 theorem localWeilFiniteExtensionInclusion_absolute (x : localWeilGroup L) :
@@ -322,7 +323,7 @@ theorem localWeilFiniteExtensionInclusion_reciprocity_norm (x : Lˣ) :
       TopologicalAbelianization.map j
         (TopologicalAbelianization.congr u (localWeilReciprocity L x)) :=
     DFunLike.congr_fun
-      (TopologicalAbelianization.map_comp j (ContinuousMonoidHom.toContinuousMonoidHom u)) _
+      (TopologicalAbelianization.map_comp j (ContinuousMonoidHom.ofClass u)) _
   have hUpper := congrArg (TopologicalAbelianization.map j) (upperWeilEquiv_reciprocity K L i e x)
   have hNorm := localWeilFixedFieldInclusion_reciprocity_norm K H fixedClosure
     (Units.mapEquiv b.toMulEquiv x)
@@ -342,7 +343,7 @@ theorem separableAbsoluteLocalArtinMap_finiteExtension_norm (x : Lˣ) :
       TopologicalAbelianization.map j
         (TopologicalAbelianization.congr u (separableAbsoluteLocalArtinMap L x)) :=
     DFunLike.congr_fun
-      (TopologicalAbelianization.map_comp j (ContinuousMonoidHom.toContinuousMonoidHom u)) _
+      (TopologicalAbelianization.map_comp j (ContinuousMonoidHom.ofClass u)) _
   have hUpper := congrArg (TopologicalAbelianization.map j) (upperAbsoluteEquiv_artin K L i e x)
   have hNorm := separableAbsoluteLocalArtinMap_norm_restriction K H fixedClosure
     (Units.mapEquiv b.toMulEquiv x)
@@ -353,14 +354,14 @@ theorem separableAbsoluteLocalArtinMap_finiteExtension_norm (x : Lˣ) :
 noncomputable def localWeilFiniteExtensionTransfer :
     TopologicalAbelianization (localWeilGroup K) →ₜ*
       TopologicalAbelianization (localWeilGroup L) :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (TopologicalAbelianization.congr (localFiniteExtensionUpperWeilEquiv K L i e)).symm).comp
       (localWeilFixedFieldTransfer K H fixedClosure)
 
 /-- Absolute group transfer for the open fixing subgroup, valued on the original upper field. -/
 noncomputable def localFiniteExtensionAbsoluteTransfer :
     localAbsoluteAbelianProfinite K →ₜ* localAbsoluteAbelianProfinite L :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
     (TopologicalAbelianization.congr (localFiniteExtensionUpperAbsoluteEquiv K L i e)).symm).comp
       (localFixedFieldAbsoluteTransfer K H fixedClosure)
 

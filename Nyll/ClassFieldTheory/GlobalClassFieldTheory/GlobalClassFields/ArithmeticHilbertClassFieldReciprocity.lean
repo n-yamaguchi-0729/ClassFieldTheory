@@ -172,7 +172,7 @@ noncomputable def
     arithmeticBigHilbertClassFieldGaloisEquivNarrowClassGroupOverOriginal :
     Gal((bigHilbertClassField K) / K) ≃*
       RayClass.NarrowClassGroup K :=
-  (arithmeticBigHilbertClassFieldReciprocityData K).1
+  (arithmeticBigHilbertClassFieldReciprocityData K).val
 
 /-- The arithmetic global norm-residue symbol maps to its genuine
 narrow ideal class. -/
@@ -188,7 +188,7 @@ theorem
         (K := K)
         (QuotientGroup.mk'
           (bigHilbertClassFieldNormSubgroup (K := K)) c) := by
-  exact (arithmeticBigHilbertClassFieldReciprocityData K).2 c
+  exact (arithmeticBigHilbertClassFieldReciprocityData K).property c
 
 /-- On an actual idèle, arithmetic big-Hilbert reciprocity is its
 narrow ideal class. -/
@@ -213,7 +213,7 @@ noncomputable def
     arithmeticSmallHilbertClassFieldGaloisEquivClassGroupOverOriginal :
     Gal((smallHilbertClassField K) / K) ≃*
       ClassGroup (𝓞 K) :=
-  (arithmeticSmallHilbertClassFieldReciprocityData K).1
+  (arithmeticSmallHilbertClassFieldReciprocityData K).val
 
 /-- The arithmetic global norm-residue symbol maps to its genuine
 ordinary ideal class. -/
@@ -229,7 +229,7 @@ theorem
         (K := K)
         (QuotientGroup.mk'
           (smallHilbertClassFieldNormSubgroup (K := K)) c) := by
-  exact (arithmeticSmallHilbertClassFieldReciprocityData K).2 c
+  exact (arithmeticSmallHilbertClassFieldReciprocityData K).property c
 
 /-- On an actual idèle, arithmetic small-Hilbert reciprocity is its
 ordinary ideal class. -/

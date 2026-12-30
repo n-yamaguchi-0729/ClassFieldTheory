@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -220,7 +220,7 @@ theorem continuousH1_eq_zero_of_normal_primaryImages [Finite A] [DiscreteTopolog
   intro c hc
   let f := (crossedAffinePerm A c).comp N.subtype
   have hf : IsLocallyConstant f :=
-    (crossedAffinePerm_locallyConstant A hcont c).comp_continuous continuous_subtype_val
+    (crossedAffinePerm_locallyConstant A hcont c).comp_continuous continuous_subtypeVal
   obtain ⟨m, hm⟩ := (hprimary (Equiv.Perm A) f hf).exists_card_eq
   have hd : p ∣ q ^ m := hm ▸ hc
   exact hpq ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) (Fact.out : q.Prime)).mp

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -156,39 +156,41 @@ place that value is the chosen complex conjugation. -/
 theorem rankOneCharacter_mem_infinitePart_iff
     (χ : Gal(L/K) →* ℂˣ) (v : RayClass.RealPlace K) :
     v ∈ (abelianCharacterConductor K L χ).infinitePart ↔
-      χ (chosenInfinitePlaceArtinMonoidHom (K := K) (L := L) v.1
-        (-1 : v.1.Completionˣ)) ≠ 1 := by
+      χ (chosenInfinitePlaceArtinMonoidHom (K := K) (L := L) v.val
+        (-1 : v.val.Completionˣ)) ≠ 1 := by
   let H := abelianCharacterConductorialSubgroup K L χ
-  let a := chosenInfinitePlaceArtinMonoidHom (K := K) (L := L) v.1
-  let i := IdeleGroup.infinitePlaceIdeleClass v.1
-  have hArtin (x : v.1.Completionˣ) : globalNormResidueMonoidHom K L (i x) = a x :=
+  let a := chosenInfinitePlaceArtinMonoidHom (K := K) (L := L) v.val
+  let i := IdeleGroup.infinitePlaceIdeleClass v.val
+  have hArtin (x : v.val.Completionˣ) : globalNormResidueMonoidHom K L (i x) = a x :=
     DFunLike.congr_fun
-      (globalNormResidueMonoidHom_comp_infinitePlaceIdeleClass (K := K) (L := L) v.1) x
-  change v ∈ H.fullConductorInfinitePart ↔ χ (a (-1 : v.1.Completionˣ)) ≠ 1
+      (globalNormResidueMonoidHom_comp_infinitePlaceIdeleClass (K := K) (L := L) v.val) x
+  change v ∈ H.fullConductorInfinitePart ↔ χ (a (-1 : v.val.Completionˣ)) ≠ 1
   rw [H.mem_fullConductorInfinitePart_iff]
   apply not_congr
   constructor
   · intro h
-    have hneg := h (show i (-1 : v.1.Completionˣ) ∈ i.range from ⟨-1, rfl⟩)
-    change χ (globalNormResidueMonoidHom K L (i (-1 : v.1.Completionˣ))) = 1 at hneg
+    have hneg := h (show i (-1 : v.val.Completionˣ) ∈ i.range from ⟨-1, rfl⟩)
+    change χ (globalNormResidueMonoidHom K L (i (-1 : v.val.Completionˣ))) = 1 at hneg
     rwa [hArtin] at hneg
   · intro hneg _ hx
     obtain ⟨x, rfl⟩ := hx
     change χ (globalNormResidueMonoidHom K L (i x)) = 1
     rw [hArtin]
-    let e := InfinitePlace.Completion.ringEquivRealOfIsReal v.2
+    let e := InfinitePlace.Completion.ringEquivRealOfIsReal v.property
     rcases lt_or_gt_of_ne ((map_ne_zero e).2 (Units.ne_zero x)) with hx | hx
-    · have hpos : 0 < e (((-1 : v.1.Completionˣ) * x : v.1.Completionˣ) : v.1.Completion) := by
-        change 0 < e ((-1 : v.1.Completion) * (x : v.1.Completion))
+    · have hpos : 0 < e (((-1 : v.val.Completionˣ) *
+        x : v.val.Completionˣ) : v.val.Completion) := by
+        change 0 < e ((-1 : v.val.Completion) * (x : v.val.Completion))
         rw [map_mul, map_neg, map_one, neg_one_mul]
         exact neg_pos.mpr hx
       have h := congrArg χ
         (chosenInfinitePlaceArtinMonoidHom_eq_one_of_real_pos (K := K) (L := L)
-          v.1 v.2 ((-1 : v.1.Completionˣ) * x) hpos)
-      change χ (a ((-1 : v.1.Completionˣ) * x)) = χ 1 at h
+          v.val v.property ((-1 : v.val.Completionˣ) * x) hpos)
+      change χ (a ((-1 : v.val.Completionˣ) * x)) = χ 1 at h
       rwa [a.map_mul, χ.map_mul, hneg, one_mul, χ.map_one] at h
     · rw [show a x = 1 from
-        chosenInfinitePlaceArtinMonoidHom_eq_one_of_real_pos (K := K) (L := L) v.1 v.2 x hx,
+        chosenInfinitePlaceArtinMonoidHom_eq_one_of_real_pos (K := K)
+          (L := L) v.val v.property x hx,
         χ.map_one]
 
 end GlobalClassFieldTheory.GlobalClassFields

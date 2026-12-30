@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -52,13 +52,13 @@ theorem separableAbsoluteLocalArtinMap_equiv (hv : SemilinearValuationCompatible
   let E := absoluteFiniteQuotientField L N
   let M := semilinearRingEquivPreimageIntermediateField a c hc E
   let b : M ≃+* E :=
-    { toFun := fun z => ⟨c z.1, z.2⟩
-      invFun := fun z => ⟨c.symm z.1,
-        semilinearRingEquivPreimageIntermediateField_symm_mem a c hc E z.2⟩
-      left_inv := fun z => Subtype.ext (c.symm_apply_apply z.1)
-      right_inv := fun z => Subtype.ext (c.apply_symm_apply z.1)
-      map_mul' := fun z w => Subtype.ext (map_mul c z.1 w.1)
-      map_add' := fun z w => Subtype.ext (map_add c z.1 w.1) }
+    { toFun := fun z => ⟨c z.val, z.property⟩
+      invFun := fun z => ⟨c.symm z.val,
+        semilinearRingEquivPreimageIntermediateField_symm_mem a c hc E z.property⟩
+      left_inv := fun z => Subtype.ext (c.symm_apply_apply z.val)
+      right_inv := fun z => Subtype.ext (c.apply_symm_apply z.val)
+      map_mul' := fun z w => Subtype.ext (map_mul c z.val w.val)
+      map_add' := fun z w => Subtype.ext (map_add c z.val w.val) }
   have hb (z : K) : b (algebraMap K M z) = algebraMap L E (a z) :=
     Subtype.ext (hc z)
   let : FiniteDimensional K M := finiteDimensional_semilinearRingEquivPreimageIntermediateField
@@ -103,7 +103,7 @@ theorem separableAbsoluteLocalArtinMap_equiv (hv : SemilinearValuationCompatible
       change c (↑((AlgEquiv.restrictNormalHom M σ) w) : SeparableClosure K) = _
       rw [AlgEquiv.restrictNormalHom_apply]
     rw [hw]
-    change c (σ (c.symm (c w.1))) = c (σ w.1)
+    change c (σ (c.symm (c w.val))) = c (σ w.val)
     rw [c.symm_apply_apply]
   calc
     _ = absoluteAbelianRestriction L E y := (hr y).symm

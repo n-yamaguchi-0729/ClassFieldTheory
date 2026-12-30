@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -88,13 +88,13 @@ theorem localHilbertSymbol_norm
   apply Subtype.ext
   change Units.map (algebraMap L F).toMonoidHom
       (Units.map (algebraMap K L).toMonoidHom
-        (localHilbertSymbol K n hnK hmuK (normUnits K L a) b).1) =
+        (localHilbertSymbol K n hnK hmuK (normUnits K L a) b).val) =
     Units.map (algebraMap L F).toMonoidHom
-      (localHilbertSymbol L n hnL hmuL a bL).1
+      (localHilbertSymbol L n hnL hmuL a bL).val
   calc
     _ = Units.map (algebraMap E F).toMonoidHom
         (Units.map (algebraMap K E).toMonoidHom
-          (localHilbertSymbol K n hnK hmuK (normUnits K L a) b).1) := by
+          (localHilbertSymbol K n hnK hmuK (normUnits K L a) b).val) := by
       apply Units.ext
       exact (IsScalarTower.algebraMap_apply K L F _).symm.trans
         (IsScalarTower.algebraMap_apply K E F _)

@@ -86,12 +86,12 @@ private theorem exists_conductor_congruent_denominator (x : K)
 
 omit [NumberField K] [Module.Finite ℤ O] [IsFractionRing O K] in
 private theorem exists_congruent_element_of_coprime (D : orderPrimeToConductorIdeals O) :
-    ∃ d : 𝓞 K, d ∈ D.1 ∧ d ≠ 0 ∧ d - 1 ∈ orderConductor O := by
-  obtain ⟨d, hd, c, hc, hsum⟩ := Submodule.mem_sup.mp ((Ideal.eq_top_iff_one _).mp D.2.2)
+    ∃ d : 𝓞 K, d ∈ D.val ∧ d ≠ 0 ∧ d - 1 ∈ orderConductor O := by
+  obtain ⟨d, hd, c, hc, hsum⟩ := Submodule.mem_sup.mp ((Ideal.eq_top_iff_one _).mp D.property.2)
   by_cases hd0 : d = 0
   · have hc1 : c = 1 := by simpa only [hd0, zero_add] using hsum
     have htop : orderConductor O = ⊤ := (Ideal.eq_top_iff_one _).mpr (hc1 ▸ hc)
-    obtain ⟨d', hd', h0⟩ := (Submodule.ne_bot_iff _).mp D.2.1
+    obtain ⟨d', hd', h0⟩ := (Submodule.ne_bot_iff _).mp D.property.1
     exact ⟨d', hd', h0, htop.symm ▸ Submodule.mem_top⟩
   · have hdiff : d - 1 = -c := by rw [← hsum, sub_add_eq_sub_sub, sub_self, zero_sub]
     exact ⟨d, hd, hd0, hdiff.symm ▸ (orderConductor O).neg_mem hc⟩
@@ -170,7 +170,7 @@ private theorem order_mem_of_sub_one_mem_conductor (a : 𝓞 K)
 
 private theorem orderCongruencePrincipalIdeal_fractional
     (a : O) (ha0 : a ≠ 0) (ha : orderToRingOfIntegers O a - 1 ∈ orderConductor O) :
-    (orderIntegralIdealToFractional O (orderCongruencePrincipalIdeal O a ha0 ha)).1 =
+    (orderIntegralIdealToFractional O (orderCongruencePrincipalIdeal O a ha0 ha)).val =
       toPrincipalIdeal (𝓞 K) K (Units.mk0 (a : K) (fun h => ha0 (Subtype.ext h))) := by
   apply Units.ext
   change (Ideal.span {orderToRingOfIntegers O a} : FractionalIdeal (𝓞 K)⁰ K) = _
@@ -266,7 +266,8 @@ theorem principalRayIdealSubgroup_le_orderFractionalIdealClassMap_ker :
   let D := orderCongruencePrincipalIdeal O dO hdO0 hdO
   have hprod : orderIntegralIdealToFractional O A = orderIntegralIdealToFractional O D * I := by
     apply Subtype.ext
-    change (orderIntegralIdealToFractional O A).1 = (orderIntegralIdealToFractional O D).1 * I.1
+    change (orderIntegralIdealToFractional O A).val = (orderIntegralIdealToFractional O D).val *
+      I.val
     rw [orderCongruencePrincipalIdeal_fractional O aO haO0 haO,
       orderCongruencePrincipalIdeal_fractional O dO hdO0 hdO, ← hxI, ← map_mul]
     exact congrArg (toPrincipalIdeal (𝓞 K) K) (Units.ext ha)
@@ -308,23 +309,23 @@ theorem exists_orderIntegralIdeal_rayClass
   have hdO0 : dO ≠ 0 := fun h => hd0 (Subtype.ext (congrArg (fun z : O => (z : K)) h))
   have hdO : orderToRingOfIntegers O dO - 1 ∈ orderConductor O := hdC
   let P := orderCongruencePrincipalIdeal O dO hdO0 hdO
-  have hP : P.1 ≤ D.1 := (Ideal.span_singleton_le_iff_mem D.1).mpr hd
+  have hP : P.val ≤ D.val := (Ideal.span_singleton_le_iff_mem D.val).mpr hd
   let T := I * orderIntegralIdealToFractional O P
   let val : RayClass.primeToModulusIdeals m → FractionalIdeal (𝓞 K)⁰ K :=
-    fun J => (J.1 : FractionalIdeal (𝓞 K)⁰ K)
+    fun J => (J.val : FractionalIdeal (𝓞 K)⁰ K)
   have hle : val T ≤ 1 := calc
-    val T = val I * (P.1 : FractionalIdeal (𝓞 K)⁰ K) := rfl
-    _ ≤ val I * (D.1 : FractionalIdeal (𝓞 K)⁰ K) :=
+    val T = val I * (P.val : FractionalIdeal (𝓞 K)⁰ K) := rfl
+    _ ≤ val I * (D.val : FractionalIdeal (𝓞 K)⁰ K) :=
       mul_le_mul_right ((FractionalIdeal.coeIdeal_le_coeIdeal K).mpr hP) (val I)
     _ = val (orderIntegralIdealToFractional O A) := (congrArg val hAD).symm
     _ ≤ 1 := FractionalIdeal.coeIdeal_le_one
   obtain ⟨J, hJ⟩ := FractionalIdeal.le_one_iff_exists_coeIdeal.mp hle
-  have hT0 : val T ≠ 0 := Units.ne_zero T.1
+  have hT0 : val T ≠ 0 := Units.ne_zero T.val
   have hJ0 : J ≠ ⊥ := FractionalIdeal.coeIdeal_ne_zero.mp (hJ.symm ▸ hT0)
   have hcount (v : HeightOneSpectrum (𝓞 K)) (hv : v ∈ m.finitePart.support) :
       FractionalIdeal.count K v (J : FractionalIdeal (𝓞 K)⁰ K) = 0 := by
     rw [hJ]
-    exact T.2 v hv
+    exact T.property v hv
   let J' : orderPrimeToConductorIdeals O :=
     ⟨J, hJ0, (orderIdeal_coprime_conductor_iff O J hJ0).mpr hcount⟩
   have hT : orderIntegralIdealToFractional O J' = T := Subtype.ext (Units.ext hJ)
@@ -343,7 +344,7 @@ theorem orderRayClassToClassGroup_eq_one_iff
       ∃ (J : orderPrimeToConductorIdeals O) (a : O),
         QuotientGroup.mk' (RayClass.principalRayIdealSubgroup (orderConductorModulus O))
           (orderIntegralIdealToFractional O J) = c ∧
-        J.1 = Ideal.span ({orderToRingOfIntegers O a} : Set (𝓞 K)) := by
+        J.val = Ideal.span ({orderToRingOfIntegers O a} : Set (𝓞 K)) := by
   constructor
   · intro hc
     obtain ⟨J, rfl⟩ := exists_orderIntegralIdeal_rayClass O c
@@ -362,7 +363,7 @@ theorem orderRayClassToClassGroup_injective_of_conductor_eq_top
   obtain ⟨J, a, rfl, hJ⟩ := (orderRayClassToClassGroup_eq_one_iff O c).mp hc
   have ha0 : a ≠ 0 := by
     intro hzero
-    apply J.2.1
+    apply J.property.1
     rw [hJ, hzero, map_zero, Ideal.span_singleton_eq_bot]
   have ha : orderToRingOfIntegers O a - 1 ∈ orderConductor O := h.symm ▸ Submodule.mem_top
   have hJ' : J = orderCongruencePrincipalIdeal O a ha0 ha := Subtype.ext hJ

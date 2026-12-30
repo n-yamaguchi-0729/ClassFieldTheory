@@ -96,6 +96,60 @@ theorem galoisUnitsCohomologyMap_comp
   rw [h]
   exact ContinuousCohomology.map_comp r s α β 2
 
+private theorem square_apply {X Y Z W : TopModuleCat.{u} ℤ}
+    {a : X ⟶ Y} {b : Y ⟶ W} {c : X ⟶ Z} {d : Z ⟶ W}
+    (h : a ≫ b = c ≫ d) (x : X) :
+    b.hom.toLinearMap.toAddMonoidHom (a.hom.toLinearMap.toAddMonoidHom x) =
+      d.hom.toLinearMap.toAddMonoidHom (c.hom.toLinearMap.toAddMonoidHom x) :=
+  ConcreteCategory.congr_hom h x
+
+private theorem square_apply_π {X Y Z W U V : TopModuleCat.{u} ℤ}
+    {a : X ⟶ Y} {b : Y ⟶ W} {c : X ⟶ Z} {d : Z ⟶ W}
+    {p : U ⟶ X} {t : U ⟶ V} {q : V ⟶ Z}
+    (h : a ≫ b = c ≫ d) (hp : p ≫ c = t ≫ q) (z : U) :
+    b.hom.toLinearMap.toAddMonoidHom (a.hom.toLinearMap.toAddMonoidHom (p z)) =
+      d (q (t z)) :=
+  (square_apply h (p z)).trans (congrArg d (ConcreteCategory.congr_hom hp z))
+
+private theorem galoisUnitsCohomologyMap_square {D N : Type u}
+    [Field D] [Field N] [Algebra D N]
+    (a : Gal(F/B) →ₜ* Gal(E/A)) (b : Gal(M/C) →ₜ* Gal(F/B))
+    (c : Gal(N/D) →ₜ* Gal(E/A)) (d : Gal(M/C) →ₜ* Gal(N/D))
+    (f : E →+* F) (g : F →+* M) (j : E →+* N) (i : N →+* M)
+    (ha : ∀ (σ : Gal(F/B)) (x : E), f (a σ x) = σ (f x))
+    (hb : ∀ (σ : Gal(M/C)) (x : F), g (b σ x) = σ (g x))
+    (hc : ∀ (σ : Gal(N/D)) (x : E), j (c σ x) = σ (j x))
+    (hd : ∀ (σ : Gal(M/C)) (x : N), i (d σ x) = σ (i x))
+    (hgroups : ∀ σ, c (d σ) = a (b σ)) (hcoeff : ∀ x, i (j x) = g (f x)) :
+    ContinuousCohomology.map a (galoisUnitsMap a f ha) 2 ≫
+        ContinuousCohomology.map b (galoisUnitsMap b g hb) 2 =
+      ContinuousCohomology.map c (galoisUnitsMap c j hc) 2 ≫
+        ContinuousCohomology.map d (galoisUnitsMap d i hd) 2 := by
+  have ht (σ : Gal(M/C)) (x : E) : g (f (a (b σ) x)) = σ (g (f x)) :=
+    (congrArg g (ha (b σ) x)).trans (hb σ (f x))
+  exact (galoisUnitsCohomologyMap_comp a b (a.comp b) f g (g.comp f) ha hb ht
+    (fun _ => rfl) (fun _ => rfl)).symm.trans
+      (galoisUnitsCohomologyMap_comp c d (a.comp b) j i (g.comp f) hc hd ht hgroups hcoeff)
+
+private theorem galoisUnitsCohomologyMap_square_π {D N : Type u}
+    [Field D] [Field N] [Algebra D N]
+    (a : Gal(F/B) →ₜ* Gal(E/A)) (b : Gal(M/C) →ₜ* Gal(F/B))
+    (c : Gal(N/D) →ₜ* Gal(E/A)) (d : Gal(M/C) →ₜ* Gal(N/D))
+    (f : E →+* F) (g : F →+* M) (j : E →+* N) (i : N →+* M)
+    (ha : ∀ (σ : Gal(F/B)) (x : E), f (a σ x) = σ (f x))
+    (hb : ∀ (σ : Gal(M/C)) (x : F), g (b σ x) = σ (g x))
+    (hc : ∀ (σ : Gal(N/D)) (x : E), j (c σ x) = σ (j x))
+    (hd : ∀ (σ : Gal(M/C)) (x : N), i (d σ x) = σ (i x))
+    (hgroups : ∀ σ, c (d σ) = a (b σ)) (hcoeff : ∀ x, i (j x) = g (f x))
+    (z : ContinuousCohomology.cocycles (galoisUnitsRep A E) 2) :
+    (ContinuousCohomology.map b (galoisUnitsMap b g hb) 2).hom.toLinearMap.toAddMonoidHom
+      ((ContinuousCohomology.map a (galoisUnitsMap a f ha) 2).hom.toLinearMap.toAddMonoidHom
+        (π (galoisUnitsRep A E) 2 z)) =
+      ContinuousCohomology.map d (galoisUnitsMap d i hd) 2
+        (π (galoisUnitsRep D N) 2 (cocyclesMap c (galoisUnitsMap c j hc) 2 z)) :=
+  square_apply_π (galoisUnitsCohomologyMap_square a b c d f g j i ha hb hc hd hgroups hcoeff)
+    (π_map c (galoisUnitsMap c j hc) 2) z
+
 end Composition
 
 variable {K L : Type u} [Field K] [Field L]
@@ -185,7 +239,6 @@ theorem finiteInflation_relativeRestriction (x : relativeBr E) :
   let j := Field.absoluteGaloisGroup.separableClosureLift f
   let q := Field.absoluteGaloisGroup.separableMap f
   let d := j.comp E.toIntermediateField.val.toRingHom
-  let ψ := galoisUnitsMap q j (Field.absoluteGaloisGroup.separableMap_commutes f)
   have hl := galoisUnitsCohomologyMap_comp
     (stageRestriction f E F hF) (finiteGaloisRestriction F) (absoluteToSourceStage f E)
     (stageUnitFieldMap f E F hF) F.toIntermediateField.val.toRingHom d
@@ -197,12 +250,7 @@ theorem finiteInflation_relativeRestriction (x : relativeBr E) :
     E.toIntermediateField.val.toRingHom j d (finiteGaloisRestriction_commutes E)
     (Field.absoluteGaloisGroup.separableMap_commutes f) (absoluteToSourceStage_commutes f E)
     (fun _ => rfl) (fun _ => rfl)
-  change ContinuousCohomology.map (finiteGaloisRestriction F) (finiteInflationCoefficientMap F) 2
-      (ContinuousCohomology.map (stageRestriction f E F hF) (stageCoefficientRestriction f E F hF) 2
-        x) =
-    ContinuousCohomology.map q ψ 2
-      (ContinuousCohomology.map (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) 2 x)
-  exact ConcreteCategory.congr_hom (hl.symm.trans hr) x
+  exact square_apply (hl.symm.trans hr) x
 
 section EmbeddedStage
 
@@ -226,20 +274,11 @@ theorem restrictOfEmbedding_finiteInflation_eq_of_factor
       (ContinuousCohomology.map s (galoisUnitsMap s i hs) 2)
         (ContinuousCohomology.π (galoisUnitsRep A M) 2
           (ContinuousCohomology.cocyclesMap r (galoisUnitsMap r j hr) 2 z)) := by
-  let t := (finiteGaloisRestriction E).comp q
-  let d := jΩ.comp E.toIntermediateField.val.toRingHom
-  have ht (σ : Gal(SeparableClosure L/L)) (x : E) : d (t σ x) = σ (d x) :=
-    (congrArg jΩ (finiteGaloisRestriction_commutes E (q σ) x)).trans (hq σ x)
-  have hleft := galoisUnitsCohomologyMap_comp (finiteGaloisRestriction E) q t
-    E.toIntermediateField.val.toRingHom jΩ d (finiteGaloisRestriction_commutes E) hq ht
-    (fun _ => rfl) (fun _ => rfl)
-  have hright := galoisUnitsCohomologyMap_comp r s t j i d hr hs ht hgroups hcoeff
-  have h₁ := ConcreteCategory.congr_hom (hleft.symm.trans hright) (π (galoisUnitsRep K E) 2 z)
-  have h₂ : ContinuousCohomology.map r (galoisUnitsMap r j hr) 2 (π (galoisUnitsRep K E) 2 z) =
-      π (galoisUnitsRep A M) 2 (cocyclesMap r (galoisUnitsMap r j hr) 2 z) :=
-    ConcreteCategory.congr_hom (π_map r (galoisUnitsMap r j hr) 2) z
-  simp only [ConcreteCategory.comp_apply, h₂] at h₁
-  exact h₁
+  exact galoisUnitsCohomologyMap_square_π
+    (A := K) (B := K) (C := L) (D := A) (E := ↥E)
+    (F := SeparableClosure K) (M := SeparableClosure L) (N := M)
+    (finiteGaloisRestriction E) q r s E.toIntermediateField.val.toRingHom jΩ j i
+    (finiteGaloisRestriction_commutes E) hq hr hs hgroups hcoeff z
 
 /-- The canonical restriction factors through the same actual completed stage. -/
 theorem restrict_finiteInflation_eq_of_factor

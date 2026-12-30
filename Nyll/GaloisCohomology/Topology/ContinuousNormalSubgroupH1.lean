@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -85,7 +85,7 @@ def crossedRestrictionNormal (c : CrossedHom A) : ↥(normalOpenInvariantCharact
        map_mul' := fun a b => congrArg Multiplicative.ofAdd (by
          change c.toFun ((a : G) * (b : G)) = c.toFun a + c.toFun b
          rw [c.map_mul, htriv a]) },
-     c.continuous_toFun.comp continuous_subtype_val⟩
+     c.continuous_toFun.comp continuous_subtypeVal⟩
   refine ⟨Additive.ofMul χ, ?_⟩
   intro g h
   let j := normalOpenConjugate H g h

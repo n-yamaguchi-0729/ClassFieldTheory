@@ -43,18 +43,18 @@ theorem completionTensorNormDecomposition_canonical
     ∃ hfin : Fintype (ExtendingAbsoluteValue vK L),
       letI := hfin
       ∃ halg : ∀ w : ExtendingAbsoluteValue vK L,
-          Algebra vK.Completion w.1.Completion,
+          Algebra vK.Completion w.val.Completion,
         letI := halg
         ∃ hmodule : ∀ w : ExtendingAbsoluteValue vK L,
-            Module.Finite vK.Completion w.1.Completion,
+            Module.Finite vK.Completion w.val.Completion,
           letI := hmodule
           ∃ e : vK.Completion ⊗[K] L ≃ₐ[vK.Completion]
-              ∀ w : ExtendingAbsoluteValue vK L, w.1.Completion,
+              ∀ w : ExtendingAbsoluteValue vK L, w.val.Completion,
             (∀ (b : vK.Completion) (a : L)
                 (w : ExtendingAbsoluteValue vK L),
               e (b ⊗ₜ[K] a) w =
-                algebraMap vK.Completion w.1.Completion b *
-                  algebraMap L w.1.Completion a) ∧
+                algebraMap vK.Completion w.val.Completion b *
+                  algebraMap L w.val.Completion a) ∧
             ∀ z : vK.Completion ⊗[K] L,
               Algebra.norm vK.Completion z =
                 ∏ w : ExtendingAbsoluteValue vK L,
@@ -63,28 +63,28 @@ theorem completionTensorNormDecomposition_canonical
   refine ⟨
     AlgebraicNumberTheory.Valuations.completionTensorDecomposition_extensionFintype
       (K := K) (L := L) vK hvK,
-    (fun w => AbsoluteValue.completionAlgebra vK w.1 w.2),
+    (fun w => AbsoluteValue.completionAlgebra vK w.val w.property),
     (fun w => AlgebraicNumberTheory.Valuations.completionModuleFinite vK hvK w),
     AlgebraicNumberTheory.Valuations.completionTensorDecomposition_left
       (K := K) (L := L) vK hvK,
     ?_, ?_⟩
   · intro b a w
-    let : Algebra vK.Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra vK w.1 w.2
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
     calc
-      _ = algebraMap vK.Completion w.1.Completion b *
-            AbsoluteValue.toCompletionAlgHom (K := K) w.1 a :=
+      _ = algebraMap vK.Completion w.val.Completion b *
+            AbsoluteValue.toCompletionAlgHom (K := K) w.val a :=
         AlgebraicNumberTheory.Valuations.completionTensorDecomposition_left_tmul_apply
           vK hvK b a w
-      _ = algebraMap vK.Completion w.1.Completion b *
-            algebraMap L w.1.Completion a := by
-        have hcomp : AbsoluteValue.toCompletionAlgHom (K := K) w.1 a =
-            algebraMap L w.1.Completion a := by
-          change AbsoluteValue.toCompletion w.1 a =
-            algebraMap L w.1.Completion a
-          exact AbsoluteValue.toCompletion_eq_algebraMap w.1 a
-        exact congrArg (fun y : w.1.Completion =>
-          algebraMap vK.Completion w.1.Completion b * y) hcomp
+      _ = algebraMap vK.Completion w.val.Completion b *
+            algebraMap L w.val.Completion a := by
+        have hcomp : AbsoluteValue.toCompletionAlgHom (K := K) w.val a =
+            algebraMap L w.val.Completion a := by
+          change AbsoluteValue.toCompletion w.val a =
+            algebraMap L w.val.Completion a
+          exact AbsoluteValue.toCompletion_eq_algebraMap w.val a
+        exact congrArg (fun y : w.val.Completion =>
+          algebraMap vK.Completion w.val.Completion b * y) hcomp
   · intro z
     exact RelativeIdeleGroup.localNorm_eq_prod vK hvK z
 

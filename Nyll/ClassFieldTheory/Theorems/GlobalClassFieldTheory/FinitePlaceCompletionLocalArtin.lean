@@ -56,10 +56,10 @@ theorem exists_finitePlaceCompletionLocalArtin
     (v : HeightOneSpectrum (𝓞 K)) :
     let vK := NumberField.HeightOneSpectrum.adicAbv K v
     ∃ (w : ExtendingAbsoluteValue vK L)
-      (halg : Algebra vK.Completion w.1.Completion),
+      (halg : Algebra vK.Completion w.val.Completion),
       letI := halg
       ∃ localArtin : (v.adicCompletion K)ˣ →*
-          (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion),
+          (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion),
         Continuous localArtin ∧ Function.Surjective localArtin ∧
           localArtin.ker = finitePlaceTensorNormSubgroup K L v := by
   intro vK
@@ -67,32 +67,32 @@ theorem exists_finitePlaceCompletionLocalArtin
   let hvK : vK.IsNontrivial := RayClass.adicAbv_isNontrivial v
   let w : ExtendingAbsoluteValue vK L :=
     _root_.chosenFinitePlaceExtension (L := L) v
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let halg : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
-  let : Algebra vK.Completion w.1.Completion := halg
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let halg : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
+  let : Algebra vK.Completion w.val.Completion := halg
   let E := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
   let : Algebra vK.Completion E :=
     GlobalClassFieldTheory.Reciprocity.finitePlaceLocalArtinLocalizedAlgebra v w
-  let eC : E ≃ₐ[vK.Completion] w.1.Completion :=
+  let eC : E ≃ₐ[vK.Completion] w.val.Completion :=
     AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion vK hvK w
   let eAut : (E ≃ₐ[vK.Completion] E) ≃*
-      (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) :=
+      (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) :=
     AlgEquiv.autCongr eC
   let localE : (v.adicCompletion K)ˣ →* (E ≃ₐ[vK.Completion] E) :=
     GlobalClassFieldTheory.Reciprocity.finitePlaceLocalArtinMonoidHom v w
   let localArtin : (v.adicCompletion K)ˣ →*
-      (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) :=
+      (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) :=
     eAut.toMonoidHom.comp localE
-  let eD : HilbertRamification.absoluteValueDecompositionGroup K w.1 ≃*
+  let eD : HilbertRamification.absoluteValueDecompositionGroup K w.val ≃*
       (E ≃ₐ[vK.Completion] E) :=
     HilbertRamification.decompositionGroupEquivAlgebraicLocalizationAut
       vK hvK w
   have hfactor (x : (v.adicCompletion K)ˣ) :
       GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
           (K := K) (L := L) v x =
-        (HilbertRamification.absoluteValueDecompositionGroup K w.1).subtype
+        (HilbertRamification.absoluteValueDecompositionGroup K w.val).subtype
           (eD.symm (localE x)) := by
     change GlobalClassFieldTheory.Reciprocity.finitePlaceArtinMonoidHomOfExtension
       (K := K) (L := L) v w x = _
@@ -113,7 +113,7 @@ theorem exists_finitePlaceCompletionLocalArtin
       apply Subtype.coe_injective
       calc
         ((eD.symm (localE x) :
-            HilbertRamification.absoluteValueDecompositionGroup K w.1) :
+            HilbertRamification.absoluteValueDecompositionGroup K w.val) :
           L ≃ₐ[K] L) =
             GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
               (K := K) (L := L) v x := (hfactor x).symm

@@ -1,5 +1,7 @@
 module
 
+public import Nyll.AlgebraicCurves.Places.Restriction.RestrictionComposition
+
 /-
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -87,7 +89,7 @@ theorem localArtin_norm_restrictScalars
       (localArtin k L M u x).restrictScalars K =
         localArtin k K M u
           (_root_.FunctionField.IdeleGroup.localNormOver (u.restrict K) (u.restrict L)
-            (restrict_restrict
+            (AlgebraicCurve.Place.restrict_restrict_eq_restrict
               (F := K) (E := L) u) x) := by
   intro presentation aRL hkRL hLfield hLMfinite hLMabelian u x
   have hRKL : IsScalarTower (RatFunc k) K L :=
@@ -111,7 +113,7 @@ theorem localArtin_restrictNormal
     let _ : FiniteDimensional L M := FiniteDimensional.right K L M
     AlgEquiv.restrictNormalHom L (localArtin k K M u x) =
       localArtin k K L (u.restrict L)
-        ((restrict_restrict (F := K) (E := L) u).symm ▸ x) := by
+        ((AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := L) u).symm ▸ x) := by
   intro hLMfinite
   have hK : AlgebraicCurve.HasPrincipalDivisors k K :=
     (_root_.FunctionField.isCurveOver k K).toHasPrincipalDivisors

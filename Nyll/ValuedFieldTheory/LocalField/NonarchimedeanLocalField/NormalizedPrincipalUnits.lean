@@ -46,27 +46,27 @@ def localIntegerValuationIdealPowEquiv (n : ℕ) :
   let e : F.valuationSubring ≃+* 𝒪[K] :=
     localIntegerValuationSubringEquiv K
   refine
-    { toFun := fun x => ⟨e x.1, ?_⟩
-      invFun := fun x => ⟨e.symm x.1, ?_⟩
-      left_inv := fun x => Subtype.ext (e.symm_apply_apply x.1)
-      right_inv := fun x => Subtype.ext (e.apply_symm_apply x.1)
-      map_add' := fun x y => Subtype.ext (e.map_add x.1 y.1) }
-  · exact (ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff e n x.1).2 x.property
-  · exact (ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff e.symm n x.1).2 x.property
+    { toFun := fun x => ⟨e x.val, ?_⟩
+      invFun := fun x => ⟨e.symm x.val, ?_⟩
+      left_inv := fun x => Subtype.ext (e.symm_apply_apply x.val)
+      right_inv := fun x => Subtype.ext (e.apply_symm_apply x.val)
+      map_add' := fun x y => Subtype.ext (e.map_add x.val y.val) }
+  · exact (ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff e n x.val).2 x.property
+  · exact (ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff e.symm n x.val).2 x.property
 
 /-- The ideal-power equivalence preserves field values. -/
 @[simp]
 theorem localIntegerValuationIdealPowEquiv_apply_coe (n : ℕ)
     (x : ((completeDVFOfWithZeroValuation (localIntegerValuation K)).maximalIdeal ^ n :
       Ideal (completeDVFOfWithZeroValuation (localIntegerValuation K)).valuationSubring)) :
-    ((localIntegerValuationIdealPowEquiv K n x).1 : K) = (x.1 : K) :=
+    ((localIntegerValuationIdealPowEquiv K n x).val : K) = (x.val : K) :=
   rfl
 
 /-- The inverse ideal-power equivalence preserves field values. -/
 @[simp]
 theorem localIntegerValuationIdealPowEquiv_symm_apply_coe (n : ℕ)
     (x : (𝓂[K] ^ n : Ideal 𝒪[K])) :
-    (((localIntegerValuationIdealPowEquiv K n).symm x).1 : K) = (x.1 : K) :=
+    (((localIntegerValuationIdealPowEquiv K n).symm x).val : K) = (x.val : K) :=
   rfl
 
 /-- Normalized principal units identify with the standard subgroup of field
@@ -85,13 +85,13 @@ def localIntegerValuationPrincipalUnitsEquiv (n : ℕ) :
     rw [← e.map_one, ← e.map_sub]
     exact ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff e n _
   let eP : higherPrincipalUnitGroup F n ≃* principalUnits K n :=
-    { toFun := fun x => ⟨eU x.1, (hmem x.1).2 x.property⟩
-      invFun := fun x => ⟨eU.symm x.1, (hmem (eU.symm x.1)).1 (by
+    { toFun := fun x => ⟨eU x.val, (hmem x.val).2 x.property⟩
+      invFun := fun x => ⟨eU.symm x.val, (hmem (eU.symm x.val)).1 (by
         rw [eU.apply_symm_apply]
         exact x.property)⟩
-      left_inv := fun x => Subtype.ext (eU.symm_apply_apply x.1)
-      right_inv := fun x => Subtype.ext (eU.apply_symm_apply x.1)
-      map_mul' := fun x y => Subtype.ext (eU.map_mul x.1 y.1) }
+      left_inv := fun x => Subtype.ext (eU.symm_apply_apply x.val)
+      right_inv := fun x => Subtype.ext (eU.apply_symm_apply x.val)
+      map_mul' := fun x y => Subtype.ext (eU.map_mul x.val y.val) }
   exact eP.trans ((principalUnits K n).equivMapOfInjective
     (integerUnitsToFieldUnits K) (integerUnitsToFieldUnits_injective K))
 
@@ -100,14 +100,14 @@ def localIntegerValuationPrincipalUnitsEquiv (n : ℕ) :
 theorem localIntegerValuationPrincipalUnitsEquiv_apply_coe (n : ℕ)
     (x : higherPrincipalUnitGroup
       (completeDVFOfWithZeroValuation (localIntegerValuation K)) n) :
-    ((localIntegerValuationPrincipalUnitsEquiv K n x).1 : K) = (x.1.val : K) :=
+    ((localIntegerValuationPrincipalUnitsEquiv K n x).val : K) = (x.val.val : K) :=
   rfl
 
 /-- The inverse principal-unit equivalence preserves field values. -/
 @[simp]
 theorem localIntegerValuationPrincipalUnitsEquiv_symm_apply_coe (n : ℕ)
     (x : fieldPrincipalUnits K n) :
-    (((localIntegerValuationPrincipalUnitsEquiv K n).symm x).1.val : K) = (x.1 : K) := by
+    (((localIntegerValuationPrincipalUnitsEquiv K n).symm x).val.val : K) = (x.val : K) := by
   have h := congrArg (fun y : fieldPrincipalUnits K n => ((y : Kˣ) : K))
     ((localIntegerValuationPrincipalUnitsEquiv K n).apply_symm_apply x)
   simpa only [localIntegerValuationPrincipalUnitsEquiv_apply_coe] using h

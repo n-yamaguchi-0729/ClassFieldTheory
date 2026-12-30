@@ -141,7 +141,7 @@ variable [ValuativeRel K] [TopologicalSpace K]
 two realizations of the finite Galois extension. -/
 theorem localArtinMap_conjugation
     (i j : L →ₐ[K] SeparableClosure K) :
-    (ContinuousMonoidHom.toContinuousMonoidHom
+    (ContinuousMonoidHom.ofClass
         (topologicalAbelianizationConjugationOfEmbeddings K L i j)).comp
         (localArtinMap K L) =
       localArtinMap K L := by

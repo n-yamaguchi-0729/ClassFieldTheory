@@ -72,7 +72,7 @@ theorem fieldUnitsToRelativeIdeleHerbrandH0_mk_eq_one_iff
     (fieldUnitsEquivPrincipalIdeles K L) (fieldUnitsEquivPrincipalIdeles_smul K L) a
   let aI : fixedSubgroup (L ≃ₐ[K] L) (RelativeIdeleGroup K L) :=
     ⟨(RelativeIdeleGroup.principalSubgroup K L).subtype aP, fun σ => by
-      rw [← principalIdeleSubtype_equivariant K L σ aP, aP.2 σ]⟩
+      rw [← principalIdeleSubtype_equivariant K L σ aP, aP.property σ]⟩
   have hmap : fieldUnitsToRelativeIdeleHerbrandH0 K L (HerbrandH0.mk a) =
       HerbrandH0.mk aI := by
     have hfield : fieldUnitsHerbrandH0EquivPrincipalIdeles K L (HerbrandH0.mk a) =

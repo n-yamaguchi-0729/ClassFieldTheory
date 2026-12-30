@@ -214,8 +214,8 @@ theorem exists_differentIdeal_eq_maximalIdeal_pow_lowerRamificationSum
         have hσs : σ ∈ s := Finset.mem_erase.mpr ⟨hσ1, Finset.mem_univ _⟩
         exact Finset.mem_filter.mpr ⟨hσs, (hdepth σ hσs n).mp (Finset.mem_filter.mp hσt).2⟩
     let e : (↑t : Set (Gal(L/K))) ≃ G n :=
-      { toFun := fun σ => ⟨σ.1, (Finset.mem_filter.mp σ.2).2⟩
-        invFun := fun σ => ⟨σ.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, σ.2⟩⟩
+      { toFun := fun σ => ⟨σ.val, (Finset.mem_filter.mp σ.property).2⟩
+        invFun := fun σ => ⟨σ.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, σ.property⟩⟩
         left_inv := fun σ => Subtype.ext rfl
         right_inv := fun σ => Subtype.ext rfl }
     have hcard : t.card = Nat.card (G n) := by

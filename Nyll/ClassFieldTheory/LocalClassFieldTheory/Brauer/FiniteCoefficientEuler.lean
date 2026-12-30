@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -419,6 +419,8 @@ private theorem finite_local_prime_moduleHomology_of_primitive (p : ℕ) [Fact p
   let : NontriviallyNormedField E := finiteExtensionSpectralNormedField K E
   let : ValuativeRel E := finiteExtensionSpectralValuativeRel K E
   let : IsNonarchimedeanLocalField E := finiteExtensionSpectralIsNonarchimedeanLocalField K E
+  let alg : Algebra E (SeparableClosure E) := (separableClosure E (AlgebraicClosure E)).algebra
+  let : SMul E (SeparableClosure E) := alg.toSMul
   let e := fixedFieldAbsoluteEquiv K U E hfix
   let G' := Gal(SeparableClosure E/E)
   let T' := TopRep.res e.toMonoidHom T
@@ -430,13 +432,14 @@ private theorem finite_local_prime_moduleHomology_of_primitive (p : ℕ) [Fact p
     finite_trivialPrimeHomology_of_primitive E p hζE hpE i hi
   let : Finite (H i T') := Finite.of_injective (continuousModuleHomologyIso G' T' i).inv
     (ConcreteCategory.bijective_of_isIso (continuousModuleHomologyIso G' T' i).inv).1
-  let : Finite (H i T) := Finite.of_injective (map (e : G' →ₜ* I) (𝟙 T') i)
-    (restriction_equiv_injective e T i)
+  let : Finite (H i T) :=
+    Finite.of_injective (map (ContinuousMonoidHom.ofClass e) (𝟙 T') i)
+      (restriction_equiv_injective e T i)
   let : Finite (((continuousModuleComplexFunctor I).obj T).homology i) :=
     Finite.of_injective (continuousModuleHomologyIso I T i).hom
       (ConcreteCategory.bijective_of_isIso (continuousModuleHomologyIso I T i).hom).1
   have hB : Continuous (fun gb : I × B => B.ρ gb.1 gb.2) :=
-    hA.comp (continuous_subtype_val.prodMap continuous_id)
+    hA.comp (continuous_subtypeVal.prodMap continuous_id)
   let : Finite (((continuousModuleComplexFunctor I).obj B).homology i) :=
     let : LocallyCompactSpace I := U.isOpen'.isLocallyClosed.locallyCompactSpace
     finite_moduleHomology_of_pGroup_image p i inferInstance B hB hp hρ
@@ -459,19 +462,22 @@ private theorem finite_local_prime_moduleHomology (p : ℕ) [Fact p.Prime] (hpK 
   let U := stageOpenFixingSubgroup K E
   let I := ↥(U : Subgroup G)
   let B := TopRep.res U.toSubgroup.subtype A
+  let alg : Algebra E (SeparableClosure E) := (separableClosure E (AlgebraicClosure E)).algebra
+  let : SMul E (SeparableClosure E) := alg.toSMul
   let e := fixedFieldAbsoluteEquiv K U E rfl
   let G' := Gal(SeparableClosure E/E)
   let B' := TopRep.res e.toMonoidHom B
   have hpE : (p : E) ≠ 0 := by
     simpa only [map_natCast, map_zero] using (algebraMap K E).injective.ne hpK
   have hB' : Continuous (fun gb : G' × B' => B'.ρ gb.1 gb.2) :=
-    hA.comp ((continuous_subtype_val.comp e.continuous).prodMap continuous_id)
+    hA.comp ((continuous_subtypeVal.comp e.continuous).prodMap continuous_id)
   let : Finite (((continuousModuleComplexFunctor G').obj B').homology i) :=
     finite_local_prime_moduleHomology_of_primitive E p hζ hpE B' hB' hp i hi
   let : Finite (H i B') := Finite.of_injective (continuousModuleHomologyIso G' B' i).inv
     (ConcreteCategory.bijective_of_isIso (continuousModuleHomologyIso G' B' i).inv).1
-  let : Finite (H i B) := Finite.of_injective (map (e : G' →ₜ* I) (𝟙 B') i)
-    (restriction_equiv_injective e B i)
+  let : Finite (H i B) :=
+    Finite.of_injective (map (ContinuousMonoidHom.ofClass e) (𝟙 B') i)
+      (restriction_equiv_injective e B i)
   let : Finite (H i A) := Finite.of_injective (openRestriction A U i)
     (openRestriction_injective_of_primeToIndex p A U hp hpU i hi)
   exact Finite.of_injective (continuousModuleHomologyIso G A i).hom

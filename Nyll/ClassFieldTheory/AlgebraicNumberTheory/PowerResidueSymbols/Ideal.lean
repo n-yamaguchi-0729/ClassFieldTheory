@@ -49,7 +49,7 @@ def rootsOfUnityReduction
   toFun z :=
     ⟨Ideal.rootsOfUnityMapQuot P.asIdeal n z, by
       change Ideal.rootsOfUnityMapQuot P.asIdeal n (z ^ n) = 1
-      rw [show z ^ n = 1 by exact Subtype.ext z.2, map_one]⟩
+      rw [show z ^ n = 1 by exact Subtype.ext z.property, map_one]⟩
   map_one' := by
     apply Subtype.ext
     exact map_one (Ideal.rootsOfUnityMapQuot P.asIdeal n)
@@ -348,10 +348,10 @@ noncomputable def idealPowerResidueSymbol
     (idealPrimeDivisors_finite K I hI).fintype
   exact
     ∏ P : idealPrimeDivisors K I,
-      primeIdealPowerResidueSymbol K P.1 n hmu
-          (hcoprime P.1 ((mem_idealPrimeDivisors K I P.1).mp P.2)) a
-          (ha P.1 ((mem_idealPrimeDivisors K I P.1).mp P.2)) ^
-        idealPrimeMultiplicity K P.1 I
+      primeIdealPowerResidueSymbol K P.val n hmu
+          (hcoprime P.val ((mem_idealPrimeDivisors K I P.val).mp P.property)) a
+          (ha P.val ((mem_idealPrimeDivisors K I P.val).mp P.property)) ^
+        idealPrimeMultiplicity K P.val I
 
 open scoped Classical in
 /-- The prime-by-prime factor of the ideal power-residue symbol, extended
@@ -396,7 +396,7 @@ theorem idealPowerResidueFactor_hasFiniteMulSupport
   by_contra hdiv
   have hnot : ¬ P.asIdeal ∣ I := by
     simpa using hdiv
-  exact hP (by simp [idealPowerResidueFactor, hnot])
+  exact hP (by simp only [idealPowerResidueFactor, hnot, ↓reduceDIte])
 
 /-- Prime-by-prime multiplicativity in the denominator. -/
 theorem idealPowerResidueFactor_mul
@@ -495,8 +495,8 @@ theorem idealPowerResidueSymbol_eq_finprod
             unfold idealPowerResidueSymbol
             apply Finset.prod_congr rfl
             intro P _
-            have hP := (mem_idealPrimeDivisors K I P.1).mp P.2
-            simp [idealPowerResidueFactor, hP]
+            have hP := (mem_idealPrimeDivisors K I P.val).mp P.property
+            simp only [idealPowerResidueFactor, hP, ↓reduceDIte]
     _ = ∏ᶠ P : idealPrimeDivisors K I,
           idealPowerResidueFactor K I n hmu a hcoprime ha P :=
       (finprod_eq_prod_of_fintype _).symm
@@ -509,8 +509,8 @@ theorem idealPowerResidueSymbol_eq_finprod
       apply finprod_congr
       intro P
       by_cases hP : P.asIdeal ∣ I
-      · simp [hP]
-      · simp [idealPowerResidueFactor, hP]
+      · simp only [hP, finprod_true]
+      · simp only [hP, idealPowerResidueFactor, ↓reduceDIte, finprod_one]
 
 /-- Multiplicativity of the ideal power residue symbol in the denominator ideal. -/
 theorem idealPowerResidueSymbol_mul_denominator
@@ -571,10 +571,10 @@ theorem idealPowerResidueSymbol_eq_prod
       (idealPrimeDivisors_finite K I hI).fintype
     idealPowerResidueSymbol K I hI n hmu a hcoprime ha =
       ∏ P : idealPrimeDivisors K I,
-        primeIdealPowerResidueSymbol K P.1 n hmu
-            (hcoprime P.1 ((mem_idealPrimeDivisors K I P.1).mp P.2)) a
-            (ha P.1 ((mem_idealPrimeDivisors K I P.1).mp P.2)) ^
-          idealPrimeMultiplicity K P.1 I :=
+        primeIdealPowerResidueSymbol K P.val n hmu
+            (hcoprime P.val ((mem_idealPrimeDivisors K I P.val).mp P.property)) a
+            (ha P.val ((mem_idealPrimeDivisors K I P.val).mp P.property)) ^
+          idealPrimeMultiplicity K P.val I :=
   rfl
 
 /-- Multiplicativity of the ideal power residue symbol in the numerator. -/

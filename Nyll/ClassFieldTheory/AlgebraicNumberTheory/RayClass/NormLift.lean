@@ -40,17 +40,17 @@ theorem localHigherUnitGroup_zero_le_norm_preimage
     (v : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) //
       _root_.finitePlaceBelow (K := K) W = v}) :
-    let : Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+    let : Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
       (_root_.finitePlaceAdicCompletionMap K L v W).toAlgebra
-    ClassFieldTheory.rayLocalHigherUnitGroup W.1 0 ≤
+    ClassFieldTheory.rayLocalHigherUnitGroup W.val 0 ≤
       (ClassFieldTheory.rayLocalHigherUnitGroup v 0).comap
-      (LocalFieldTheory.normUnits (v.adicCompletion K) (W.1.adicCompletion L)) := by
+      (LocalFieldTheory.normUnits (v.adicCompletion K) (W.val.adicCompletion L)) := by
   intro completionAlgebra
   rw [ClassFieldTheory.rayLocalHigherUnitGroup_zero, ClassFieldTheory.rayLocalHigherUnitGroup_zero]
   intro x hx
   apply (FiniteIdeleGroup.localOrder_eq_zero_iff v _).mp
   rw [FiniteIdeleGroup.localOrder_normUnits K L v W,
-    (FiniteIdeleGroup.localOrder_eq_zero_iff W.1 x).mpr hx, mul_zero]
+    (FiniteIdeleGroup.localOrder_eq_zero_iff W.val x).mpr hx, mul_zero]
 
 /-- The explicit safe local depth, with zero preserved outside the original support. -/
 noncomputable def normLiftedModulusExponent (m : Modulus K)
@@ -106,7 +106,7 @@ theorem normLiftedModulus_normCompatible (m : Modulus K) :
         (finitePlaceBelow (K := K) W) ⟨W, rfl⟩ (Nat.lt_succ_self _)
   · intro v hv W hW
     classical
-    change (⟨W.1, hW⟩ : RealPlace L) ∈ Finset.univ
+    change (⟨W.val, hW⟩ : RealPlace L) ∈ Finset.univ
     exact Finset.mem_univ _
 
 /-- Every full modulus admits a full modulus upstairs on which the actual

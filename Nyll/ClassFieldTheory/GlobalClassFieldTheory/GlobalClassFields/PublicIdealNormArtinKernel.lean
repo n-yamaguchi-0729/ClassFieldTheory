@@ -51,7 +51,7 @@ private theorem fractionalIdealNorm_prime
     change FractionalIdeal.count L V
       (W.asIdeal : FractionalIdeal (nonZeroDivisors (𝓞 L)) L) = _
     classical
-    simp only [FractionalIdeal.count_maximal, Finsupp.single_apply]
+    simp only [FractionalIdeal.count_maximal, Finsupp.single_apply, eq_comm (a := W)]
   rw [hcount]
   change (Finsupp.single W (1 : ℤ)).sum
       (fun U n => if _root_.finitePlaceBelow (K := K) U = v then

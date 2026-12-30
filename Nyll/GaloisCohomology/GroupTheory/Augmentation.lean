@@ -306,9 +306,9 @@ theorem deltaAbelianization_surjective :
       (Multiplicative.toAdd q) ?_
   intro x
   exact
-    ⟨deltaPreimage G x.1,
+    ⟨deltaPreimage G x.val,
       deltaAbelianization_deltaPreimage
-        G x.1 x.2⟩
+        G x.val x.property⟩
 
 /-- A coefficient at `g` contributes that many copies of the class of
 `g` in the abelianization. -/

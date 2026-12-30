@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -45,8 +45,9 @@ the uncompleted Artin comparison. -/
 theorem profiniteReciprocity_baseChange_nativeTransfer
     (H : FiniteAbstractField Gal(SeparableClosure K/K)) [H.field.toSubgroup.Normal] :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let _ : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).toSubalgebra.algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     ∀ e : SeparableClosure F ≃ₐ[F] SeparableClosure K,
     let _ : Algebra k (SeparableClosure K) :=
       ((algebraMap K (SeparableClosure K)).comp (algebraMap k K)).toAlgebra
@@ -65,19 +66,19 @@ theorem profiniteReciprocity_baseChange_nativeTransfer
       { toMonoidHom := IdeleClassGroup.baseChange (k := k) (K := K) (L := F)
         continuous_toFun := IdeleClassGroup.continuous_baseChange
           (k := k) (K := K) (L := F) }
-    (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k F)).comp
+    (ContinuousMonoidHom.ofClass (profiniteReciprocity k F)).comp
         (topologicalProfiniteCompletionMapHom inclusion) =
       (nativeAbsoluteTransferOfFixedField K H e).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k K)) := by
-  intro F aFsep e akΩ aRΩ hkKΩ hRKΩ hkRΩ hKF inclusion
+        (ContinuousMonoidHom.ofClass (profiniteReciprocity k K)) := by
+  intro F aFsep smulF e akΩ aRΩ hkKΩ hRKΩ hkRΩ hKF inclusion
   let left : TopologicalProfiniteCompletion (IdeleClassGroup k K) →ₜ*
       localAbsoluteAbelianProfinite F :=
-    (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k F)).comp
+    (ContinuousMonoidHom.ofClass (profiniteReciprocity k F)).comp
       (topologicalProfiniteCompletionMapHom inclusion)
   let right : TopologicalProfiniteCompletion (IdeleClassGroup k K) →ₜ*
       localAbsoluteAbelianProfinite F :=
     (nativeAbsoluteTransferOfFixedField K H e).comp
-      (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k K))
+      (ContinuousMonoidHom.ofClass (profiniteReciprocity k K))
   have hleft (c : IdeleClassGroup k K) :
       left (topologicalProfiniteCompletionMap (IdeleClassGroup k K) c) =
         absoluteArtin k F (inclusion c) :=
@@ -119,15 +120,15 @@ theorem profiniteReciprocity_baseChange_transferOfEmbedding
     let inclusion : IdeleClassGroup k K →ₜ* IdeleClassGroup k L :=
       { toMonoidHom := IdeleClassGroup.baseChange (k := k) (K := K) (L := L)
         continuous_toFun := IdeleClassGroup.continuous_baseChange }
-    (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k L)).comp
+    (ContinuousMonoidHom.ofClass (profiniteReciprocity k L)).comp
         (topologicalProfiniteCompletionMapHom inclusion) =
       (nativeAbsoluteTransferOfEmbedding K L i).comp
-        (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k K)) := by
+        (ContinuousMonoidHom.ofClass (profiniteReciprocity k K)) := by
   intro inclusion
-  let left := (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k L)).comp
+  let left := (ContinuousMonoidHom.ofClass (profiniteReciprocity k L)).comp
     (topologicalProfiniteCompletionMapHom inclusion)
   let right := (nativeAbsoluteTransferOfEmbedding K L i).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom (profiniteReciprocity k K))
+    (ContinuousMonoidHom.ofClass (profiniteReciprocity k K))
   have heq := (topologicalProfiniteCompletionMap_denseRange (IdeleClassGroup k K)).equalizer
     left.continuous_toFun right.continuous_toFun (show
       (fun c => left (topologicalProfiniteCompletionMap (IdeleClassGroup k K) c)) =

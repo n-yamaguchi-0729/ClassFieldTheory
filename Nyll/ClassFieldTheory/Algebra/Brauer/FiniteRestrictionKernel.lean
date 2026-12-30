@@ -31,6 +31,12 @@ variable (E : IntermediateField K (SeparableClosure K))
     [Algebra E N] [IsScalarTower K E N] [IsScalarTower E N (SeparableClosure K)]
     [FiniteDimensional E N]
 
+local instance stageClosureAlgebra : Algebra E (SeparableClosure E) :=
+  (separableClosure E (AlgebraicClosure E)).algebra
+
+local instance stageClosureSMul : SMul E (SeparableClosure E) :=
+  (stageClosureAlgebra E).toSMul
+
 private noncomputable def stageBaseClosureEquiv :
     SeparableClosure K ≃ₐ[E] SeparableClosure E := by
   let Ω := SeparableClosure K
@@ -43,7 +49,7 @@ private noncomputable def stageClosurePullback :
   let b : Gal(SeparableClosure K/E) →ₜ* Gal(SeparableClosure K/K) :=
     { toMonoidHom := AlgEquiv.restrictScalarsHom K
       continuous_toFun := InfiniteGalois.restrictScalarsHom_continuous K E (SeparableClosure K) }
-  exact b.comp (ContinuousMonoidHom.toContinuousMonoidHom
+  exact b.comp (ContinuousMonoidHom.ofClass
     (KummerTheory.galoisClosureTransport (stageBaseClosureEquiv E).symm))
 
 private theorem stageClosurePullback_commutes (σ : Gal(SeparableClosure E/E))

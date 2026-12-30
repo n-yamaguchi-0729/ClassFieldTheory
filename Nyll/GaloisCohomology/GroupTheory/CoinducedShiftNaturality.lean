@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -36,8 +36,8 @@ def coindShiftMiddleFunctor : Rep.{u} R G ⥤ Rep.{u} R G :=
 /-- A coefficient map is applied pointwise to the coinduced functions. -/
 theorem coindShiftMiddleFunctor_map_apply {A B : Rep.{u} R G} (f : A ⟶ B)
     (x : (coindShiftMiddleFunctor (R := R) (G := G)).obj A) (g : G) :
-    (((coindShiftMiddleFunctor (R := R) (G := G)).map f).hom x).1 g =
-      f.hom (x.1 g) := rfl
+    (((coindShiftMiddleFunctor (R := R) (G := G)).map f).hom x).val g =
+      f.hom (x.val g) := rfl
 
 /-- The coinduction embedding commutes with the original coefficient map. -/
 theorem coindShiftUnit_naturality {A B : Rep.{u} R G} (f : A ⟶ B) :
@@ -54,7 +54,7 @@ theorem coindShiftUnit_naturality {A B : Rep.{u} R G} (f : A ⟶ B) :
 def coindShiftUpMap {A B : Rep.{u} R G} (f : A ⟶ B) :
     coindShiftUp A ⟶ coindShiftUp B :=
   cokernel.map (coindShiftUnit A) (coindShiftUnit B) f
-    ((coindShiftMiddleFunctor (R := R) (G := G)).map f) (coindShiftUnit_naturality f)
+    ((coindShiftMiddleFunctor (R := R) (G := G)).map f) (coindShiftUnit_naturality f).symm
 
 /-- Its defining square uses the original cokernel projections. -/
 theorem coindShiftUpMap_π {A B : Rep.{u} R G} (f : A ⟶ B) :

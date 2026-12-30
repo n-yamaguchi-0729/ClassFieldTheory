@@ -33,7 +33,7 @@ universe u
 def totallyPositiveFieldUnits
     (K : Type u) [Field K] [NumberField K] : Subgroup Kˣ where
   carrier := {x | ∀ v : RayClass.RealPlace K,
-    0 < v.1.embedding_of_isReal v.2 (x : K)}
+    0 < v.val.embedding_of_isReal v.property (x : K)}
   one_mem' := by
     intro v
     simpa only [Units.val_one, map_one] using (zero_lt_one : (0 : ℝ) < 1)

@@ -55,30 +55,25 @@ theorem padicCyclotomicTotallyRamified_exists_adjoin_sub_one_equiv_valuationSubr
         algebraMap (Algebra.adjoin ℤ_[p] ({ζ - 1} : Set L)) L z := by
   let A := Algebra.adjoin ℤ_[p] ({ζ - 1} : Set L)
   let Aζ := Algebra.adjoin ℤ_[p] ({ζ} : Set L)
-  have hA : A = Aζ := by
-    simpa [A, Aζ] using padicCyclotomicTotallyRamified_adjoin_sub_one_eq_adjoin ζ
+  have hA : A = Aζ := padicCyclotomicTotallyRamified_adjoin_sub_one_eq_adjoin ζ
   let eTranslate : A ≃+* Aζ :=
     (Subalgebra.equivOfEq A Aζ hA).toRingEquiv
   let base := LocalFieldTheory.DiscreteValuationField.Examples.Qp.padicCompleteDVF p
   let V := base.valuationSubring
   let : Algebra V L := Algebra.ofSubsemiring base.valuation.valuationSubring
   let : IsScalarTower V ℚ_[p] L := IsScalarTower.of_algebraMap_eq' rfl
-  let : IsIntegralClosure target.valuationSubring V L := by
-    simpa [V, base] using hTarget
-  let : IsScalarTower V target.valuationSubring L := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro x
-    rfl
-  let : IsIntegralClosure Aζ ℤ_[p] L := by
-    simpa [Aζ] using padicCyclotomicTotallyRamified_isIntegralClosure_adjoin ζ hζ hgen
+  let : IsIntegralClosure target.valuationSubring V L := hTarget
+  let : IsScalarTower V target.valuationSubring L := IsScalarTower.of_algebraMap_eq' rfl
+  let : IsIntegralClosure Aζ ℤ_[p] L :=
+    padicCyclotomicTotallyRamified_isIntegralClosure_adjoin ζ hζ hgen
   let eZV : ℤ_[p] ≃+* V :=
     LocalFieldTheory.DiscreteValuationField.Examples.Qp.padicIntEquivValuationSubring p
   have heZV : (algebraMap V L).comp eZV.toRingHom = algebraMap ℤ_[p] L := by
     ext z
     rfl
   let eIC : integralClosure ℤ_[p] L ≃+* integralClosure V L :=
-    { toFun := fun z => ⟨z.1, (eZV.isIntegral_iff heZV z.1).mp z.2⟩
-      invFun := fun z => ⟨z.1, (eZV.isIntegral_iff heZV z.1).mpr z.2⟩
+    { toFun := fun z => ⟨z.val, (eZV.isIntegral_iff heZV z.val).mp z.property⟩
+      invFun := fun z => ⟨z.val, (eZV.isIntegral_iff heZV z.val).mpr z.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl

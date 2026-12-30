@@ -94,12 +94,10 @@ theorem infinitePlaceKummerRootCharacter_localGlobal_of_real_of_radical_pos
       infinitePlaceHilbertSymbol K n v a b := by
   rw [infinitePlaceKummerRootCharacter_eq_one_of_real_of_radical_pos
     K n hnK hmu v a b hn hv hb]
-  have hbNotNeg :
-      ¬InfinitePlace.embedding_of_isReal hv (b : K) < 0 :=
-    not_lt_of_ge hb.le
   symm
   apply Subtype.ext
-  simp [infinitePlaceHilbertSymbol, hn, hv, hbNotNeg]
+  rw [infinitePlaceHilbertSymbol_real_apply K n v a b hn hv]
+  exact ite_eq_right fun h => (not_lt_of_ge hb.le) h.2
 
 end Reciprocity
 end GlobalClassFieldTheory

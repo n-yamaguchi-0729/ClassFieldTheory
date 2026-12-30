@@ -35,7 +35,7 @@ def principalAdele : K →+* AdeleRing k K where
         change algebraMap K v.adicCompletion 0 ∈ v.adicCompletionIntegers
         rw [map_zero]
         exact v.adicCompletionIntegers.zero_mem
-    · exact (IdeleGroup.principalIdele k K (Units.mk0 x hx)).2.mono fun v hv => hv.1⟩
+    · exact (IdeleGroup.principalIdele k K (Units.mk0 x hx)).property.mono fun v hv => hv.1⟩
   map_zero' := by
     apply RestrictedProduct.ext
     intro v

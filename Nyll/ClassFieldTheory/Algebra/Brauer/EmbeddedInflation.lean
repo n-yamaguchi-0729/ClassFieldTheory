@@ -35,8 +35,8 @@ theorem transportCohomology_leftInverse_of_equiv
     (h : ∀ (σ : Gal(F/L)) (x : E), j (r σ x) = σ (j x))
     (hr : ∀ (σ : Gal(E/K)) (y : F), j.symm (r.symm σ y) = σ (j.symm y)) :
     Function.LeftInverse
-      (transportCohomology 2 (ContinuousMonoidHom.toContinuousMonoidHom r.symm) j.symm.toRingHom hr)
-      (transportCohomology 2 (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom h) := by
+      (transportCohomology 2 (ContinuousMonoidHom.ofClass r.symm) j.symm.toRingHom hr)
+      (transportCohomology 2 (ContinuousMonoidHom.ofClass r) j.toRingHom h) := by
   intro x
   let d := ContinuousMonoidHom.id Gal(E/K)
   let φ := galoisUnitsMap d (RingHom.id E) (fun _ _ => rfl)
@@ -51,21 +51,21 @@ theorem transportCohomology_leftInverse_of_equiv
   have hid : ContinuousCohomology.map d φ 2 = 𝟙 (continuousCohomology 2 (galoisUnitsRep K E)) :=
     (congrArg (fun a => ContinuousCohomology.map d a 2) hφ).trans
       (ContinuousCohomology.map_id (galoisUnitsRep K E) 2)
-  have hcomp := galoisUnitsCohomologyMap_comp (ContinuousMonoidHom.toContinuousMonoidHom r)
-    (ContinuousMonoidHom.toContinuousMonoidHom r.symm)
+  have hcomp := galoisUnitsCohomologyMap_comp (ContinuousMonoidHom.ofClass r)
+    (ContinuousMonoidHom.ofClass r.symm)
     d j.toRingHom j.symm.toRingHom (RingHom.id E) h hr (fun _ _ => rfl)
     r.apply_symm_apply j.symm_apply_apply
-  change ContinuousCohomology.map (ContinuousMonoidHom.toContinuousMonoidHom r.symm)
-      (galoisUnitsMap (ContinuousMonoidHom.toContinuousMonoidHom r.symm) j.symm.toRingHom hr) 2
-      (ContinuousCohomology.map (ContinuousMonoidHom.toContinuousMonoidHom r)
-        (galoisUnitsMap (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom h) 2 x) = x
+  change ContinuousCohomology.map (ContinuousMonoidHom.ofClass r.symm)
+      (galoisUnitsMap (ContinuousMonoidHom.ofClass r.symm) j.symm.toRingHom hr) 2
+      (ContinuousCohomology.map (ContinuousMonoidHom.ofClass r)
+        (galoisUnitsMap (ContinuousMonoidHom.ofClass r) j.toRingHom h) 2 x) = x
   exact ConcreteCategory.congr_hom (hcomp.symm.trans hid) x
 
 private theorem transportCohomology_injective_of_equiv
     (r : Gal(F/L) ≃ₜ* Gal(E/K)) (j : E ≃+* F)
     (h : ∀ (σ : Gal(F/L)) (x : E), j (r σ x) = σ (j x)) :
     Function.Injective
-      (transportCohomology 2 (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom h) := by
+      (transportCohomology 2 (ContinuousMonoidHom.ofClass r) j.toRingHom h) := by
   have hr (σ : Gal(E/K)) (y : F) : j.symm (r.symm σ y) = σ (j.symm y) := by
     apply j.injective
     have hh := h (r.symm σ) (j.symm y)
@@ -127,17 +127,17 @@ theorem embeddedInflation_injective (h : Function.Surjective (algebraMap A B))
     apply i.injective
     have hcomp := congrArg F.toIntermediateField.val (hr (finiteGaloisRestriction F σ) x)
     exact hcomp.trans ((finiteGaloisRestriction_commutes F σ (j x)).trans (hs σ x).symm)
-  let T := transportCohomology 2 (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom hr
+  let T := transportCohomology 2 (ContinuousMonoidHom.ofClass r) j.toRingHom hr
   let I := ContinuousCohomology.map s (galoisUnitsMap s i.toRingHom hs) 2
   have hfactor (x : continuousCohomology 2 (galoisUnitsRep A M)) :
       I x = finiteInflation F (T x) := by
-    have hcomp := galoisUnitsCohomologyMap_comp (ContinuousMonoidHom.toContinuousMonoidHom r)
+    have hcomp := galoisUnitsCohomologyMap_comp (ContinuousMonoidHom.ofClass r)
       (finiteGaloisRestriction F) s j.toRingHom F.toIntermediateField.val.toRingHom
       i.toRingHom hr (finiteGaloisRestriction_commutes F) hs hgroups (fun _ => rfl)
     change I x =
       ContinuousCohomology.map (finiteGaloisRestriction F) (finiteInflationCoefficientMap F) 2
-        (ContinuousCohomology.map (ContinuousMonoidHom.toContinuousMonoidHom r)
-          (galoisUnitsMap (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom hr) 2 x)
+        (ContinuousCohomology.map (ContinuousMonoidHom.ofClass r)
+          (galoisUnitsMap (ContinuousMonoidHom.ofClass r) j.toRingHom hr) 2 x)
     exact ConcreteCategory.congr_hom hcomp x
   intro x y hxy
   apply transportCohomology_injective_of_equiv r j.toRingEquiv hr
@@ -178,6 +178,15 @@ theorem embeddedRelativeToAbsolute_injective (e : A ≃ₐ[K] B) :
 
 end AbsoluteTransport
 
+/-- Restriction of field-unit cohomology along an embedding of a normal extension. -/
+def embeddedUnitsRestriction {K L : Type u} [Field K] [Field L]
+    [Algebra K A] [Algebra K L] [Algebra K M] [Algebra A M]
+    [IsScalarTower K A M] [Normal K L] (j : L →ₐ[K] M) :
+    continuousCohomology 2 (galoisUnitsRep K L) →+
+      continuousCohomology 2 (galoisUnitsRep A M) :=
+  transportCohomology 2 (embeddedGaloisRestriction (B := A) j) j.toRingHom
+    (embeddedGaloisRestriction_commutes (B := A) j)
+
 section RestrictFromGlobal
 
 variable {K : Type u} [Field K] [Algebra K A] [Algebra K B]
@@ -187,8 +196,7 @@ variable {K : Type u} [Field K] [Algebra K A] [Algebra K B]
 /-- Restriction of a finite class through the original embedding of the chosen local field. -/
 def embeddedRelativeRestriction (j : E →ₐ[K] M) : relativeBr E →+
       continuousCohomology 2 (galoisUnitsRep A M) :=
-  transportCohomology 2 (embeddedGaloisRestriction (B := A) j) j.toRingHom
-    (embeddedGaloisRestriction_commutes (B := A) j)
+  embeddedUnitsRestriction (A := A) j
 
 omit [FiniteDimensional A M] in
 /-- Actual absolute restriction agrees with relative restriction followed
@@ -233,9 +241,12 @@ theorem restrict_finiteInflation_eq_embeddedRelativeRestriction (e : A ≃ₐ[K]
   let φ := galoisUnitsMap r j.toRingHom hr
   let I := ContinuousCohomology.map s (galoisUnitsMap s i.toRingHom hs) 2
   let r₀ := embeddedGaloisRestriction (B := A) j₀
-  let φ₀ := galoisUnitsMap r₀ j₀.toRingHom (embeddedGaloisRestriction_commutes (B := A) j₀)
+  let jM : E →+* M := @AlgHom.toRingHom K E M _
+    (inferInstance : Field E).toSemifield.toCommSemiring.toSemiring
+    (inferInstance : Field M).toSemifield.toCommSemiring.toSemiring _ _ j₀
+  let φ₀ := galoisUnitsMap r₀ jM (embeddedGaloisRestriction_commutes (B := A) j₀)
   have hmap : ContinuousCohomology.map r φ 2 = ContinuousCohomology.map r₀ φ₀ 2 :=
-    relativeCohomologyMap_comp_aut τ j₀.toRingHom r₀ r
+    relativeCohomologyMap_comp_aut τ jM r₀ r
       (embeddedGaloisRestriction_commutes (B := A) j₀) hr
   let y := π (galoisUnitsRep K E) 2 z
   have hp : ContinuousCohomology.map r φ 2 y =
@@ -311,9 +322,12 @@ theorem restrict_finiteInflation_eq_finiteInflation_embeddedRelativeRestriction
       (Field.absoluteGaloisGroup.separableMap_commutes f σ (a : SeparableClosure K))
     exact hleft.trans hright.symm
   let φ := galoisUnitsMap r j.toRingHom hr
-  let φ₀ := galoisUnitsMap r₀ j₀.toRingHom hr₀
+  let jM : E →+* M := @AlgHom.toRingHom K E M _
+    (inferInstance : Field E).toSemifield.toCommSemiring.toSemiring
+    (inferInstance : Field M).toSemifield.toCommSemiring.toSemiring _ _ j₀
+  let φ₀ := galoisUnitsMap r₀ jM hr₀
   have hmap : ContinuousCohomology.map r φ 2 = ContinuousCohomology.map r₀ φ₀ 2 :=
-    relativeCohomologyMap_comp_aut τ j₀.toRingHom r₀ r hr₀ hr
+    relativeCohomologyMap_comp_aut τ jM r₀ r hr₀ hr
   obtain ⟨z, rfl⟩ := π_surjective (galoisUnitsRep K E) 2 x
   let y := π (galoisUnitsRep K E) 2 z
   have hp : ContinuousCohomology.map r φ 2 y =

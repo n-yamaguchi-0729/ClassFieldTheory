@@ -61,9 +61,8 @@ theorem padicCyclotomicTotallyRamified_uniformizer_and_ramificationIndex_eq_degr
   let Aζ := Algebra.adjoin ℤ_[p] ({ζ} : Set L)
   let A := Algebra.adjoin ℤ_[p] ({α} : Set L)
   let a : A := ⟨α, Algebra.self_mem_adjoin_singleton ℤ_[p] α⟩
-  have hadjoin : Aζ = A := by
-    simpa [Aζ, A, α] using
-      (padicCyclotomicTotallyRamified_adjoin_sub_one_eq_adjoin ζ).symm
+  have hadjoin : Aζ = A :=
+    (padicCyclotomicTotallyRamified_adjoin_sub_one_eq_adjoin ζ).symm
   let eζα : Aζ ≃+* A := (Subalgebra.equivOfEq Aζ A hadjoin).toRingEquiv
   have hprimeβ : Prime (padicCyclotomicTotallyRamifiedOneSubPrimitiveRootInteger (p := p) ζ) :=
     padicCyclotomicTotallyRamified_one_sub_primitiveRoot_prime ζ hζ hgen
@@ -73,7 +72,7 @@ theorem padicCyclotomicTotallyRamified_uniformizer_and_ramificationIndex_eq_degr
       (MulEquiv.prime_iff eζα).2 hprimeβ
     convert hmapped using 1
     apply Subtype.ext
-    simp [eζα, padicCyclotomicTotallyRamifiedOneSubPrimitiveRootInteger, a, α, Aζ, A]
+    exact neg_sub ζ 1
   have hirrA : Irreducible a := by
     have hassoc : Associated (-a) a :=
       (Associated.refl a).neg_left
@@ -81,16 +80,15 @@ theorem padicCyclotomicTotallyRamified_uniformizer_and_ramificationIndex_eq_degr
   obtain ⟨y, hyu, hy⟩ :=
     padicCyclotomicTotallyRamified_exists_unit_mul_p_eq_sub_one_pow ζ hζ hgen
   change algebraMap ℤ_[p] A (p : ℤ_[p]) * y = a ^ d at hy
-  have hdDegree : d = Module.finrank ℚ_[p] L := by
-    exact (padicCyclotomicTotallyRamified_finrank_eq_totient ζ hζ hgen).symm
+  have hdDegree : d = Module.finrank ℚ_[p] L :=
+    (padicCyclotomicTotallyRamified_finrank_eq_totient ζ hζ hgen).symm
   let base := padicCompleteDVF p
   let V := base.valuationSubring
   let : Algebra V L := Algebra.ofSubsemiring base.valuation.valuationSubring
   let : IsScalarTower V ℚ_[p] L := IsScalarTower.of_algebraMap_eq' rfl
   let eZV : ℤ_[p] ≃+* V :=
     padicIntEquivValuationSubring p
-  let : IsIntegralClosure target.valuationSubring V L := by
-    simpa [V] using hTarget
+  let : IsIntegralClosure target.valuationSubring V L := hTarget
   let : IsScalarTower V target.valuationSubring L := by
     apply IsScalarTower.of_algebraMap_eq
     intro x
@@ -111,13 +109,10 @@ theorem padicCyclotomicTotallyRamified_uniformizer_and_ramificationIndex_eq_degr
     (MulEquiv.irreducible_iff q).2 hirrA
   have hπ : target.valuation.IsUniformizer (π : L) :=
     target.valuation.isUniformizer_of_maximalIdeal_eq_span hπirr.maximalIdeal_eq
-  have hπcoe : (π : L) = ζ - 1 := by
-    calc
-      (π : L) = algebraMap A L a := hq a
-      _ = ζ - 1 := rfl
+  have hπcoe : (π : L) = ζ - 1 := hq a
   have hone : target.valuation.IsUniformizer (1 - ζ) := by
-    rw [show 1 - ζ = -(ζ - 1) by ring, ← hπcoe]
-    simpa [Valuation.IsUniformizer] using hπ
+    rw [← neg_sub, ← hπcoe]
+    simpa only [Valuation.IsUniformizer, Valuation.map_neg] using hπ
   have hpmap : q (algebraMap ℤ_[p] A (p : ℤ_[p])) =
       ValuedExtension.integerMap
         base.toDVF target.toDVF ϖ := by
@@ -134,7 +129,7 @@ theorem padicCyclotomicTotallyRamified_uniformizer_and_ramificationIndex_eq_degr
   have hassocQ : Associated
       (q (algebraMap ℤ_[p] A (p : ℤ_[p]))) ((q a) ^ d) := by
     refine ⟨(hyu.map q).unit, ?_⟩
-    simpa using hyq
+    simpa only [map_natCast, IsUnit.unit_spec] using hyq
   have ha : Associated
       (ValuedExtension.integerMap
         base.toDVF target.toDVF ϖ)
@@ -159,20 +154,15 @@ theorem padicCyclotomicTotallyRamified_uniformizer_and_ramificationIndex_eq_degr
         rw [Ideal.span_singleton_pow]
       _ = target.maximalIdeal ^ d := by
         rw [← target.maximalIdeal_eq_span_uniformizer hπ]
-  have hnot : ¬ Ideal.map
-      (ValuedExtension.integerMap base.toDVF target.toDVF)
-      base.maximalIdeal ≤ target.maximalIdeal ^ (d + 1) := by
-    rw [hmapT]
-    exact
-      (open _root_.LocalFieldTheory.DiscreteValuationField.ValuedExtension in
-        target_maximalIdeal_pow_not_le_pow_succ target hπ d)
-  have he :
-      ValuedExtension.ramificationIndex
-        base.toDVF target.toDVF = d := by
-    rw [ValuedExtension.ramificationIndex]
-    apply Ideal.ramificationIdx'_spec
-    · simpa [ValuedExtension.integerMap] using hmapT.le
-    · simpa [ValuedExtension.integerMap] using hnot
+  have he : ValuedExtension.ramificationIndex base.toDVF target.toDVF = d := by
+    have hanti : StrictAnti fun n : ℕ => target.maximalIdeal ^ n :=
+      strictAnti_nat_of_succ_lt fun n =>
+        lt_of_le_not_ge (Ideal.pow_le_pow_right (Nat.le_succ n))
+          (open _root_.LocalFieldTheory.DiscreteValuationField.ValuedExtension in
+            target_maximalIdeal_pow_not_le_pow_succ target hπ n)
+    apply hanti.injective
+    exact (open _root_.LocalFieldTheory.DiscreteValuationField.ValuedExtension in
+      (maximalIdeal_map_eq_target_maximalIdeal_pow_ramificationIndex base target).symm.trans hmapT)
   have hramDegree :
       ValuedExtension.ramificationIndex
           base.toDVF target.toDVF =

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -159,6 +159,13 @@ theorem separableAbsoluteLocalArtinMap_abelianizedRestriction
   have hq : Function.Surjective q := QuotientGroup.mk_surjective.comp hr
   have hker := restrictionAbelianization_ker_closed_open K E
   let S : ClosedSubgroup Gal(Ω/K) := ⟨q.ker, hker.1⟩
+  have hfix : E.fixingSubgroup ≤ S.toSubgroup := by
+    have hkerE : r.ker = E.fixingSubgroup := by
+      dsimp only [r]
+      rw [IntermediateField.restrictNormalHom_ker]
+    rw [← hkerE]
+    let ab : Gal(E/K) →* Group.Abelianization Gal(E/K) := Group.Abelianization.of
+    exact MonoidHom.ker_le_comap r ab.ker
   let : S.toSubgroup.Normal := inferInstanceAs q.ker.Normal
   let M : IntermediateField K Ω := IntermediateField.fixedField S.toSubgroup
   let : FiniteDimensional K M := by
@@ -179,14 +186,6 @@ theorem separableAbsoluteLocalArtinMap_abelianizedRestriction
     change eG (eQ.symm (eQ (QuotientGroup.mk σ))) = _
     rw [eQ.symm_apply_apply]
     exact InfiniteGalois.normalAutEquivQuotient_apply S σ
-  have hfix : E.fixingSubgroup ≤ S.toSubgroup := by
-    intro σ hσ
-    have hs : r σ = 1 := by
-      apply MonoidHom.mem_ker.mp
-      change σ ∈ (AlgEquiv.restrictNormalHom E).ker
-      rwa [IntermediateField.restrictNormalHom_ker]
-    change Group.Abelianization.of (r σ) = 1
-    rw [hs, map_one]
   have hME : M ≤ E := (IntermediateField.fixedField_le hfix).trans
     (InfiniteGalois.fixedField_fixingSubgroup E).le
   let : Algebra M E := (M.inclusion hME).toRingHom.toAlgebra

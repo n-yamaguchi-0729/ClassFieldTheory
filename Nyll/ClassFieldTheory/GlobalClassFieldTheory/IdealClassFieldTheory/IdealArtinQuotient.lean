@@ -43,9 +43,8 @@ local instance idealArtinKernelNormal
     (m : RayClass.Modulus K)
     (N : Subgroup (IdeleClassGroup K))
     (hm : RayClass.Modulus.congruenceSubgroup m ≤ N) :
-    (idealArtinKernel m N hm).Normal := by
-  change (idealArtinMap m N hm).ker.Normal
-  infer_instance
+    (idealArtinKernel m N hm).Normal :=
+  MonoidHom.normal_ker (idealArtinMap m N hm)
 
 /-- The ideal class-field isomorphism
 `J_K^m / H_m ≃ C_K / N`. -/

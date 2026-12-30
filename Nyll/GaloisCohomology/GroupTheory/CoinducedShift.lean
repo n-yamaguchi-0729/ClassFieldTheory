@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -40,12 +40,12 @@ def coindShiftUnit (A : Rep.{u} R G) :
 
 /-- The embedding uses the original action on each coefficient. -/
 theorem coindShiftUnit_apply (A : Rep.{u} R G) (a : A) (g : G) :
-    ((coindShiftUnit A).hom a).1 g = A.ρ g a := rfl
+    ((coindShiftUnit A).hom a).val g = A.ρ g a := rfl
 
 /-- Evaluation at the identity is a linear retraction on the underlying modules. -/
 def coindShiftRetraction (A : Rep.{u} R G) :
     coind (⊥ : Subgroup G).subtype (res (⊥ : Subgroup G).subtype A) →ₗ[R] A where
-  toFun f := f.1 1
+  toFun f := f.val 1
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 

@@ -32,18 +32,12 @@ theorem lowerRamificationGroup_normal
     change ∀ x : A,
       (γ * σ * γ⁻¹) • x - x ∈ (IsLocalRing.maximalIdeal A) ^ (n + 1)
     intro x
-    let e : A ≃+* A :=
-      MulSemiringAction.toRingAut (A.decompositionSubgroup K) A γ
-    have hmap :
-        e (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
-          ((IsLocalRing.maximalIdeal A) ^ (n + 1)).map e :=
-      Ideal.mem_map_of_mem e (hσ (γ⁻¹ • x))
-    have hstable :
-        γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
-          (IsLocalRing.maximalIdeal A) ^ (n + 1) := by
-      change γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
-        ((IsLocalRing.maximalIdeal A) ^ (n + 1)).map e at hmap
-      rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hmap
-    simpa only [smul_sub, mul_smul, smul_inv_smul] using hstable
+    have stable {y : A} (hy : y ∈ IsLocalRing.maximalIdeal A ^ (n + 1)) :
+        γ • y ∈ IsLocalRing.maximalIdeal A ^ (n + 1) := by
+      let e := MulSemiringAction.toRingAut (A.decompositionSubgroup K) A γ
+      have h := Ideal.mem_map_of_mem (I := IsLocalRing.maximalIdeal A ^ (n + 1))
+        (x := y) (e : A →+* A) hy
+      rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at h
+    simpa only [smul_sub, mul_smul, smul_inv_smul] using stable (hσ (γ⁻¹ • x))
 
 end ClassFieldTheory

@@ -425,13 +425,13 @@ def integralRootsOfUnityToNthRoots
     (n : ℕ) :
     rootsOfUnity n (𝓞 K) →* nthRootsSubgroup K n where
   toFun z :=
-    ⟨Units.map (algebraMap (𝓞 K) K).toMonoidHom z.1, by
+    ⟨Units.map (algebraMap (𝓞 K) K).toMonoidHom z.val, by
       calc
-        Units.map (algebraMap (𝓞 K) K).toMonoidHom z.1 ^ n =
-            Units.map (algebraMap (𝓞 K) K).toMonoidHom (z.1 ^ n) :=
+        Units.map (algebraMap (𝓞 K) K).toMonoidHom z.val ^ n =
+            Units.map (algebraMap (𝓞 K) K).toMonoidHom (z.val ^ n) :=
           (map_pow
-            (Units.map (algebraMap (𝓞 K) K).toMonoidHom) z.1 n).symm
-        _ = 1 := by rw [z.2, map_one]⟩
+            (Units.map (algebraMap (𝓞 K) K).toMonoidHom) z.val n).symm
+        _ = 1 := by rw [z.property, map_one]⟩
   map_one' := by
     apply Subtype.ext
     exact map_one (Units.map (algebraMap (𝓞 K) K).toMonoidHom)
@@ -439,15 +439,15 @@ def integralRootsOfUnityToNthRoots
     intro z w
     apply Subtype.ext
     exact map_mul
-      (Units.map (algebraMap (𝓞 K) K).toMonoidHom) z.1 w.1
+      (Units.map (algebraMap (𝓞 K) K).toMonoidHom) z.val w.val
 
 omit [NumberField K] in
 /-- The integral-root inclusion is the underlying unit map. -/
 @[simp]
 theorem integralRootsOfUnityToNthRoots_apply
     (n : ℕ) (z : rootsOfUnity n (𝓞 K)) :
-    (integralRootsOfUnityToNthRoots K n z).1 =
-      Units.map (algebraMap (𝓞 K) K).toMonoidHom z.1 :=
+    (integralRootsOfUnityToNthRoots K n z).val =
+      Units.map (algebraMap (𝓞 K) K).toMonoidHom z.val :=
   rfl
 
 omit [NumberField K] in
@@ -476,11 +476,11 @@ theorem finitePlace_localNthRootsReduction_integralRoots
       finitePlaceLocalArtinCompletionIsNonarchimedeanLocalField v
     (localNthRootsReduction C n
         (nthRootsSubgroupMap K C (n : ℕ)
-          (integralRootsOfUnityToNthRoots K (n : ℕ) z))).1 =
+          (integralRootsOfUnityToNthRoots K (n : ℕ) z))).val =
       Units.map
         (finitePlacePrimeResidueEquivLocalResidue K v).toMonoidHom
         (AlgebraicNumberTheory.PowerResidueSymbols.rootsOfUnityReduction
-          K v (n : ℕ) z).1 := by
+          K v (n : ℕ) z).val := by
   dsimp only
   apply Units.ext
   change
@@ -492,7 +492,7 @@ theorem finitePlace_localNthRootsReduction_integralRoots
             (integralRootsOfUnityToNthRoots K (n : ℕ) z)) :
           𝒪[(HeightOneSpectrum.adicAbv K v).Completion]) =
       finitePlacePrimeResidueEquivLocalResidue K v
-        (Ideal.Quotient.mk v.asIdeal (z.1 : 𝓞 K))
+        (Ideal.Quotient.mk v.asIdeal (z.val : 𝓞 K))
   rw [finitePlacePrimeResidueEquivLocalResidue_mk]
   congr 1
 
@@ -573,7 +573,7 @@ theorem finitePlace_natCast_valuation_eq_one_of_not_mem_exponent
   let : vCNorm.Compatible := Valuation.Compatible.ofValuation vCNorm
   have hnCNorm : vCNorm ((n : ℕ) : C) = 1 := by
     change ‖((n : ℕ) : C)‖₊ = 1
-    exact NNReal.eq (by simpa using hNorm)
+    exact NNReal.eq hNorm
   exact
     (ValuativeRel.isEquiv vCNorm (ValuativeRel.valuation C))
       |>.eq_one_iff_eq_one.mp hnCNorm
@@ -608,7 +608,7 @@ private noncomputable def finitePlaceLocalTamePowerResidueSymbolFieldValue
   ((localTamePowerResidueSymbol C n
       (finitePlace_natCast_valuation_eq_one_of_not_mem_exponent K n v hv)
       (finitePlaceHilbert_primitiveRoots_nonempty K n hmu v)
-      (finitePlaceIntegralCompletionUnit K v a ha)).1 : C)
+      (finitePlaceIntegralCompletionUnit K v a ha)).val : C)
 
 private noncomputable def finitePlacePrimeIdealPowerResidueIntegralRoot
     (v : HeightOneSpectrum (𝓞 K)) (n : ℕ+)
@@ -644,7 +644,7 @@ private noncomputable def finitePlacePrimeIdealPowerResidueFactorFieldValue
     (HeightOneSpectrum.adicAbv K v).Completion :=
   (((nthRootsSubgroupMap K
       (HeightOneSpectrum.adicAbv K v).Completion (n : ℕ))
-    (finitePlacePrimeIdealPowerResidueGlobalRoot K v n hmu hcoprime a ha)).1 :
+    (finitePlacePrimeIdealPowerResidueGlobalRoot K v n hmu hcoprime a ha)).val :
       (HeightOneSpectrum.adicAbv K v).Completion)
 
 private noncomputable def finitePlaceLocalTamePowerResidueSymbolResidueValue
@@ -669,7 +669,7 @@ private noncomputable def finitePlaceLocalTamePowerResidueSymbolResidueValue
         𝓀[C] n hnLocal
         (integerUnitsToResidueUnits C
           (finitePlaceIntegralCompletionUnit K v a ha)) :
-      rootsOfUnity (n : ℕ) 𝓀[C]).1 : 𝓀[C]ˣ) : 𝓀[C])
+      rootsOfUnity (n : ℕ) 𝓀[C]).val : 𝓀[C]ˣ) : 𝓀[C])
 
 private noncomputable def finitePlacePrimeIdealPowerResidueFactorResidueValue
     (v : HeightOneSpectrum (𝓞 K)) (n : ℕ+)
@@ -687,7 +687,7 @@ private noncomputable def finitePlacePrimeIdealPowerResidueFactorResidueValue
         (nthRootsSubgroupMap K C (n : ℕ)
           (integralRootsOfUnityToNthRoots K (n : ℕ)
             (AlgebraicNumberTheory.PowerResidueSymbols.primeIdealPowerResidueSymbol
-              K v n hmu hcoprime a ha)))).1 : 𝓀[C]ˣ) : 𝓀[C])
+              K v n hmu hcoprime a ha)))).val : 𝓀[C]ˣ) : 𝓀[C])
 
 /-- The tame symbol in a finite-place completion is the image of the
 prime-ideal power-residue symbol.  All comparisons are canonical: the only
@@ -774,7 +774,7 @@ private theorem finitePlaceLocalTamePowerResidueSymbolFieldValue_eq_primeIdealVa
     unfold finitePlacePrimeIdealPowerResidueFactorResidueValue at hResidue
     dsimp only at hResidue
     exact hResidue
-  exact congrArg (fun q : nthRootsSubgroup C (n : ℕ) => (q.1 : C)) hRoots
+  exact congrArg (fun q : nthRootsSubgroup C (n : ℕ) => (q.val : C)) hRoots
 
 /-- The normalized additive valuation of a global field unit in the
 canonical completion at a finite place. -/
@@ -1291,17 +1291,7 @@ theorem finitePlaceHilbertSymbol_eq_one_of_valuation_eq_one
           (v.adicCompletion K)ˣ) =
         Units.map (algebraMap K (v.adicCompletion K)).toMonoidHom a := by
     apply Units.ext
-    calc
-      ((IdeleGroup.finiteComponent v (IdeleGroup.principalIdele K a) :
-          (v.adicCompletion K)ˣ) : v.adicCompletion K) =
-          ((a : K) : v.adicCompletion K) :=
-        IdeleGroup.finiteComponent_principalIdele a v
-      _ = algebraMap K (v.adicCompletion K) (a : K) := by
-        symm
-        have hmap := congrFun
-          (IsDedekindDomain.HeightOneSpectrum.algebraMap_adicCompletion
-            (R := 𝓞 K) (S := K) (K := K) (v := v)) (a : K)
-        simpa using hmap
+    exact IdeleGroup.finiteComponent_principalIdele a v
   rw [hcomponent] at hArtin
   unfold chosenFinitePlaceArtinMonoidHom at hArtin
   dsimp only at hArtin ⊢
@@ -1710,8 +1700,8 @@ theorem idealPowerResidueSymbol_reciprocity_with_bad_place_correction
 
 open AlgebraicNumberTheory.PowerResidueSymbols
 
-local instance rationalPrimeFact (p : Nat.Primes) : Fact p.1.Prime :=
-  ⟨p.2⟩
+local instance rationalPrimeFact (p : Nat.Primes) : Fact p.val.Prime :=
+  ⟨p.property⟩
 
 /-- The rational field contains the primitive square root of unity `-1`.
 This is the canonical source of the primitive-root input in the quadratic
@@ -1721,30 +1711,26 @@ theorem rationalQuadraticPrimitiveRoots_nonempty :
   refine ⟨-1, (mem_primitiveRoots (by decide)).2 ?_⟩
   exact IsPrimitiveRoot.neg_one 0 (by decide)
 
+/-- Under the canonical identification of the integers of `ℚ` with `ℤ`,
+the prime over `p` maps to the ideal generated by `p`. -/
+theorem rationalPrime_map_asIdeal (p : Nat.Primes) :
+    Ideal.span {(p.val : ℤ)} =
+      (RayClass.rationalPrime p).asIdeal.map Rat.ringOfIntegersEquiv := by
+  have h : Rat.IsIntegralClosure.intEquiv (𝓞 ℚ) = Rat.ringOfIntegersEquiv := by
+    ext x
+    exact Rat.IsIntegralClosure.intEquiv_apply_eq_ringOfIntegersEquiv x
+  simpa only [RayClass.natGenerator_rationalPrime, h] using
+    Rat.HeightOneSpectrum.span_natGenerator (RayClass.rationalPrime p)
+
 /-- The residue field at the rational prime over `p` is canonically `ZMod p`.
 The construction first transports the prime ideal through
 `Rat.ringOfIntegersEquiv` and then uses the standard integer quotient. -/
 noncomputable def rationalPrimeResidueEquivZMod
     (p : Nat.Primes) :
-    (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal) ≃+* ZMod p.1 := by
-  have hIntEquiv :
-      Rat.IsIntegralClosure.intEquiv (𝓞 ℚ) =
-        Rat.ringOfIntegersEquiv := by
-    ext x
-    exact Rat.IsIntegralClosure.intEquiv_apply_eq_ringOfIntegersEquiv x
-  have hmap :
-      Ideal.span {(p.1 : ℤ)} =
-        (RayClass.rationalPrime p).asIdeal.map
-          Rat.ringOfIntegersEquiv := by
-    simpa only [RayClass.natGenerator_rationalPrime, hIntEquiv] using
-      (Rat.HeightOneSpectrum.span_natGenerator
-        (RayClass.rationalPrime p))
-  exact
-    (Ideal.quotientEquiv
-      (RayClass.rationalPrime p).asIdeal
-      (Ideal.span {(p.1 : ℤ)})
-      Rat.ringOfIntegersEquiv hmap).trans
-        (Int.quotientSpanNatEquivZMod p.1)
+    (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal) ≃+* ZMod p.val :=
+  (Ideal.quotientEquiv (RayClass.rationalPrime p).asIdeal (Ideal.span {(p.val : ℤ)})
+    Rat.ringOfIntegersEquiv (rationalPrime_map_asIdeal p)).trans
+      (Int.quotientSpanNatEquivZMod p.val)
 
 /-- The rational residue-field equivalence sends an integral residue class to
 the corresponding integer class modulo `p`. -/
@@ -1753,78 +1739,76 @@ theorem rationalPrimeResidueEquivZMod_mk
     (p : Nat.Primes) (a : 𝓞 ℚ) :
     rationalPrimeResidueEquivZMod p
       (Ideal.Quotient.mk (RayClass.rationalPrime p).asIdeal a) =
-      (Rat.ringOfIntegersEquiv a : ZMod p.1) := by
+      (Rat.ringOfIntegersEquiv a : ZMod p.val) := by
   rw [rationalPrimeResidueEquivZMod, RingEquiv.trans_apply]
   have hmk
       (hIJ :
-        Ideal.span {(p.1 : ℤ)} =
+        Ideal.span {(p.val : ℤ)} =
           (RayClass.rationalPrime p).asIdeal.map
             Rat.ringOfIntegersEquiv) :
       Ideal.quotientEquiv
           (RayClass.rationalPrime p).asIdeal
-          (Ideal.span {(p.1 : ℤ)})
+          (Ideal.span {(p.val : ℤ)})
           Rat.ringOfIntegersEquiv hIJ
           (Ideal.Quotient.mk (RayClass.rationalPrime p).asIdeal a) =
-        Ideal.Quotient.mk (Ideal.span {(p.1 : ℤ)})
+        Ideal.Quotient.mk (Ideal.span {(p.val : ℤ)})
           (Rat.ringOfIntegersEquiv a) :=
     Ideal.quotientEquiv_mk
       (RayClass.rationalPrime p).asIdeal
-      (Ideal.span {(p.1 : ℤ)})
+      (Ideal.span {(p.val : ℤ)})
       Rat.ringOfIntegersEquiv hIJ a
   have hquot :
-      ((Int.quotientSpanNatEquivZMod p.1 :
-          (ℤ ⧸ Ideal.span {(p.1 : ℤ)}) →+* ZMod p.1).comp
-        (Ideal.Quotient.mk (Ideal.span {(p.1 : ℤ)}))) =
-        Int.castRingHom (ZMod p.1) :=
-    Int.quotientSpanNatEquivZMod_comp_Quotient_mk p.1
+      ((Int.quotientSpanNatEquivZMod p.val :
+          (ℤ ⧸ Ideal.span {(p.val : ℤ)}) →+* ZMod p.val).comp
+        (Ideal.Quotient.mk (Ideal.span {(p.val : ℤ)}))) =
+        Int.castRingHom (ZMod p.val) :=
+    Int.quotientSpanNatEquivZMod_comp_Quotient_mk p.val
   calc
-    _ = Int.quotientSpanNatEquivZMod p.1
-        (Ideal.Quotient.mk (Ideal.span {(p.1 : ℤ)})
+    _ = Int.quotientSpanNatEquivZMod p.val
+        (Ideal.Quotient.mk (Ideal.span {(p.val : ℤ)})
           (Rat.ringOfIntegersEquiv a)) :=
-      congrArg (Int.quotientSpanNatEquivZMod p.1) (hmk _)
+      congrArg (Int.quotientSpanNatEquivZMod p.val) (hmk _)
     _ = _ := congrArg
-      (fun f : ℤ →+* ZMod p.1 => f (Rat.ringOfIntegersEquiv a)) hquot
+      (fun f : ℤ →+* ZMod p.val => f (Rat.ringOfIntegersEquiv a)) hquot
 
 /-- The absolute norm of the rational prime ideal attached to `p` is `p`.
 This follows from the explicit residue-field equivalence rather than from a
 cardinality assumption supplied by a consumer. -/
 theorem absNorm_rationalPrime (p : Nat.Primes) :
-    Ideal.absNorm (RayClass.rationalPrime p).asIdeal = p.1 := by
+    Ideal.absNorm (RayClass.rationalPrime p).asIdeal = p.val := by
   rw [Ideal.absNorm_apply, Submodule.cardQuot_apply]
   calc
     Nat.card (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal) =
-        Nat.card (ZMod p.1) :=
+        Nat.card (ZMod p.val) :=
       Nat.card_congr (rationalPrimeResidueEquivZMod p).toEquiv
-    _ = p.1 := Nat.card_zmod p.1
+    _ = p.val := Nat.card_zmod p.val
 
 /-- An odd rational prime has residue characteristic coprime to the quadratic
 exponent. -/
 theorem absNorm_rationalPrime_coprime_two
-    (p : Nat.Primes) (hp : p.1 ≠ 2) :
+    (p : Nat.Primes) (hp : p.val ≠ 2) :
     (Ideal.absNorm (RayClass.rationalPrime p).asIdeal).Coprime 2 := by
   rw [absNorm_rationalPrime]
-  exact (p.2.odd_of_ne_two hp).coprime_two_right
+  exact (p.property.odd_of_ne_two hp).coprime_two_right
 
 /-- Evaluate a quadratic integral root of unity as the corresponding integer
 sign. -/
 def rationalQuadraticRootValue
     (z : rootsOfUnity 2 (𝓞 ℚ)) : ℤ :=
-  Rat.ringOfIntegersEquiv (z.1 : 𝓞 ℚ)
+  Rat.ringOfIntegersEquiv (z.val : 𝓞 ℚ)
 
 /-- The identity quadratic root evaluates to the positive integer sign. -/
 @[simp]
 theorem rationalQuadraticRootValue_one :
-    rationalQuadraticRootValue (1 : rootsOfUnity 2 (𝓞 ℚ)) = 1 := by
-  simp [rationalQuadraticRootValue]
+    rationalQuadraticRootValue (1 : rootsOfUnity 2 (𝓞 ℚ)) = 1 :=
+  map_one Rat.ringOfIntegersEquiv
 
 /-- Integer evaluation of quadratic roots of unity is multiplicative. -/
 def rationalQuadraticRootValueMonoidHom :
     rootsOfUnity 2 (𝓞 ℚ) →* ℤ where
   toFun := rationalQuadraticRootValue
   map_one' := rationalQuadraticRootValue_one
-  map_mul' := by
-    intro z w
-    simp [rationalQuadraticRootValue]
+  map_mul' z w := map_mul Rat.ringOfIntegersEquiv (z.val : 𝓞 ℚ) (w.val : 𝓞 ℚ)
 
 /-- The multiplicative sign evaluation has the expected underlying function. -/
 @[simp]
@@ -1843,7 +1827,7 @@ theorem rationalQuadraticRootValue_eq_one_iff
     apply Subtype.ext
     apply Units.ext
     apply Rat.ringOfIntegersEquiv.injective
-    change Rat.ringOfIntegersEquiv (z.1 : 𝓞 ℚ) =
+    change Rat.ringOfIntegersEquiv (z.val : 𝓞 ℚ) =
       Rat.ringOfIntegersEquiv (1 : 𝓞 ℚ)
     rw [map_one]
     simpa only [rationalQuadraticRootValue] using hz
@@ -1855,9 +1839,8 @@ theorem rationalQuadraticRootValue_eq_one_or_neg_one
     (z : rootsOfUnity 2 (𝓞 ℚ)) :
     rationalQuadraticRootValue z = 1 ∨
       rationalQuadraticRootValue z = -1 := by
-  have hzUnits : z.1 ^ 2 = 1 := z.2
-  have hzIntegers : ((z.1 : 𝓞 ℚ) ^ 2) = 1 := by
-    simpa using congrArg (fun u : (𝓞 ℚ)ˣ ↦ (u : 𝓞 ℚ)) hzUnits
+  have hzUnits : z.val ^ 2 = 1 := z.property
+  have hzIntegers : ((z.val : 𝓞 ℚ) ^ 2) = 1 := congrArg Units.val hzUnits
   have hzSign := congrArg Rat.ringOfIntegersEquiv hzIntegers
   have hzSquare : rationalQuadraticRootValue z ^ 2 = 1 := by
     simpa only [rationalQuadraticRootValue, map_pow, map_one] using hzSign
@@ -1868,7 +1851,7 @@ standard residue field `ZMod p`. -/
 theorem rationalPrimeResidue_intCast_ne_zero
     (p : Nat.Primes) (a : 𝓞 ℚ)
     (ha : a ∉ (RayClass.rationalPrime p).asIdeal) :
-    (Rat.ringOfIntegersEquiv a : ZMod p.1) ≠ 0 := by
+    (Rat.ringOfIntegersEquiv a : ZMod p.val) ≠ 0 := by
   intro haz
   apply ha
   rw [← Ideal.Quotient.eq_zero_iff_mem]
@@ -1883,48 +1866,33 @@ theorem rationalPrimeResidueUnit_sq_iff_isSquare
     (ha : a ∉ (RayClass.rationalPrime p).asIdeal) :
     (∃ u : (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal)ˣ,
         u ^ 2 = primeIdealResidueUnit ℚ (RayClass.rationalPrime p) a ha) ↔
-      IsSquare (Rat.ringOfIntegersEquiv a : ZMod p.1) := by
-  let e := rationalPrimeResidueEquivZMod p
-  constructor
-  · rintro ⟨u, hu⟩
-    refine ⟨e (u : 𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal), ?_⟩
-    have hu' := congrArg
-      (fun x : (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal)ˣ ↦
-        e (x : 𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal)) hu
-    simpa [e, pow_two, primeIdealResidueUnit,
-      rationalPrimeResidueEquivZMod_mk] using hu'.symm
-  · rintro ⟨x, hx⟩
-    have haZ : (Rat.ringOfIntegersEquiv a : ZMod p.1) ≠ 0 :=
-      rationalPrimeResidue_intCast_ne_zero p a ha
-    have hxne : x ≠ 0 := by
-      intro hxzero
-      apply haZ
-      simpa [hxzero] using hx
-    let u : (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal)ˣ :=
-      Units.map e.symm.toRingHom (Units.mk0 x hxne)
-    refine ⟨u, ?_⟩
-    apply Units.ext
-    apply e.injective
-    simpa [u, e, pow_two, primeIdealResidueUnit,
-      rationalPrimeResidueEquivZMod_mk] using hx.symm
+      IsSquare (Rat.ringOfIntegersEquiv a : ZMod p.val) := by
+  rw [← rationalPrimeResidueEquivZMod_mk, IsSquare.map_iff]
+  let u := primeIdealResidueUnit ℚ (RayClass.rationalPrime p) a ha
+  change (∃ x, x ^ 2 = u) ↔ IsSquare (u : 𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal)
+  rw [Units.isSquare_coe_iff, isSquare_iff_exists_mul_self]
+  apply exists_congr
+  intro x
+  rw [pow_two]
+  exact eq_comm
 
 /-- The quadratic prime-ideal power-residue symbol over `ℚ`, evaluated as an
 integer sign, is the classical Legendre symbol. -/
 theorem rationalPrimeIdealPowerResidueSymbol_two_eq_legendre
-    (p : Nat.Primes) (hp : p.1 ≠ 2)
+    (p : Nat.Primes) (hp : p.val ≠ 2)
     (a : 𝓞 ℚ) (ha : a ∉ (RayClass.rationalPrime p).asIdeal) :
     rationalQuadraticRootValue
         (primeIdealPowerResidueSymbol ℚ (RayClass.rationalPrime p)
           (2 : ℕ+) rationalQuadraticPrimitiveRoots_nonempty
           (absNorm_rationalPrime_coprime_two p hp) a ha) =
-      legendreSym p.1 (Rat.ringOfIntegersEquiv a) := by
+      legendreSym p.val (Rat.ringOfIntegersEquiv a) := by
   let z :=
     primeIdealPowerResidueSymbol ℚ (RayClass.rationalPrime p)
       (2 : ℕ+) rationalQuadraticPrimitiveRoots_nonempty
       (absNorm_rationalPrime_coprime_two p hp) a ha
-  have haZ : (Rat.ringOfIntegersEquiv a : ZMod p.1) ≠ 0 :=
+  have haZ : (Rat.ringOfIntegersEquiv a : ZMod p.val) ≠ 0 :=
     rationalPrimeResidue_intCast_ne_zero p a ha
-  have hzOne : z = 1 ↔ legendreSym p.1 (Rat.ringOfIntegersEquiv a) = 1 := by
+  have hzOne : z = 1 ↔ legendreSym p.val (Rat.ringOfIntegersEquiv a) = 1 := by
     calc
       z = 1 ↔
           ∃ u : (𝓞 ℚ ⧸ (RayClass.rationalPrime p).asIdeal)ˣ,
@@ -1934,18 +1902,18 @@ theorem rationalPrimeIdealPowerResidueSymbol_two_eq_legendre
           (RayClass.rationalPrime p) (2 : ℕ+)
           rationalQuadraticPrimitiveRoots_nonempty
           (absNorm_rationalPrime_coprime_two p hp) a ha
-      _ ↔ IsSquare (Rat.ringOfIntegersEquiv a : ZMod p.1) :=
+      _ ↔ IsSquare (Rat.ringOfIntegersEquiv a : ZMod p.val) :=
         rationalPrimeResidueUnit_sq_iff_isSquare p a ha
-      _ ↔ legendreSym p.1 (Rat.ringOfIntegersEquiv a) = 1 :=
-        (legendreSym.eq_one_iff p.1 haZ).symm
+      _ ↔ legendreSym p.val (Rat.ringOfIntegersEquiv a) = 1 :=
+        (legendreSym.eq_one_iff p.val haZ).symm
   rcases rationalQuadraticRootValue_eq_one_or_neg_one z with hz | hz
   · have hzRoot : z = 1 :=
       (rationalQuadraticRootValue_eq_one_iff z).1 hz
     calc
       rationalQuadraticRootValue z = 1 := hz
-      _ = legendreSym p.1 (Rat.ringOfIntegersEquiv a) :=
+      _ = legendreSym p.val (Rat.ringOfIntegersEquiv a) :=
         (hzOne.1 hzRoot).symm
-  · rcases legendreSym.eq_one_or_neg_one p.1 haZ with hleg | hleg
+  · rcases legendreSym.eq_one_or_neg_one p.val haZ with hleg | hleg
     · have hzRoot : z = 1 := hzOne.2 hleg
       have hzValue : rationalQuadraticRootValue z = 1 :=
         (rationalQuadraticRootValue_eq_one_iff z).2 hzRoot
@@ -1975,43 +1943,18 @@ corresponding rational integer. -/
 theorem rationalPrime_asIdeal_eq_span
     (p : Nat.Primes) :
     (RayClass.rationalPrime p).asIdeal =
-      Ideal.span {Rat.ringOfIntegersEquiv.symm (p.1 : ℤ)} := by
-  let v : HeightOneSpectrum (𝓞 ℚ) :=
-    RayClass.rationalPrime p
-  have hIntEquiv :
-      Rat.IsIntegralClosure.intEquiv (𝓞 ℚ) =
-        Rat.ringOfIntegersEquiv := by
-    ext x
-    exact
-      Rat.IsIntegralClosure.intEquiv_apply_eq_ringOfIntegersEquiv x
-  have hspan :
-      Ideal.span {(p.1 : ℤ)} =
-        v.asIdeal.map Rat.ringOfIntegersEquiv := by
-    simpa only [v, RayClass.natGenerator_rationalPrime,
-      hIntEquiv] using
-      Rat.HeightOneSpectrum.span_natGenerator v
-  apply
-    ((RingEquiv.idealComapOrderIso
-      Rat.ringOfIntegersEquiv).symm).injective
-  simp only [RingEquiv.idealComapOrderIso_symm_apply]
-  calc
-    (RayClass.rationalPrime p).asIdeal.map
-          Rat.ringOfIntegersEquiv =
-        Ideal.span {(p.1 : ℤ)} := by
-      simpa only [v] using hspan.symm
-    _ =
-      (Ideal.span
-          {Rat.ringOfIntegersEquiv.symm (p.1 : ℤ)}).map
-            Rat.ringOfIntegersEquiv := by
-      rw [Ideal.map_span, Set.image_singleton,
-        Rat.ringOfIntegersEquiv.apply_symm_apply]
+      Ideal.span {Rat.ringOfIntegersEquiv.symm (p.val : ℤ)} := by
+  have h := congrArg (Ideal.map (Rat.ringOfIntegersEquiv.symm : ℤ →+* 𝓞 ℚ))
+    (rationalPrime_map_asIdeal p).symm
+  rw [Ideal.map_of_equiv, Ideal.map_span, Set.image_singleton] at h
+  exact h
 
 /-- Divisibility of a rational principal ideal by the prime over `p` is
 exactly natural-number divisibility by `p`. -/
 theorem rationalPrime_dvd_rationalPrincipalIdeal_iff
     (p : Nat.Primes) (b : ℕ) :
     (RayClass.rationalPrime p).asIdeal ∣ rationalPrincipalIdeal b ↔
-      p.1 ∣ b := by
+      p.val ∣ b := by
   rw [rationalPrincipalIdeal, rationalPrime_asIdeal_eq_span,
     Ideal.dvd_iff_le, Ideal.span_singleton_le_span_singleton,
     map_dvd_iff Rat.ringOfIntegersEquiv.symm,
@@ -2036,9 +1979,9 @@ theorem rationalPrincipalIdeal_absNorm_coprime_two_of_odd
         rationalPrincipalIdeal b := by
     rw [hprimeEq]
     exact hP
-  have hpDvd : p.1 ∣ b :=
+  have hpDvd : p.val ∣ b :=
     (rationalPrime_dvd_rationalPrincipalIdeal_iff p b).mp hpIdealDvd
-  have hpNeTwo : p.1 ≠ 2 := by
+  have hpNeTwo : p.val ≠ 2 := by
     intro hpTwo
     apply hbOdd.not_two_dvd_nat
     simpa only [hpTwo] using hpDvd
@@ -2067,14 +2010,14 @@ theorem rationalPrincipalIdeal_numerator_not_mem_of_coprime
         rationalPrincipalIdeal b := by
     rw [hprimeEq]
     exact hP
-  have hpDvdB : p.1 ∣ b :=
+  have hpDvdB : p.val ∣ b :=
     (rationalPrime_dvd_rationalPrincipalIdeal_iff p b).mp hpIdealDvd
   have hpCoprimeA :
-      Nat.Coprime p.1 (Rat.ringOfIntegersEquiv a).natAbs :=
+      Nat.Coprime p.val (Rat.ringOfIntegersEquiv a).natAbs :=
     (hab.of_dvd_right hpDvdB).symm
   have hpNotDvdA :
-      ¬ p.1 ∣ (Rat.ringOfIntegersEquiv a).natAbs :=
-    p.2.coprime_iff_not_dvd.mp hpCoprimeA
+      ¬ p.val ∣ (Rat.ringOfIntegersEquiv a).natAbs :=
+    p.property.coprime_iff_not_dvd.mp hpCoprimeA
   apply hpNotDvdA
   have haPrime :
       a ∈ (RayClass.rationalPrime p).asIdeal := by
@@ -2083,7 +2026,7 @@ theorem rationalPrincipalIdeal_numerator_not_mem_of_coprime
   rw [rationalPrime_asIdeal_eq_span,
     Ideal.mem_span_singleton] at haPrime
   have hpDvdInt :
-      (p.1 : ℤ) ∣ Rat.ringOfIntegersEquiv a := by
+      (p.val : ℤ) ∣ Rat.ringOfIntegersEquiv a := by
     apply (map_dvd_iff Rat.ringOfIntegersEquiv.symm).mp
     simpa only [Rat.ringOfIntegersEquiv.symm_apply_apply] using haPrime
   exact Int.natCast_dvd.mp hpDvdInt
@@ -2094,31 +2037,31 @@ theorem idealPrimeMultiplicity_rationalPrincipalIdeal
     (p : Nat.Primes) (b : ℕ) (hb : b ≠ 0) :
     idealPrimeMultiplicity ℚ (RayClass.rationalPrime p)
         (rationalPrincipalIdeal b) =
-      b.factorization p.1 := by
+      b.factorization p.val := by
   let e := Rat.ringOfIntegersEquiv
-  let x : 𝓞 ℚ := e.symm (p.1 : ℤ)
+  let x : 𝓞 ℚ := e.symm (p.val : ℤ)
   let a : 𝓞 ℚ := e.symm (b : ℤ)
-  have hpInt : Prime (p.1 : ℤ) :=
-    Int.prime_iff_natAbs_prime.mpr (by simpa using p.2)
+  have hpInt : Prime (p.val : ℤ) :=
+    Int.prime_iff_natAbs_prime.mpr p.property
   have hxPrime : Prime x := by
     exact (MulEquiv.prime_iff e.symm).mpr hpInt
-  have hpow : x ^ b.factorization p.1 ∣ a := by
-    have hpowNat : p.1 ^ b.factorization p.1 ∣ b :=
-      (p.2.pow_dvd_iff_le_factorization hb).mpr le_rfl
+  have hpow : x ^ b.factorization p.val ∣ a := by
+    have hpowNat : p.val ^ b.factorization p.val ∣ b :=
+      (p.property.pow_dvd_iff_le_factorization hb).mpr le_rfl
     have hpowInt :
-        (p.1 : ℤ) ^ b.factorization p.1 ∣ (b : ℤ) := by
+        (p.val : ℤ) ^ b.factorization p.val ∣ (b : ℤ) := by
       exact_mod_cast hpowNat
     simpa only [x, a, ← map_pow,
       map_dvd_iff e.symm] using hpowInt
-  have hpowSucc : ¬x ^ (b.factorization p.1 + 1) ∣ a := by
+  have hpowSucc : ¬x ^ (b.factorization p.val + 1) ∣ a := by
     intro h
     have hInt :
-        (p.1 : ℤ) ^ (b.factorization p.1 + 1) ∣ (b : ℤ) := by
+        (p.val : ℤ) ^ (b.factorization p.val + 1) ∣ (b : ℤ) := by
       simpa only [x, a, ← map_pow,
         map_dvd_iff e.symm] using h
-    have hNat : p.1 ^ (b.factorization p.1 + 1) ∣ b := by
+    have hNat : p.val ^ (b.factorization p.val + 1) ∣ b := by
       exact_mod_cast hInt
-    have hle := (p.2.pow_dvd_iff_le_factorization hb).mp hNat
+    have hle := (p.property.pow_dvd_iff_le_factorization hb).mp hNat
     omega
   rw [idealPrimeMultiplicity, rationalPrincipalIdeal,
     rationalPrime_asIdeal_eq_span]
@@ -2132,51 +2075,51 @@ noncomputable def rationalPrincipalIdealPrimeDivisorsEquiv
     idealPrimeDivisors ℚ (rationalPrincipalIdeal b) ≃
       b.primeFactors where
   toFun P :=
-    ⟨Rat.HeightOneSpectrum.natGenerator P.1,
+    ⟨Rat.HeightOneSpectrum.natGenerator P.val,
       (Nat.mem_primeFactors_of_ne_zero hb).mpr
-        ⟨Rat.HeightOneSpectrum.prime_natGenerator P.1,
+        ⟨Rat.HeightOneSpectrum.prime_natGenerator P.val,
             (rationalPrime_dvd_rationalPrincipalIdeal_iff
-            ⟨Rat.HeightOneSpectrum.natGenerator P.1,
-              Rat.HeightOneSpectrum.prime_natGenerator P.1⟩ b).mp
+            ⟨Rat.HeightOneSpectrum.natGenerator P.val,
+              Rat.HeightOneSpectrum.prime_natGenerator P.val⟩ b).mp
             (by
               have hprimeEq :
                   RayClass.rationalPrime
-                      ⟨Rat.HeightOneSpectrum.natGenerator P.1,
-                        Rat.HeightOneSpectrum.prime_natGenerator P.1⟩ =
-                    P.1 :=
+                      ⟨Rat.HeightOneSpectrum.natGenerator P.val,
+                        Rat.HeightOneSpectrum.prime_natGenerator P.val⟩ =
+                    P.val :=
                 (Rat.HeightOneSpectrum.primesEquiv
-                  (R := 𝓞 ℚ)).symm_apply_apply P.1
+                  (R := 𝓞 ℚ)).symm_apply_apply P.val
               rw [hprimeEq]
-              exact P.2)⟩⟩
+              exact P.property)⟩⟩
   invFun p :=
     ⟨RayClass.rationalPrime
-        ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩,
+        ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩,
       (rationalPrime_dvd_rationalPrincipalIdeal_iff
-        ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩ b).mpr
-        (Nat.dvd_of_mem_primeFactors p.2)⟩
+        ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩ b).mpr
+        (Nat.dvd_of_mem_primeFactors p.property)⟩
   left_inv P := by
     apply Subtype.ext
     have hq :
-        (⟨Rat.HeightOneSpectrum.natGenerator P.1,
-          Rat.HeightOneSpectrum.prime_natGenerator P.1⟩ : Nat.Primes) =
-          Rat.HeightOneSpectrum.primesEquiv P.1 :=
+        (⟨Rat.HeightOneSpectrum.natGenerator P.val,
+          Rat.HeightOneSpectrum.prime_natGenerator P.val⟩ : Nat.Primes) =
+          Rat.HeightOneSpectrum.primesEquiv P.val :=
       Subtype.ext rfl
     simpa only [RayClass.rationalPrime, hq] using
-      (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm_apply_apply P.1
+      (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).symm_apply_apply P.val
   right_inv p := by
     apply Subtype.ext
     exact
       RayClass.natGenerator_rationalPrime
-        ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩
+        ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩
 
 /-- Reindexing a natural prime factor back to a height-one prime gives the
 standard rational prime above it. -/
 @[simp]
 theorem rationalPrincipalIdealPrimeDivisorsEquiv_symm_apply_val
     (b : ℕ) (hb : b ≠ 0) (p : b.primeFactors) :
-    ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).1 =
+    ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).val =
       RayClass.rationalPrime
-        ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩ :=
+        ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩ :=
   rfl
 
 /-- Under the prime-factor reindexing, ideal multiplicity becomes the
@@ -2185,12 +2128,12 @@ corresponding entry of `Nat.factorization`. -/
 theorem idealPrimeMultiplicity_rationalPrincipalIdeal_reindexed
     (b : ℕ) (hb : b ≠ 0) (p : b.primeFactors) :
     idealPrimeMultiplicity ℚ
-        ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).1
+        ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).val
         (rationalPrincipalIdeal b) =
-      b.factorization p.1 := by
+      b.factorization p.val := by
   rw [rationalPrincipalIdealPrimeDivisorsEquiv_symm_apply_val b hb p]
   exact idealPrimeMultiplicity_rationalPrincipalIdeal
-    ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩ b hb
+    ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩ b hb
 
 /-- Reindex a product over the prime divisors of `(b)` by the ordinary
 natural prime factors of `b`. -/
@@ -2202,15 +2145,15 @@ theorem prod_rationalPrincipalIdealPrimeDivisors_eq_prod_primeFactors
         (idealPrimeDivisors ℚ (rationalPrincipalIdeal b)) :=
       (idealPrimeDivisors_finite ℚ (rationalPrincipalIdeal b)
         (rationalPrincipalIdeal_ne_zero b hb)).fintype
-    (∏ P : idealPrimeDivisors ℚ (rationalPrincipalIdeal b), f P.1) =
+    (∏ P : idealPrimeDivisors ℚ (rationalPrincipalIdeal b), f P.val) =
       ∏ p : b.primeFactors,
-        f ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).1 := by
+        f ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).val := by
   intro sharedOwner1
   exact
     Fintype.prod_equiv
       (rationalPrincipalIdealPrimeDivisorsEquiv b hb)
-      (fun P => f P.1)
-      (fun p => f ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).1)
+      (fun P => f P.val)
+      (fun p => f ((rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p).val)
       (fun P => by
         rw [(rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm_apply_apply])
 
@@ -2244,9 +2187,9 @@ theorem jacobiSym_eq_prod_primeFactors_factorization
     (a : ℤ) (b : ℕ) :
     jacobiSym a b =
       ∏ p : b.primeFactors,
-        (@legendreSym p.1
-          ⟨Nat.prime_of_mem_primeFactors p.2⟩ a) ^
-          b.factorization p.1 := by
+        (@legendreSym p.val
+          ⟨Nat.prime_of_mem_primeFactors p.property⟩ a) ^
+          b.factorization p.val := by
   let f : ℕ → ℤ := fun p =>
     if hp : p.Prime then @legendreSym p ⟨hp⟩ a else 1
   rw [jacobiSym]
@@ -2263,14 +2206,14 @@ theorem jacobiSym_eq_prod_primeFactors_factorization
   rw [hmap, Finset.prod_list_map_count]
   have hrhs :
       (∏ p : b.primeFactors,
-          (@legendreSym p.1
-            ⟨Nat.prime_of_mem_primeFactors p.2⟩ a) ^
-            b.factorization p.1) =
-        ∏ p : b.primeFactors, f p.1 ^ b.factorization p.1 := by
+          (@legendreSym p.val
+            ⟨Nat.prime_of_mem_primeFactors p.property⟩ a) ^
+            b.factorization p.val) =
+        ∏ p : b.primeFactors, f p.val ^ b.factorization p.val := by
     apply Fintype.prod_congr
     intro p
-    have hpPrime : p.1.Prime :=
-      Nat.prime_of_mem_primeFactors p.2
+    have hpPrime : p.val.Prime :=
+      Nat.prime_of_mem_primeFactors p.property
     simp only [f, dite_eq_left hpPrime]
   rw [hrhs]
   calc
@@ -2280,7 +2223,7 @@ theorem jacobiSym_eq_prod_primeFactors_factorization
       intro p hp
       simp only [Nat.primeFactorsList_count_eq]
     _ = ∏ p : b.primeFactors,
-        f p.1 ^ b.factorization p.1 :=
+        f p.val ^ b.factorization p.val :=
       (Finset.prod_coe_sort b.primeFactors
         (fun p => f p ^ b.factorization p)).symm
 
@@ -2294,24 +2237,24 @@ private noncomputable def rationalIdealQuadraticSourceFactor
     (hab : Nat.Coprime (Rat.ringOfIntegersEquiv a).natAbs b)
     (P : idealPrimeDivisors ℚ (rationalPrincipalIdeal b)) : ℤ :=
   Rat.ringOfIntegersEquiv
-    ((primeIdealPowerResidueSymbol ℚ P.1 (2 : ℕ+)
+    ((primeIdealPowerResidueSymbol ℚ P.val (2 : ℕ+)
         rationalQuadraticPrimitiveRoots_nonempty_pnat
         (by
           change
-            (Ideal.absNorm P.1.asIdeal).Coprime 2
+            (Ideal.absNorm P.val.asIdeal).Coprime 2
           exact rationalPrincipalIdeal_absNorm_coprime_two_of_odd
-            b hbOdd P.1
-              ((mem_idealPrimeDivisors ℚ (rationalPrincipalIdeal b) P.1).mp P.2))
+            b hbOdd P.val
+              ((mem_idealPrimeDivisors ℚ (rationalPrincipalIdeal b) P.val).mp P.property))
         a
         (rationalPrincipalIdeal_numerator_not_mem_of_coprime
-          a b hab P.1
-            ((mem_idealPrimeDivisors ℚ (rationalPrincipalIdeal b) P.1).mp P.2))).1.1 ^
-      idealPrimeMultiplicity ℚ P.1 (rationalPrincipalIdeal b))
+          a b hab P.val
+            ((mem_idealPrimeDivisors ℚ (rationalPrincipalIdeal b) P.val).mp P.property))).val.val ^
+      idealPrimeMultiplicity ℚ P.val (rationalPrincipalIdeal b))
 
 private def rationalJacobiPrimeFactor
     (a : 𝓞 ℚ) (b : ℕ) (p : b.primeFactors) : ℤ :=
-  @legendreSym p.1 ⟨Nat.prime_of_mem_primeFactors p.2⟩
-      (Rat.ringOfIntegersEquiv a) ^ b.factorization p.1
+  @legendreSym p.val ⟨Nat.prime_of_mem_primeFactors p.property⟩
+      (Rat.ringOfIntegersEquiv a) ^ b.factorization p.val
 
 private theorem rationalIdealQuadraticSourceFactor_reindexed
     (a : 𝓞 ℚ) (b : ℕ) (hb : b ≠ 0) (hbOdd : Odd b)
@@ -2323,16 +2266,16 @@ private theorem rationalIdealQuadraticSourceFactor_reindexed
   unfold rationalIdealQuadraticSourceFactor rationalJacobiPrimeFactor
   rw [map_pow]
   rw [idealPrimeMultiplicity_rationalPrincipalIdeal_reindexed b hb p]
-  have hpNeTwo : p.1 ≠ 2 := by
+  have hpNeTwo : p.val ≠ 2 := by
     intro hpTwo
     apply hbOdd.not_two_dvd_nat
-    simpa only [hpTwo] using Nat.dvd_of_mem_primeFactors p.2
+    simpa only [hpTwo] using Nat.dvd_of_mem_primeFactors p.property
   let P := (rationalPrincipalIdealPrimeDivisorsEquiv b hb).symm p
   have hLegendre :=
     rationalPrimeIdealPowerResidueSymbol_two_eq_legendre
-      ⟨p.1, Nat.prime_of_mem_primeFactors p.2⟩ hpNeTwo a
+      ⟨p.val, Nat.prime_of_mem_primeFactors p.property⟩ hpNeTwo a
         (rationalPrincipalIdeal_numerator_not_mem_of_coprime
-          a b hab P.1 P.2)
+          a b hab P.val P.property)
   rw [← hLegendre]
   rfl
 

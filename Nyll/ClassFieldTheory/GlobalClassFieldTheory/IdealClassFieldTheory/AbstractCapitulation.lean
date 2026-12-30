@@ -71,7 +71,7 @@ theorem transferIntermediateSubgroup_eq_galoisCorrespondenceSubgroup
         k ∈ M.intermediateSubgroup S :=
       (M.mem_intermediateSubgroup_iff S k).2 hq
     let m : (M.intermediateField S).toSubgroup :=
-      ⟨k.1, ⟨k, hk, rfl⟩⟩
+      ⟨k.val, ⟨k, hk, rfl⟩⟩
     refine ⟨QuotientGroup.mk m, ?_⟩
     rw [transferNormNaturalityIntermediateInclusion_mk]
     exact

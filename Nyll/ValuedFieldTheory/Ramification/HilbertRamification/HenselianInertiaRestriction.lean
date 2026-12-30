@@ -91,7 +91,7 @@ theorem galoisPullback_inertiaGroupMap_surjective_of_henselianRing
         (Set.mem_range_self x)
     exact (congrArg s hy.symm).trans ((hfixed y).trans hy)
   let e : selectedResidueField A ≃ₐ[decompositionResidueField E A] selectedResidueField A :=
-    { s with commutes' := hscalar }
+    AlgEquiv.ofCommutes s hscalar
   obtain ⟨ρ, hρ⟩ := decompositionGroupResidueAction_surjective (K := E) A e
   let ρK : decompositionGroup K A :=
     decompositionGroupRestrictScalars (K := K) (M := E) A ρ

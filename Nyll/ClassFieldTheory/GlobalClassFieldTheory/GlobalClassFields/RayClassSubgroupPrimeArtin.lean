@@ -105,7 +105,7 @@ private theorem rayClassSubgroup_restrict_transport
   calc
     f (α ((AlgEquiv.restrictNormalHom F σ) (α.symm x))) =
         F.val ((AlgEquiv.restrictNormalHom F σ) (α.symm x)) := by
-          simp [f]
+          exact congrArg F.val (α.symm_apply_apply ((AlgEquiv.restrictNormalHom F σ) (α.symm x)))
     _ = σ (F.val (α.symm x)) :=
       AlgEquiv.restrictNormalHom_apply F σ (α.symm x)
     _ = f ((AlgEquiv.restrictNormalHom E σ) x) := by

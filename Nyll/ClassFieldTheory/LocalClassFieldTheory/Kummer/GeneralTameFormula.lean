@@ -181,7 +181,7 @@ theorem localHilbertSymbol_tame_formula_general_reduction
     (hn : ValuativeRel.valuation K ((n : ℕ) : K) = 1)
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) (a b : Kˣ) :
     (localNthRootsReduction K n
-      (localHilbertSymbol K n (natCast_ne_zero_of_valuation_eq_one K n hn) hmu a b)).1 =
+      (localHilbertSymbol K n (natCast_ne_zero_of_valuation_eq_one K n hn) hmu a b)).val =
       residueUnitsConcreteEquiv K
         (integerUnitsToResidueUnits K (tameHilbertUnit K a b)) ^
           ((Nat.card 𝓀[K] - 1) / (n : ℕ)) := by
@@ -191,7 +191,7 @@ theorem localHilbertSymbol_tame_formula_general_reduction
     (localNthRootsReductionEquiv_localTamePowerResidueSymbol
       K n hn hmu (tameHilbertUnit K a b))
   change (localNthRootsReduction K n
-      (localTamePowerResidueSymbol K n hn hmu (tameHilbertUnit K a b))).1 =
+      (localTamePowerResidueSymbol K n hn hmu (tameHilbertUnit K a b))).val =
     residueUnitsConcreteEquiv K
       (integerUnitsToResidueUnits K (tameHilbertUnit K a b)) ^
         ((Fintype.card 𝓀[K] - 1) / (n : ℕ)) at h

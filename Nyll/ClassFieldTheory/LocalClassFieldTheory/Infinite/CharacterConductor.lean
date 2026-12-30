@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -108,7 +108,7 @@ theorem absoluteLocalCharacter_conductor_eq_localConductorExponent
 /-- Pull a continuous Weil character back through the ordinary Artin isomorphism. -/
 def localWeilCharacterOnFieldUnits (ψ : localWeilGroup K →ₜ* A) : Kˣ →ₜ* A :=
   (TopologicalAbelianization.lift ψ).comp
-    (ContinuousMonoidHom.toContinuousMonoidHom (localWeilReciprocity K))
+    (ContinuousMonoidHom.ofClass (localWeilReciprocity K))
 
 /-- Pullback through Weil reciprocity preserves finite image. -/
 theorem localWeilCharacterOnFieldUnits_finite

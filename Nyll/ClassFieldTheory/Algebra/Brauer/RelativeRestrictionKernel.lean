@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -65,18 +65,18 @@ theorem exists_relativeInflationOfEmbedding_eq_of_restrict_eq_zero
     apply i.injective
     exact (congrArg F.toIntermediateField.val (hr (finiteGaloisRestriction F σ) x)).trans
       ((finiteGaloisRestriction_commutes F σ (j x)).trans (hs σ x).symm)
-  let T := transportCohomology 2 (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom hr
-  let T' := transportCohomology 2 (ContinuousMonoidHom.toContinuousMonoidHom r.symm)
+  let T := transportCohomology 2 (ContinuousMonoidHom.ofClass r) j.toRingHom hr
+  let T' := transportCohomology 2 (ContinuousMonoidHom.ofClass r.symm)
     j.symm.toRingHom hr'
   have hfactor (a : continuousCohomology 2 (galoisUnitsRep K L)) :
       relativeInflationOfEmbedding i a = finiteInflation F (T a) := by
-    have hcomp := galoisUnitsCohomologyMap_comp (ContinuousMonoidHom.toContinuousMonoidHom r)
+    have hcomp := galoisUnitsCohomologyMap_comp (ContinuousMonoidHom.ofClass r)
       (finiteGaloisRestriction F) s j.toRingHom F.toIntermediateField.val.toRingHom
       i.toRingHom hr (finiteGaloisRestriction_commutes F) hs hgroups (fun _ => rfl)
     change ContinuousCohomology.map s (galoisUnitsMap s i.toRingHom hs) 2 a =
       ContinuousCohomology.map (finiteGaloisRestriction F) (finiteInflationCoefficientMap F) 2
-        (ContinuousCohomology.map (ContinuousMonoidHom.toContinuousMonoidHom r)
-          (galoisUnitsMap (ContinuousMonoidHom.toContinuousMonoidHom r) j.toRingHom hr) 2 a)
+        (ContinuousCohomology.map (ContinuousMonoidHom.ofClass r)
+          (galoisUnitsMap (ContinuousMonoidHom.ofClass r) j.toRingHom hr) 2 a)
     exact ConcreteCategory.congr_hom hcomp a
   have hj : j.toRingHom.comp (algebraMap K L) = algebraMap K F := RingHom.ext j.commutes
   have hcomp := (restrict_comp (algebraMap K L) j.toRingHom).trans

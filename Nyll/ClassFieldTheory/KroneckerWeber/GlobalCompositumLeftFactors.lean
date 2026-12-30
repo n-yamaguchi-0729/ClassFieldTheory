@@ -41,96 +41,96 @@ Its factorization through the chosen localization is retained in the proof,
 without exposing that expensive localization type in this declaration. -/
 noncomputable def kroneckerWeberGlobalLeftRingEmbeddingProperty
     (p : Nat.Primes) : Prop := by
-  let _ : Fact p.1.Prime := ⟨p.2⟩
+  let _ : Fact p.val.Prime := ⟨p.property⟩
   let N := kroneckerWeberLocalCompositumOrder (L := L) p
   have hN : 0 < N := kroneckerWeberLocalCompositumOrder_pos (L := L) p
   letI : NeZero N := ⟨hN.ne'⟩
-  let T := CyclotomicField N ℚ_[p.1]
-  letI : FiniteDimensional ℚ_[p.1] T :=
-    IsCyclotomicExtension.finiteDimensional {N} ℚ_[p.1] T
-  let w := kroneckerWeberPadicExtension (L := L) p.1
+  let T := CyclotomicField N ℚ_[p.val]
+  letI : FiniteDimensional ℚ_[p.val] T :=
+    IsCyclotomicExtension.finiteDimensional {N} ℚ_[p.val] T
+  let w := kroneckerWeberPadicExtension (L := L) p.val
   exact ∃ i : L →+* T, ∀ x : L,
-    padicFiniteExtensionAbsoluteValue p.1 T (i x) = w.1 x
+    padicFiniteExtensionAbsoluteValue p.val T (i x) = w.val x
 
 /-- The global field admits a ring embedding into the common local target
 which preserves the chosen `p`-adic place. -/
 theorem kroneckerWeberGlobalLeftRingEmbedding
     (p : Nat.Primes) :
     kroneckerWeberGlobalLeftRingEmbeddingProperty (L := L) p := by
-  let _ : Fact p.1.Prime := ⟨p.2⟩
-  let w := kroneckerWeberPadicExtension (L := L) p.1
-  let vK := Rat.AbsoluteValue.padic p.1
+  let _ : Fact p.val.Prime := ⟨p.property⟩
+  let w := kroneckerWeberPadicExtension (L := L) p.val
+  let vK := Rat.AbsoluteValue.padic p.val
   let _ : Field vK.Completion := inferInstance
-  let _ : Field w.1.Completion := inferInstance
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let _ : SMul ℚ w.1.Completion := hK.toSMul
-  let _ := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let _ : Field w.val.Completion := inferInstance
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let _ : SMul ℚ w.val.Completion := hK.toSMul
+  let _ := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let hE : Field E := inferInstance
   let hBaseE : Algebra vK.Completion E := inferInstance
-  let e := padicAbsoluteValueCompletionRingEquiv p.1
-  let hQpE : Algebra ℚ_[p.1] E :=
-    @transportedAlgebraAlongRingEquiv vK.Completion ℚ_[p.1] E _ _
+  let e := padicAbsoluteValueCompletionRingEquiv p.val
+  let hQpE : Algebra ℚ_[p.val] E :=
+    @transportedAlgebraAlongRingEquiv vK.Completion ℚ_[p.val] E _ _
       (@CommRing.toCommSemiring E hE.toCommRing) hBaseE e
   let _ : Module.Finite vK.Completion E :=
-    globalPadicLocalizationModuleFinite p.1 L w
-  let _ : Algebra ℚ_[p.1] vK.Completion := e.symm.toRingHom.toAlgebra
-  let _ : IsScalarTower ℚ_[p.1] vK.Completion E :=
+    globalPadicLocalizationModuleFinite p.val L w
+  let _ : Algebra ℚ_[p.val] vK.Completion := e.symm.toRingHom.toAlgebra
+  let _ : IsScalarTower ℚ_[p.val] vK.Completion E :=
     IsScalarTower.of_algebraMap_eq' (by
       ext x
       exact transportedAlgebraAlongRingEquiv_algebraMap e x)
-  let _ : Module.Finite ℚ_[p.1] vK.Completion :=
+  let _ : Module.Finite ℚ_[p.val] vK.Completion :=
     FiniteDimensional.of_surjective
-      (Algebra.linearMap ℚ_[p.1] vK.Completion) e.symm.surjective
-  let _ : Module.Finite ℚ_[p.1] E := Module.Finite.trans vK.Completion E
+      (Algebra.linearMap ℚ_[p.val] vK.Completion) e.symm.surjective
+  let _ : Module.Finite ℚ_[p.val] E := Module.Finite.trans vK.Completion E
   let u :=
-    (p.1 ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) *
-      p.1 ^ kroneckerWeberLocalRamificationExponent (L := L) p
+    (p.val ^ kroneckerWeberLocalUnramifiedDegree (L := L) p - 1) *
+      p.val ^ kroneckerWeberLocalRamificationExponent (L := L) p
   let N := kroneckerWeberLocalCompositumOrder (L := L) p
   have hu : 0 < u := by
     apply Nat.mul_pos
     · exact Nat.sub_pos_of_lt
-        (one_lt_pow₀ p.2.one_lt
+        (one_lt_pow₀ p.property.one_lt
           (kroneckerWeberLocalUnramifiedDegree_pos (L := L) p).ne')
-    · exact pow_pos p.2.pos _
+    · exact pow_pos p.property.pos _
   have hN : 0 < N :=
     kroneckerWeberLocalCompositumOrder_pos (L := L) p
   let _ : NeZero N := ⟨hN.ne'⟩
-  let _ : FiniteDimensional ℚ_[p.1] (CyclotomicField N ℚ_[p.1]) :=
-    IsCyclotomicExtension.finiteDimensional {N} ℚ_[p.1]
-      (CyclotomicField N ℚ_[p.1])
+  let _ : FiniteDimensional ℚ_[p.val] (CyclotomicField N ℚ_[p.val]) :=
+    IsCyclotomicExtension.finiteDimensional {N} ℚ_[p.val]
+      (CyclotomicField N ℚ_[p.val])
   have hi := kroneckerWeberLocalCyclotomicEmbedding (L := L) p
-  change Nonempty (E →ₐ[ℚ_[p.1]] CyclotomicField u ℚ_[p.1]) at hi
+  change Nonempty (E →ₐ[ℚ_[p.val]] CyclotomicField u ℚ_[p.val]) at hi
   obtain ⟨i⟩ := hi
-  let iup : CyclotomicField u ℚ_[p.1] →ₐ[ℚ_[p.1]]
-      CyclotomicField N ℚ_[p.1] :=
-    cyclotomicFieldEmbeddingOfDvd ℚ_[p.1] u N hu hN
+  let iup : CyclotomicField u ℚ_[p.val] →ₐ[ℚ_[p.val]]
+      CyclotomicField N ℚ_[p.val] :=
+    cyclotomicFieldEmbeddingOfDvd ℚ_[p.val] u N hu hN
       (kroneckerWeberLocalStructuredOrder_dvd_compositumOrder
         (L := L) p)
-  let ilocal : E →ₐ[ℚ_[p.1]] CyclotomicField N ℚ_[p.1] :=
+  let ilocal : E →ₐ[ℚ_[p.val]] CyclotomicField N ℚ_[p.val] :=
     iup.comp i
-  let iGlobal : L →+* CyclotomicField N ℚ_[p.1] :=
-    ilocal.toRingHom.comp (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2)
-  have hAbsolute := globalPadicLocalizationAbsoluteValue_eq_canonical p.1 L w
-  change AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 =
-    padicFiniteExtensionAbsoluteValue p.1 E at hAbsolute
+  let iGlobal : L →+* CyclotomicField N ℚ_[p.val] :=
+    ilocal.toRingHom.comp (AbsoluteValue.toAlgebraicLocalization vK w.val w.property)
+  have hAbsolute := globalPadicLocalizationAbsoluteValue_eq_canonical p.val L w
+  change AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property =
+    padicFiniteExtensionAbsoluteValue p.val E at hAbsolute
   refine ⟨iGlobal, ?_⟩
   intro x
-  change padicFiniteExtensionAbsoluteValue p.1
-      (CyclotomicField N ℚ_[p.1])
-        (ilocal (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)) = w.1 x
+  change padicFiniteExtensionAbsoluteValue p.val
+      (CyclotomicField N ℚ_[p.val])
+        (ilocal (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)) = w.val x
   calc
-    padicFiniteExtensionAbsoluteValue p.1
-        (CyclotomicField N ℚ_[p.1])
-          (ilocal (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x)) =
-        padicFiniteExtensionAbsoluteValue p.1 E
-          (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) :=
-      padicFiniteExtensionAbsoluteValue_algHom p.1 ilocal _
-    _ = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 x) := by
+    padicFiniteExtensionAbsoluteValue p.val
+        (CyclotomicField N ℚ_[p.val])
+          (ilocal (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x)) =
+        padicFiniteExtensionAbsoluteValue p.val E
+          (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) :=
+      padicFiniteExtensionAbsoluteValue_algHom p.val ilocal _
+    _ = AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property x) := by
       rw [hAbsolute]
-    _ = w.1 x :=
-      AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2 x
+    _ = w.val x :=
+      AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val w.property x
 
 end KroneckerWeber
 

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -171,7 +171,7 @@ theorem tateZeroRestrict_fixedClass (A : Rep.{v} ℤ G) (x : A.ρ.invariants) :
   apply (tateZeroEquivFixedQuotient B).injective
   rw [tateZeroEquivFixedQuotient_fixedClass]
   unfold tateZeroRestrict
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, AddEquiv.coe_toIntLinearEquiv,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, AddEquiv.coe_toIntLinearEquiv,
     AddEquiv.coe_symm_toIntLinearEquiv,
     tateZeroEquivFixedQuotient_fixedClass, Submodule.mkQ_apply, Submodule.liftQ_apply]
   exact (tateZeroEquivFixedQuotient (Rep.res H.subtype A)).apply_symm_apply _
@@ -184,7 +184,7 @@ theorem tateZeroCorestrict_fixedClass (A : Rep.{v} ℤ G)
   apply (tateZeroEquivFixedQuotient A).injective
   rw [tateZeroEquivFixedQuotient_fixedClass]
   unfold tateZeroCorestrict
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, AddEquiv.coe_toIntLinearEquiv,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, AddEquiv.coe_toIntLinearEquiv,
     AddEquiv.coe_symm_toIntLinearEquiv, AddEquiv.apply_symm_apply,
     Submodule.mkQ_apply]
   have hx := tateZeroEquivFixedQuotient_fixedClass (Rep.res H.subtype A) x

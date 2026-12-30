@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -70,7 +70,7 @@ theorem fieldPrincipalUnitsNormQuotientMap_source_finite (r n : ℕ) :
   let : CompactSpace (fieldPrincipalUnits L r) :=
     isCompact_iff_compactSpace.mp (isCompact_fieldPrincipalUnits L r)
   apply Subgroup.quotient_finite_of_isOpen
-  exact (isOpen_fieldPrincipalUnits L m).preimage continuous_subtype_val
+  exact (isOpen_fieldPrincipalUnits L m).preimage continuous_subtypeVal
 
 /-- At any depth, including wild levels, the actual principal-unit norm
 image is determined by its finite congruence coordinates. -/

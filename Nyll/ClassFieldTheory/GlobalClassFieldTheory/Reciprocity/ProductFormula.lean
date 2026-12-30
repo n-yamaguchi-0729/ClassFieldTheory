@@ -103,14 +103,14 @@ theorem finitePlaceGlobalSymbol_finiteLocalFamily
     {A : Type*} [CommGroup A]
     (chi : NormQuotient →* A)
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ) :
-    ∏ v : ↥S, finitePlaceGlobalSymbol (K := K) (L := L) chi v.1 (a v) =
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ) :
+    ∏ v : ↥S, finitePlaceGlobalSymbol (K := K) (L := L) chi v.val (a v) =
       chi (globalNormClassFromIdele K L (IdeleGroup.ideleOfFiniteLocalFamily S a)) := by
   let : CommGroup (NumberField.IdeleClassGroup (𝓞 K) K) :=
     QuotientGroup.Quotient.commGroup (NumberField.IdeleGroup.principalSubgroup (𝓞 K) K)
   rw [globalNormClass_finiteLocalFamily, map_prod]
   refine Finset.prod_congr rfl fun v _ => ?_
-  exact congrArg chi (globalNormClassFromIdele_finitePlaceIdele K L v.1 (a v)).symm
+  exact congrArg chi (globalNormClassFromIdele_finitePlaceIdele K L v.val (a v)).symm
 
 omit [FiniteDimensional K L] [IsGalois K L] in
 /-- A global norm-quotient character is trivial on a principal idèle. -/
@@ -131,7 +131,7 @@ theorem finitePlaceGlobalSymbol_product_eq_one_of_eq_principal
     {A : Type*} [CommGroup A]
     (chi : NormQuotient →* A)
     (S : Finset (HeightOneSpectrum (𝓞 K)))
-    (a : ∀ v : ↥S, (v.1.adicCompletion K)ˣ)
+    (a : ∀ v : ↥S, (v.val.adicCompletion K)ˣ)
     (x : Kˣ)
     (hprincipal :
       globalNormClassFromIdele K L
@@ -139,7 +139,7 @@ theorem finitePlaceGlobalSymbol_product_eq_one_of_eq_principal
         globalNormClassFromIdele K L
           (IdeleGroup.principalIdele K x)) :
     ∏ v : ↥S,
-        finitePlaceGlobalSymbol (K := K) (L := L) chi v.1 (a v) = 1 := by
+        finitePlaceGlobalSymbol (K := K) (L := L) chi v.val (a v) = 1 := by
   rw [finitePlaceGlobalSymbol_finiteLocalFamily]
   rw [hprincipal]
   exact globalNormQuotientCharacter_principal chi x

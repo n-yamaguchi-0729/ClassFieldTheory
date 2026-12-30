@@ -84,7 +84,7 @@ private noncomputable def narrowRayIdealsEquiv :
 
 private theorem narrowRayIdealsEquiv_apply
     (I : rayClassPrimeToIdeals (narrowRayClassModulus K)) :
-    narrowRayIdealsEquiv I = I.1 := rfl
+    narrowRayIdealsEquiv I = I.val := rfl
 
 private theorem narrow_rayPrincipalIdealSubgroup_map :
     (rayPrincipalIdealSubgroupInPrimeTo
@@ -94,7 +94,7 @@ private theorem narrow_rayPrincipalIdealSubgroup_map :
   ext I
   constructor
   · rintro ⟨J, hJ, rfl⟩
-    change J.1 ∈ rayPrincipalIdealSubgroup (narrowRayClassModulus K) at hJ
+    change J.val ∈ rayPrincipalIdealSubgroup (narrowRayClassModulus K) at hJ
     rw [narrow_rayPrincipalIdealSubgroup_eq_positive (K := K)] at hJ
     change narrowRayIdealsEquiv J ∈ narrowPrincipalIdealSubgroup K
     rw [narrowRayIdealsEquiv_apply]

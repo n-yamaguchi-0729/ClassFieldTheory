@@ -1,7 +1,7 @@
 module
 
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -44,7 +44,7 @@ theorem finiteIntermediateField_eq_finiteConstantsInClosure
     rw [← hj] at hx
     obtain ⟨y, hy⟩ := hx
     rw [← hy]
-    exact (f y).2
+    exact (f y).property
   · have hd : Module.finrank k D ∣ Module.finrank k E := by rw [hdegree]
     obtain ⟨f⟩ := FiniteField.nonempty_algHom_of_finrank_dvd hd
     let j : D →ₐ[k] Ω := E.val.comp f
@@ -53,6 +53,6 @@ theorem finiteIntermediateField_eq_finiteConstantsInClosure
     rw [← hj] at hx
     obtain ⟨y, hy⟩ := hx
     rw [← hy]
-    exact (f y).2
+    exact (f y).property
 
 end FunctionField

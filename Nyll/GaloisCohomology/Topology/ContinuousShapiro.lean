@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -179,7 +179,7 @@ private theorem openShapiroExtendedCochain_zero (n : ℕ) :
   rw [openShapiroExtendedCochain_apply]
   change resolutionTupleContinuousLinearEquiv (↥U.toSubgroup) A (n + 1) 0
     (fun i => openSubgroupRetraction U (g * a i)) = _
-  simp only [map_zero, ContinuousMap.zero_apply]
+  simp only [map_zero, zero_apply]
 
 private theorem openShapiroCochain_restriction_extension (n : ℕ)
     (c : (homogeneousCochains.{0, u, u} A).X n) :
@@ -286,7 +286,7 @@ private theorem evaluatedCoinducedTuple_closed (n : ℕ)
     openCoinducedValue U A 1
       (resolutionTupleHomeomorph G (openCoinduced U A) (n + 1) w.val
         (fun j => a (i.succAbove j)))) = 0
-  simpa only [map_zsmul, map_zero, ContinuousMap.zero_apply] using h
+  simpa only [map_zsmul, map_zero, zero_apply] using h
 
 private theorem evaluatedCoinducedTuple_restrict (n : ℕ)
     (w : (homogeneousCochains.{0, u, u} (openCoinduced U A)).X n)
@@ -458,7 +458,7 @@ theorem openShapiroRestriction_injective_one :
         intro i
         fin_cases i
         · exact continuous_apply 0
-        · exact continuous_subtype_val.comp (r.continuous.comp (continuous_apply 0))
+        · exact continuous_subtypeVal.comp (r.continuous.comp (continuous_apply 0))
       exact (b.val.continuous.comp (r.continuous.comp (continuous_apply 0))).sub
         (Z.continuous.comp ht)⟩
   have hP (h : (↥U.toSubgroup)) (a : Fin 1 → G) : P (fun i => (h : G) * a i) = A.ρ h (P a) := by

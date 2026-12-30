@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -89,13 +89,14 @@ variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 finite place. -/
 def finitePlaceIntegralDiagonal (v : HeightOneSpectrum (𝓞 K)) (a : 𝓞 L)
     (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) :
-    absoluteValueCompletionIntegers w.1
+    absoluteValueCompletionIntegers w.val
       (absoluteValueExtension_isNonarchimedean (HeightOneSpectrum.adicAbv K v)
         (HeightOneSpectrum.isNonarchimedean_adicAbv K v) w) :=
-  ⟨AbsoluteValue.toCompletion w.1 (a : L),
+  ⟨AbsoluteValue.toCompletion w.val (a : L),
     (finitePlaceExtensionAdicCompletionRingEquiv_mem_integers_iff v w _).mp (by
       rw [finitePlaceExtensionAdicCompletionRingEquiv_toCompletion]
-      exact (algebraMap (𝓞 L) ((finitePlaceExtensionCentre v w).adicCompletionIntegers L) a).2)⟩
+      exact (algebraMap (𝓞 L)
+        ((finitePlaceExtensionCentre v w).adicCompletionIntegers L) a).property)⟩
 
 /-- The integral diagonal is dense in the actual product of valuation
 rings indexed by the finite extensions of the base place. -/
@@ -107,7 +108,7 @@ theorem denseRange_finitePlaceIntegralDiagonal (v : HeightOneSpectrum (𝓞 K)) 
   have hp : Function.Injective p := by
     intro w z h
     exact (finitePlaceExtensionEquivAbove (L := L) v).injective (Subtype.ext h)
-  let V (w : W) := absoluteValueCompletionIntegers w.1
+  let V (w : W) := absoluteValueCompletionIntegers w.val
     (absoluteValueExtension_isNonarchimedean vK (HeightOneSpectrum.isNonarchimedean_adicAbv K v) w)
   let e (w : W) := finitePlaceExtensionAdicCompletionRingEquiv v w
   let f (w : W) (x : (p w).adicCompletionIntegers L) : V w :=
@@ -115,10 +116,10 @@ theorem denseRange_finitePlaceIntegralDiagonal (v : HeightOneSpectrum (𝓞 K)) 
       (finitePlaceExtensionAdicCompletionRingEquiv_mem_integers_iff v w _).mp (by
         change e w ((e w).symm _) ∈ _
         rw [RingEquiv.apply_symm_apply]
-        exact x.2)⟩
+        exact x.property)⟩
   have hf (w : W) : Continuous (f w) := by
     have he₁ : Continuous (finitePlaceExtensionCompletionRingEquiv v w).symm := by
-      have h := (AbsoluteValue.Completion.continuous_ofCompletion w.1).comp
+      have h := (AbsoluteValue.Completion.continuous_ofCompletion w.val).comp
         ((show Continuous (UniformSpace.Completion.map
           (finitePlaceExtensionWithAbsRingEquiv v w).symm) from
             UniformSpace.Completion.continuous_map).comp
@@ -130,14 +131,14 @@ theorem denseRange_finitePlaceIntegralDiagonal (v : HeightOneSpectrum (𝓞 K)) 
         AbsoluteValue.Completion.equiv_symm_apply, UniformSpace.Completion.mapRingEquiv_symm_apply]
     have he₂ : Continuous (finitePlaceCompletionRingEquiv (p w)).symm :=
       (finitePlaceCompletionContinuousMulEquiv (p w)).symm.continuous
-    exact ((he₁.comp he₂).comp continuous_subtype_val).subtype_mk _
+    exact ((he₁.comp he₂).comp continuous_subtypeVal).subtype_mk _
   let g (x : ∀ w : W, (p w).adicCompletionIntegers L) : ∀ w, V w := fun w => f w (x w)
   have hg : Function.Surjective g := by
     intro y
     refine ⟨fun w => ⟨e w (y w), (finitePlaceExtensionAdicCompletionRingEquiv_mem_integers_iff
-      v w _).mpr (y w).2⟩, ?_⟩
+      v w _).mpr (y w).property⟩, ?_⟩
     funext w
-    exact Subtype.ext ((e w).symm_apply_apply (y w : w.1.Completion))
+    exact Subtype.ext ((e w).symm_apply_apply (y w : w.val.Completion))
   have h := hg.denseRange.comp
     (IsDedekindDomain.HeightOneSpectrum.denseRange_integerAlgebraMap_pi (K := L) p hp)
     (continuous_pi fun w => (hf w).comp (continuous_apply w))
@@ -146,7 +147,7 @@ theorem denseRange_finitePlaceIntegralDiagonal (v : HeightOneSpectrum (𝓞 K)) 
     funext a w
     apply Subtype.ext
     apply (e w).injective
-    change e w ((e w).symm _) = e w (AbsoluteValue.toCompletion w.1 (a : L))
+    change e w ((e w).symm _) = e w (AbsoluteValue.toCompletion w.val (a : L))
     rw [RingEquiv.apply_symm_apply]
     exact (finitePlaceExtensionAdicCompletionRingEquiv_toCompletion v w (a : L)).symm
   rwa [hdiag] at h

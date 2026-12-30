@@ -62,17 +62,7 @@ private theorem principalIdele_finiteComponent_eq_unitsMap
         (v.adicCompletion K)ˣ) =
       Units.map (algebraMap K (v.adicCompletion K)).toMonoidHom a := by
   apply Units.ext
-  calc
-    ((IdeleGroup.finiteComponent v (IdeleGroup.principalIdele K a) :
-        (v.adicCompletion K)ˣ) : v.adicCompletion K) =
-        ((a : K) : v.adicCompletion K) :=
-      IdeleGroup.finiteComponent_principalIdele a v
-    _ = algebraMap K (v.adicCompletion K) (a : K) := by
-      symm
-      have hmap := congrFun
-        (IsDedekindDomain.HeightOneSpectrum.algebraMap_adicCompletion
-          (R := 𝓞 K) (S := K) (K := K) (v := v)) (a : K)
-      simpa using hmap
+  exact IdeleGroup.finiteComponent_principalIdele a v
 
 private theorem finitePlaceHilbertSymbol_eq_one_of_chosenUnitsArtin_eq_one
     (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)

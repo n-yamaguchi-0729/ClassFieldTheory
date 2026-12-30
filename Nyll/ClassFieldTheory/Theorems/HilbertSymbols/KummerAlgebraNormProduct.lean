@@ -8,7 +8,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.KummerAlgebra
 public import Nyll.ClassFieldTheory.Theorems.HilbertSymbols.KummerAlgebraProductDecomposition
-public import Nyll.ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace
+public import StacksFrontier.RingTheory.Norm.BaseChangeProduct
 
 /-!
 # Norm across the finite product of Kummer field factors
@@ -54,6 +54,6 @@ theorem kummerAlgebra_exists_normProductDecomposition
       Algebra.norm K z = Algebra.norm K (e z) :=
         (Algebra.norm_eq_of_algEquiv e z).symm
       _ = ∏ i, Algebra.norm K (e z i) :=
-        ValuationTheory.Completion.algebra_norm_pi_apply E (e z)
+        Stacks.Norm.norm_pi_apply (R := K) E (e z)
 
 end ClassFieldTheory

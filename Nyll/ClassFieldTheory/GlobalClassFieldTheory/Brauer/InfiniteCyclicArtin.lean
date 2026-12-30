@@ -36,23 +36,23 @@ variable {K : Type u} [Field K] [NumberField K]
 
 omit [IsCyclic Gal(↥E.toIntermediateField/K)] in
 private theorem localNorm_iff_infinitePlaceArtin_eq_one (a : Kˣ) :
-    Units.map (algebraMap K v.1.Completion).toMonoidHom a ∈
-      localizedCompletionNormSubgroup v.1 (chosenInfinitePlaceExtension v E) ↔
+    Units.map (algebraMap K v.val.Completion).toMonoidHom a ∈
+      localizedCompletionNormSubgroup v.val (chosenInfinitePlaceExtension v E) ↔
       arithmeticChosenInfinitePlaceArtinMonoidHom K E v
         (Units.map (algebraMap K v.Completion).toMonoidHom a) = 1 := by
   let w := chosenInfinitePlaceExtension v E
-  let F := v.1.Completion
-  let M := LocalizedCompletion v.1 w
-  let : Algebra F M := localizedCompletionBaseAlgebra v.1 w
+  let F := v.val.Completion
+  let M := LocalizedCompletion v.val w
+  let : Algebra F M := localizedCompletionBaseAlgebra v.val w
   let aF := Units.map (algebraMap K F).toMonoidHom a
   let aV := Units.map (algebraMap K v.Completion).toMonoidHom a
   change aF ∈ localNormSubgroup F M ↔
     arithmeticChosenInfinitePlaceArtinMonoidHom K E v aV = 1
   rw [arithmeticChosenInfinitePlaceArtinMonoidHom_apply, inv_eq_one,
     ← MonoidHom.mem_ker, chosenInfinitePlaceArtinMonoidHom_ker]
-  change aF ∈ localNormSubgroup F M ↔ aF ∈ localTensorNormSubgroup (L := E) v.1
+  change aF ∈ localNormSubgroup F M ↔ aF ∈ localTensorNormSubgroup (L := E) v.val
   exact Iff.of_eq (congrArg (fun H : Subgroup Fˣ => aF ∈ H)
-    (localTensorNormSubgroup_eq_localNormSubgroup (K := K) (L := E) v.1 w v.isNontrivial).symm)
+    (localTensorNormSubgroup_eq_localNormSubgroup (K := K) (L := E) v.val w v.isNontrivial).symm)
 
 /-- At the actual infinite completion a cyclic carry vanishes precisely
 when the arithmetic local Artin symbol of its base unit is trivial. -/

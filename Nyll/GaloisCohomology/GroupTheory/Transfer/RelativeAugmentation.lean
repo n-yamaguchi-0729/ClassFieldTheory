@@ -159,7 +159,7 @@ def embeddedDelta (H : Subgroup G) (h : H) :
 theorem embeddedDelta_eq (H : Subgroup G) (h : H) :
     embeddedDelta H h =
       (deltaElement G (h : G) : IntegralGroupRing G) := by
-  simp [embeddedDelta, deltaElement]
+  simp only [embeddedDelta, deltaElement, map_sub, subgroupRingMap_single, OneMemClass.coe_one]
 
 theorem embeddedDelta_mem_ideal
     (H : Subgroup G) (h : H) :
@@ -254,8 +254,8 @@ theorem relativeDeltaAbelianization_of
 /-- The `H`-component of `g` with respect to a left transversal. -/
 def transversalComponent
     (H : Subgroup G) (T : H.LeftTransversal) (g : G) : H :=
-  ⟨((T.2.toLeftFun g : G)⁻¹ * g),
-    T.2.inv_toLeftFun_mul_mem g⟩
+  ⟨((T.property.toLeftFun g : G)⁻¹ * g),
+    T.property.inv_toLeftFun_mul_mem g⟩
 
 theorem transversalComponent_mul_right
     (H : Subgroup G) (T : H.LeftTransversal)
@@ -267,19 +267,19 @@ theorem transversalComponent_mul_right
         QuotientGroup.mk g := by
     apply Quotient.sound'
     rw [QuotientGroup.leftRel_apply]
-    simp [mul_assoc, H.inv_mem h.property]
+    simp only [mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one, H.inv_mem h.property]
   have hrep :
-      T.2.toLeftFun (g * (h : G)) =
-        T.2.toLeftFun g := by
-    exact congrArg T.2.leftQuotientEquiv hcoset
+      T.property.toLeftFun (g * (h : G)) =
+        T.property.toLeftFun g := by
+    exact congrArg T.property.leftQuotientEquiv hcoset
   apply Subtype.ext
   change
-    (T.2.toLeftFun (g * (h : G)) : G)⁻¹ *
+    (T.property.toLeftFun (g * (h : G)) : G)⁻¹ *
         (g * (h : G)) =
-      ((T.2.toLeftFun g : G)⁻¹ * g) * (h : G)
+      ((T.property.toLeftFun g : G)⁻¹ * g) * (h : G)
   rw [hrep]
   exact
-    (mul_assoc ((T.2.toLeftFun g : G)⁻¹) g (h : G)).symm
+    (mul_assoc ((T.property.toLeftFun g : G)⁻¹) g (h : G)).symm
 
 /-- A coefficient at `g` records its transversal `H`-component in
 `Hᵃᵇ`. -/
@@ -381,7 +381,7 @@ theorem transversalLinearization_mul_eq_zero
     transversalLinearization H T
         ((x.coeff g •
             (deltaElement G g : IntegralGroupRing G)) *
-          (yH.1.coeff h • embeddedDelta H h)) =
+          (yH.val.coeff h • embeddedDelta H h)) =
       0
   rw [smul_mul_smul_comm, map_zsmul,
     transversalLinearization_delta_mul_embeddedDelta, smul_zero]
@@ -533,9 +533,10 @@ theorem relativeDeltaAbelianization_deltaPreimage
         IntegralGroupRing G) =
         ∑ h ∈ x.coeff.support,
           x.coeff h • embeddedDelta H h := by
-            simp [relativeDeltaElement]
+            simp only [relativeDeltaElement, embeddedDelta_eq, deltaElement_val,
+              AddSubgroup.val_finsetSum, AddSubgroupClass.coe_zsmul, zsmul_eq_mul]
     _ = subgroupRingMap H (deltaCombination H x) := by
-      simp [deltaCombination, embeddedDelta]
+      simp only [deltaCombination, embeddedDelta, deltaElement_val, map_sum, map_zsmul]
     _ = subgroupRingMap H x := by
       rw [deltaCombination_eq_of_mem_ideal H x hx]
     _ = (embeddedIdealElement H x hx :
@@ -649,7 +650,7 @@ theorem augmentationTransfer_deltaClass
 def leftRepresentative
     (H : Subgroup G) (T : H.LeftTransversal)
     (q : G ⧸ H) : G :=
-  T.2.leftQuotientEquiv q
+  T.property.leftQuotientEquiv q
 
 /-- The `H`-factor comparing `T` with its translate by `g`. -/
 def transferComponent
@@ -659,8 +660,8 @@ def transferComponent
       leftRepresentative H (g • T) q,
     QuotientGroup.leftRel_apply.mp <|
       Quotient.exact' <|
-        (T.2.leftQuotientEquiv.symm_apply_apply q).trans
-          ((g • T).2.leftQuotientEquiv.symm_apply_apply q).symm⟩
+        (T.property.leftQuotientEquiv.symm_apply_apply q).trans
+          ((g • T).property.leftQuotientEquiv.symm_apply_apply q).symm⟩
 
 theorem leftRepresentative_mul_transferComponent
     (H : Subgroup G) (T : H.LeftTransversal)
@@ -726,8 +727,8 @@ theorem sum_shifted_leftRepresentatives
                   g T q).symm
     _ = MonoidAlgebra.single g 1 *
         transversalNormElement H T := by
-          simp [transversalNormElement,
-            Finset.mul_sum]
+          simp only [transversalNormElement, Finset.mul_sum, MonoidAlgebra.single_mul_single,
+            mul_one]
 
 /-- Multiplying an embedded augmentation difference by a transversal
 representative stays in `I_H + I_G I_H`. -/
@@ -778,7 +779,8 @@ theorem delta_mul_transversalNormElement_eq_sum
   simp only [mul_one]
   simp_rw [leftRepresentative_mul_transferComponent H T g]
   rw [sum_shifted_leftRepresentatives H T g]
-  simp [transversalNormElement, sub_mul, Finset.mul_sum]
+  simp only [transversalNormElement, Finset.mul_sum, sub_mul, MonoidAlgebra.single_mul_single,
+    mul_one, one_mul, Finset.sum_sub_distrib]
 
 /-- The group-ring element `δg · ∑ρ` belongs to the relative
 augmentation numerator. -/
@@ -982,7 +984,8 @@ theorem sum_deltaNormClass_eq_idealNormClass
               x.coeff g •
                 ((deltaElement G g : IntegralGroupRing G) *
                   transversalNormElement H T) := by
-                    simp [deltaNormElement]
+                    simp only [deltaNormElement, deltaElement_val, AddSubgroup.val_finsetSum,
+                      AddSubgroupClass.coe_zsmul, zsmul_eq_mul]
         _ = deltaCombination G x *
               transversalNormElement H T := by
                 simp_rw [← smul_mul_assoc]

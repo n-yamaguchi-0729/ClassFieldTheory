@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -51,7 +51,7 @@ theorem corestrict_openRestriction_one (X : TopRep.{u} ℤ G) (x : continuousCoh
   let P : C(Fin 1 → G, X) :=
     ⟨fun a => Z (r (a 0)) (a 0), by
       have hr : Continuous (fun a : Fin 1 → G => (r (a 0) : G)) :=
-        continuous_subtype_val.comp (r.continuous.comp (continuous_apply 0))
+        continuous_subtypeVal.comp (r.continuous.comp (continuous_apply 0))
       exact (Z.continuous.comp hr).eval (continuous_apply 0)⟩
   have hP (h : I) : translateTuple X (h : G) P = P := by
     apply ContinuousMap.ext
@@ -297,7 +297,7 @@ theorem corestrict_cupOneOne_left (a : continuousCohomology 1 A)
         have hr (i : Fin 2) : Continuous (fun t : Fin 2 → G => r (t i)) :=
           r.continuous.comp (continuous_apply i)
         have hX : Continuous (fun t : Fin 2 → G => X (t 0) (r (t 0))) :=
-          (X.continuous.comp (continuous_apply 0)).eval (continuous_subtype_val.comp (hr 0))
+          (X.continuous.comp (continuous_apply 0)).eval (continuous_subtypeVal.comp (hr 0))
         have hY : Continuous (fun t : Fin 2 → G => Y (r (t 0)) (r (t 1))) :=
           (Y.continuous.comp (hr 0)).eval (hr 1)
         exact hp.comp (hX.prodMk hY)⟩
@@ -331,7 +331,7 @@ theorem corestrict_cupOneOne_left (a : continuousCohomology 1 A)
       change resolutionTupleHomeomorph G C 2 w.val ![a, b] = _
       rw [show w = homogeneousCochainOfTuple G C 1 (invariantTupleTrace C H P hP)
         (invariantTupleTrace_equivariant C H P hP) from rfl, homogeneousCochainOfTuple_apply]
-      simp only [invariantTupleTrace, ContinuousMap.sum_apply, W]
+      simp only [invariantTupleTrace, sum_apply, W]
     have heval (a b d : G) : ((homogeneousCochains C).iCycles 2 e).val a b d =
         ∑ q : Q, E q ![a, b, d] := by
       change resolutionTupleHomeomorph G C 3
@@ -422,7 +422,7 @@ theorem cupOneOne_flip (a : continuousCohomology 1 A) (b : continuousCohomology 
     rw [← cochainOne_equivariant X, ← cochainOne_equivariant Y, he]
   let w := homogeneousCochainOfTuple G C 1 (-P) (by
     intro g t
-    simp only [ContinuousMap.neg_apply, hP, map_neg])
+    simp only [neg_apply, hP, map_neg])
   let c := cupOneOneCocycle p hp he x y
   let c' := cupOneOneCocycle p.flip (hp.comp continuous_swap) (fun g b a => he g a b) y x
   have hw (a b : G) : w.val a b = -p (X.val a b) (Y.val a b) := by

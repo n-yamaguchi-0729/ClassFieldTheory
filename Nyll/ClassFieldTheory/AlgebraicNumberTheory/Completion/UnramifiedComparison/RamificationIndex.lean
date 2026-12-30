@@ -52,14 +52,12 @@ variable
 completions is the ramification index of the corresponding global ideals. -/
 theorem chosenFinitePlace_completed_ramificationIdx'_eq_centre
     (v : HeightOneSpectrum (𝓞 K)) :
-    (𝓂[ChosenFinitePlaceBaseCompletion (K := K) v] :
-        Ideal 𝒪[ChosenFinitePlaceBaseCompletion (K := K) v]).ramificationIdx'
-      (𝓂[ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v] :
-        Ideal 𝒪[ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v]) =
-      v.asIdeal.ramificationIdx'
-        (finitePlaceExtensionCentre
-          (K := K) (L := L) v
-          (chosenFinitePlaceExtension (L := L) v)).asIdeal := by
+    let C := ChosenFinitePlaceBaseCompletion (K := K) v
+    let E := ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v
+    sSup {n : ℕ | Ideal.map (algebraMap 𝒪[C] 𝒪[E]) (𝓂[C] : Ideal 𝒪[C]) ≤
+      (𝓂[E] : Ideal 𝒪[E]) ^ n} =
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) := by
   let vK := HeightOneSpectrum.adicAbv K v
   let w := chosenFinitePlaceExtension (L := L) v
   let W := finitePlaceExtensionCentre (K := K) (L := L) v w
@@ -74,7 +72,7 @@ theorem chosenFinitePlace_completed_ramificationIdx'_eq_centre
     integerMap πBase
   let eTarget : 𝒪[E] ≃+* W.adicCompletionIntegers L :=
     chosenFinitePlaceLocalizedIntegerRingEquiv (K := K) (L := L) v
-  let eGlobal : ℕ := v.asIdeal.ramificationIdx' W.asIdeal
+  let eGlobal : ℕ := W.asIdeal.ramificationIdx (𝓞 K)
   have hπTargetField :
       (eTarget πTarget : W.adicCompletion L) =
         algebraMap L (W.adicCompletion L)
@@ -94,7 +92,7 @@ theorem chosenFinitePlace_completed_ramificationIdx'_eq_centre
       finitePlaceExtensionAdicCompletionRingEquiv
             (K := K) (L := L) v w
             (AbsoluteValue.completionMap
-              vK w.1 w.2
+              vK w.val w.property
               (algebraMap K vK.Completion
                 (πData.integer : K))) =
         _
@@ -114,7 +112,6 @@ theorem chosenFinitePlace_completed_ramificationIdx'_eq_centre
           W (algebraMap K L (πData.integer : K))
       _ = (v.valuation K (πData.integer : K)) ^ eGlobal := by
         dsimp only [eGlobal]
-        rw [Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal W.asIdeal v.ne_bot]
         symm
         exact HeightOneSpectrum.valuation_liesOver
           L v W (πData.integer : K)
@@ -185,10 +182,9 @@ theorem chosenFinitePlace_completed_ramificationIdx'_eq_centre
         Ideal.span ({πBase} : Set 𝒪[vK.Completion]) :=
     baseDVF.maximalIdeal_eq_span_uniformizer
       πData.completionInteger_isUniformizer
-  change
-    (𝓂[vK.Completion] : Ideal 𝒪[vK.Completion]).ramificationIdx'
-      (𝓂[E] : Ideal 𝒪[E]) = eGlobal
-  apply Ideal.ramificationIdx'_spec
+  change sSup {n : ℕ | Ideal.map integerMap (𝓂[vK.Completion] : Ideal 𝒪[vK.Completion]) ≤
+      (𝓂[E] : Ideal 𝒪[E]) ^ n} = eGlobal
+  refine IsGreatest.csSup_eq ⟨?_, fun n hn => ?_⟩
   · calc
       Ideal.map integerMap
           (𝓂[vK.Completion] : Ideal 𝒪[vK.Completion]) =
@@ -203,14 +199,22 @@ theorem chosenFinitePlace_completed_ramificationIdx'_eq_centre
         subst x
         change πTarget ∈ (𝓂[E] : Ideal 𝒪[E]) ^ eGlobal
         exact (hπTargetMem eGlobal).2 le_rfl
-  · intro hdeep
-    have hπDeep : πTarget ∈ (𝓂[E] : Ideal 𝒪[E]) ^ (eGlobal + 1) :=
-      hdeep (Ideal.mem_map_of_mem
-        integerMap
-        πData.completionInteger_mem_maximalIdeal)
-    exact (Nat.not_succ_le_self eGlobal)
-      ((hπTargetMem (eGlobal + 1)).1 hπDeep)
+  · exact (hπTargetMem n).1
+      (hn (Ideal.mem_map_of_mem integerMap πData.completionInteger_mem_maximalIdeal))
 
+private theorem transport_ideal_powers {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+    [Algebra R S] [Algebra R T] (e : S ≃ₐ[R] T) (p : Ideal R) (q : Ideal S) :
+    sSup {n : ℕ | p.map (algebraMap R S) ≤ q ^ n} =
+      sSup {n : ℕ | p.map (algebraMap R T) ≤ q.map e.toRingEquiv.toRingHom ^ n} := by
+  let f := e.toRingEquiv.toRingHom
+  have hf : f.comp (algebraMap R S) = algebraMap R T := RingHom.ext e.commutes
+  congr 1
+  ext n
+  change p.map (algebraMap R S) ≤ q ^ n ↔ p.map (algebraMap R T) ≤ q.map f ^ n
+  rw [← hf, ← Ideal.map_map, ← Ideal.map_pow]
+  exact (Ideal.relIsoOfBijective f e.bijective).symm.le_iff_le.symm
+
+open LocalFieldTheory.DiscreteValuationField.ValuedExtension in
 /-- The ramification index computed using the integral-closure valuation
 chosen for the finite local extension equals the ideal-theoretic index at
 the corresponding global centre. -/
@@ -226,10 +230,8 @@ theorem chosenFinitePlace_chosenLocal_ramificationIndex_eq_centre
     ValuationTheory.DiscreteValuationField.ValuedExtension.ramificationIndex
       (localCompleteDVF C).toDVF
       (chosenLocalExtensionCompleteDVF C E).toDVF =
-      v.asIdeal.ramificationIdx'
-        (finitePlaceExtensionCentre
-          (K := K) (L := L) v
-          (chosenFinitePlaceExtension (L := L) v)).asIdeal := by
+      (finitePlaceExtensionCentre (K := K) (L := L) v
+        (chosenFinitePlaceExtension (L := L) v)).asIdeal.ramificationIdx (𝓞 K) := by
   dsimp only
   let C := ChosenFinitePlaceBaseCompletion (K := K) v
   let E := ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v
@@ -272,36 +274,32 @@ theorem chosenFinitePlace_chosenLocal_ramificationIndex_eq_centre
     RingEquiv.subringCongr
       (congrArg ValuationSubring.toSubring hRing)
   let eAlg : target.valuationSubring ≃ₐ[base.valuationSubring] intrinsic :=
-    AlgEquiv.ofRingEquiv (f := eTarget) (by
+    AlgEquiv.ofCommutes (e := eTarget) (by
       intro a
       apply Subtype.ext
       rfl)
-  have htransport :=
-    Ideal.ramificationIdx'_map_eq
-      (base.maximalIdeal) (target.maximalIdeal) eAlg
   have hMax :
-      Ideal.map eTarget target.maximalIdeal =
+      Ideal.map eTarget.toRingHom target.maximalIdeal =
         IsLocalRing.maximalIdeal intrinsic :=
     ValuationTheory.ringEquiv_map_maximalIdeal eTarget
-  change
-    ValuationTheory.DiscreteValuationField.ValuedExtension.ramificationIndex
-      base.toDVF target.toDVF = _
-  calc
-    ValuationTheory.DiscreteValuationField.ValuedExtension.ramificationIndex
-        base.toDVF target.toDVF =
-        Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal := rfl
-    _ = Ideal.ramificationIdx' base.maximalIdeal
-          (Ideal.map eTarget target.maximalIdeal) := htransport.symm
-    _ = Ideal.ramificationIdx' base.maximalIdeal
-          (IsLocalRing.maximalIdeal intrinsic) := by rw [hMax]
-    _ = v.asIdeal.ramificationIdx'
-          (finitePlaceExtensionCentre
-            (K := K) (L := L) v
-            (chosenFinitePlaceExtension (L := L) v)).asIdeal := by
-      change
-        (𝓂[C] : Ideal 𝒪[C]).ramificationIdx'
-          (𝓂[E] : Ideal 𝒪[E]) = _
-      exact chosenFinitePlace_completed_ramificationIdx'_eq_centre
-        (K := K) (L := L) v
+  let e := ValuationTheory.DiscreteValuationField.ValuedExtension.ramificationIndex
+    base.toDVF target.toDVF
+  have he : Ideal.map (algebraMap base.valuationSubring target.valuationSubring)
+      base.maximalIdeal = target.maximalIdeal ^ e :=
+    maximalIdeal_map_eq_target_maximalIdeal_pow_ramificationIndex
+      base target
+  have hsup : sSup {n : ℕ | Ideal.map (algebraMap base.valuationSubring target.valuationSubring)
+      base.maximalIdeal ≤ target.maximalIdeal ^ n} = e := by
+    obtain ⟨π, hπ⟩ := target.exists_uniformizer
+    refine IsGreatest.csSup_eq ⟨he.le, fun n hn => le_of_not_gt fun h => ?_⟩
+    exact target_maximalIdeal_pow_not_le_pow_succ
+      target hπ e (he.ge.trans (le_trans hn (Ideal.pow_le_pow_right h)))
+  have htransport := transport_ideal_powers eAlg base.maximalIdeal target.maximalIdeal
+  rw [hsup] at htransport
+  refine htransport.trans ?_
+  change sSup {n : ℕ | Ideal.map (algebraMap base.valuationSubring intrinsic)
+    base.maximalIdeal ≤ (Ideal.map eTarget.toRingHom target.maximalIdeal) ^ n} = _
+  rw [hMax]
+  exact chosenFinitePlace_completed_ramificationIdx'_eq_centre (K := K) (L := L) v
 
 end

@@ -59,7 +59,7 @@ theorem ordinaryRayRealization_isSmallHilbertClassField
         (InfinitePlace.not_isUnramified_iff.mp hw).2
       have hbase := R.unramifiedOutsideModulus.2
         (w.comap (algebraMap K R.extension)) hvreal
-        (by simp [ordinaryRayClassModulus])
+        (by simp only [ordinaryRayClassModulus, Finset.notMem_empty, not_false_eq_true])
       exact hw (hbase w rfl)
   · intro F hF
     obtain ⟨g⟩ := hE.2 F hF

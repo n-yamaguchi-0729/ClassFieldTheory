@@ -42,7 +42,7 @@ def IsRayCongruent
       finitePlaceUnitEmbedding v x ∈
         rayLocalHigherUnitGroup v (m.finitePart v)) ∧
     (∀ v, v ∈ m.infinitePart →
-      0 < v.1.embedding_of_isReal v.2 (x : K))
+      0 < v.val.embedding_of_isReal v.property (x : K))
 
 namespace IsRayCongruent
 

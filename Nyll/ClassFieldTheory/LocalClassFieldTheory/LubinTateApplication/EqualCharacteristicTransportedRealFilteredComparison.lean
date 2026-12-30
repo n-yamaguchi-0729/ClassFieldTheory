@@ -187,7 +187,7 @@ theorem
           K p ϖ hϖ n
     rw [
       equalCharacteristicTransportedLubinTateNormSubgroup_eq_uniformizerPrincipalSubgroup]
-    simp [LocalFieldTheory.uniformizerPrincipalSubgroup]
+    simp only [uniformizerPrincipalSubgroup, pow_one, le_sup_left]
   have hφKer : φ.ker = localNormSubgroup K L := by
     change
       (abelianLocalArtinMonoidHom K L).ker =
@@ -565,8 +565,8 @@ theorem
     subst t
     calc
       artinPrincipalUnitStepGroup K L (0 : ℝ) = ⊤ := by
-        simpa [artinPrincipalUnitStepGroup,
-          RamificationTheory.natCeilStepFiltration] using
+        rw [artinPrincipalUnitStepGroup, RamificationTheory.natCeilStepFiltration, Nat.ceil_zero]
+        exact
           equalCharacteristicTransportedLubinTateArtinPrincipalUnitGroup_zero_eq_top
             K p ϖ hϖ n
       _ = localUpperRamificationGroup K L 0 :=

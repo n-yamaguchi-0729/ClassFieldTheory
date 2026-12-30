@@ -36,40 +36,40 @@ the result with the two families swapped gives equality of preimages. -/
 theorem finiteAbelianArtinFamilies_subgroup_preimage_le
     (K : Type u) [Field K] [TopologicalSpace K]
     (f g : (E : FiniteAbelianLocalExtension K) →
-      Kˣ →ₜ* (E.1 ≃ₐ[K] E.1))
+      Kˣ →ₜ* (E.val ≃ₐ[K] E.val))
     (hfker : ∀ E : FiniteAbelianLocalExtension K,
       (f E).toMonoidHom.ker = E.normSubgroup)
     (hgker : ∀ E : FiniteAbelianLocalExtension K,
       (g E).toMonoidHom.ker = E.normSubgroup)
     (hfcoh : ∀ (E F : FiniteAbelianLocalExtension K)
-      (hEF : E.1 ≤ F.1) (x : Kˣ) (y : E.1),
+      (hEF : E.val ≤ F.val) (x : Kˣ) (y : E.val),
       IntermediateField.inclusion hEF ((f E x) y) =
         (f F x) (IntermediateField.inclusion hEF y))
     (hgcoh : ∀ (E F : FiniteAbelianLocalExtension K)
-      (hEF : E.1 ≤ F.1) (x : Kˣ) (y : E.1),
+      (hEF : E.val ≤ F.val) (x : Kˣ) (y : E.val),
       IntermediateField.inclusion hEF ((g E x) y) =
         (g F x) (IntermediateField.inclusion hEF y))
     (F : FiniteAbelianLocalExtension K)
-    (S : Subgroup (F.1 ≃ₐ[K] F.1)) (x : Kˣ) :
+    (S : Subgroup (F.val ≃ₐ[K] F.val)) (x : Kˣ) :
     f F x ∈ S → g F x ∈ S := by
-  let M₀ : IntermediateField K F.1 := IntermediateField.fixedField S
-  let M : IntermediateField K (SeparableClosure K) := M₀.map F.1.val
-  let e : M₀ ≃ₐ[K] M := IntermediateField.equivMap M₀ F.1.val
+  let M₀ : IntermediateField K F.val := IntermediateField.fixedField S
+  let M : IntermediateField K (SeparableClosure K) := M₀.map F.val.val
+  let e : M₀ ≃ₐ[K] M := IntermediateField.equivMap M₀ F.val.val
   let : FiniteDimensional K M :=
     LinearEquiv.finiteDimensional e.toLinearEquiv
   let : IsAbelianGalois K M :=
     IsAbelianGalois.of_algHom e.symm.toAlgHom
   let Mpack : FiniteAbelianLocalExtension K :=
     ⟨M, inferInstance, inferInstance⟩
-  have hMF : M ≤ F.1 := by
+  have hMF : M ≤ F.val := by
     intro z hz
     obtain ⟨y, _, rfl⟩ := (IntermediateField.mem_map M₀).mp hz
     exact y.property
   have heIncl (y : M₀) :
-      IntermediateField.inclusion hMF (e y) = (y : F.1) := by
+      IntermediateField.inclusion hMF (e y) = (y : F.val) := by
     apply Subtype.ext
-    exact IntermediateField.coe_equivMap_apply M₀ F.1.val y
-  have hFix (σ : F.1 ≃ₐ[K] F.1) :
+    exact IntermediateField.coe_equivMap_apply M₀ F.val.val y
+  have hFix (σ : F.val ≃ₐ[K] F.val) :
       σ ∈ S ↔
         ∀ z : M, σ (IntermediateField.inclusion hMF z) =
           IntermediateField.inclusion hMF z := by

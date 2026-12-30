@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -111,6 +111,10 @@ attribute [local instance] stageSeparableClosureAlgebra
 @[reducible] local instance corestrictionStageAlgebra
     (D : FiniteGaloisIntermediateField F (SeparableClosure F)) :
     Algebra (↥F) (↥D.toIntermediateField) := finiteGaloisStageAlgebra D
+
+@[reducible] local instance corestrictionStageSMul
+    (D : FiniteGaloisIntermediateField F (SeparableClosure F)) :
+    SMul F (↥D.toIntermediateField) := (finiteGaloisStageAlgebra D).toSMul
 
 omit [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
     [IsAbelianGalois K ↥E.toIntermediateField] [FiniteDimensional K ↥F] in

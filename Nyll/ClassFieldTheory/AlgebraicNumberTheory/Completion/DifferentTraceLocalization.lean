@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -36,34 +36,35 @@ theorem finitePlace_trace_mul_mem_integers_of_mem_globalTraceDual
     (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) :
     let vK := HeightOneSpectrum.adicAbv K v
     let hvK := HeightOneSpectrum.isNonarchimedean_adicAbv K v
-    let : Algebra vK.Completion w.1.Completion := AbsoluteValue.completionAlgebra vK w.1 w.2
-    ∀ z : absoluteValueCompletionIntegers w.1 (absoluteValueExtension_isNonarchimedean vK hvK w),
-      Algebra.trace vK.Completion w.1.Completion (AbsoluteValue.toCompletion w.1 d * z) ∈
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
+    ∀ z : absoluteValueCompletionIntegers w.val (absoluteValueExtension_isNonarchimedean vK hvK w),
+      Algebra.trace vK.Completion w.val.Completion (AbsoluteValue.toCompletion w.val d * z) ∈
         absoluteValueCompletionIntegers vK hvK := by
   intro vK hvK algebraOwner z
   classical
   let hvK0 : vK.IsNontrivial := RayClass.adicAbv_isNontrivial v
   let W := AbsoluteValueExtension vK L
   let : Fintype W := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK0
-  let : ∀ u : W, Algebra vK.Completion u.1.Completion :=
-    fun u => AbsoluteValue.completionAlgebra vK u.1 u.2
-  let : ∀ u : W, Module.Finite vK.Completion u.1.Completion :=
+  let : ∀ u : W, Algebra vK.Completion u.val.Completion :=
+    fun u => AbsoluteValue.completionAlgebra vK u.val u.property
+  let : ∀ u : W, Module.Finite vK.Completion u.val.Completion :=
     fun u => completionModuleFinite vK hvK0 u
-  let : ∀ u : W, Module.Free vK.Completion u.1.Completion :=
-    fun u => Module.Free.of_divisionRing vK.Completion u.1.Completion
+  let : ∀ u : W, Module.Free vK.Completion u.val.Completion :=
+    fun u => Module.Free.of_divisionRing vK.Completion u.val.Completion
   let : NontriviallyNormedField vK.Completion :=
     absoluteValueExtension_completionNontriviallyNormedField vK hvK0
-  let : ∀ u : W, NormedAlgebra vK.Completion u.1.Completion :=
+  let : ∀ u : W, NormedAlgebra vK.Completion u.val.Completion :=
     fun u => absoluteValueExtension_completionNormedAlgebra vK u
-  let V (u : W) := absoluteValueCompletionIntegers u.1
+  let V (u : W) := absoluteValueCompletionIntegers u.val
     (absoluteValueExtension_isNonarchimedean vK hvK u)
-  let T (a : ∀ u : W, V u) := ∑ u : W, Algebra.trace vK.Completion u.1.Completion
-    (AbsoluteValue.toCompletion u.1 d * (a u : u.1.Completion))
+  let T (a : ∀ u : W, V u) := ∑ u : W, Algebra.trace vK.Completion u.val.Completion
+    (AbsoluteValue.toCompletion u.val d * (a u : u.val.Completion))
   have hT : Continuous T := by
     apply continuous_finsetSum Finset.univ
     intro u hu
-    exact (Algebra.trace vK.Completion u.1.Completion).continuous_of_finiteDimensional.comp
-      (continuous_const.mul (continuous_subtype_val.comp (continuous_apply u)))
+    exact (Algebra.trace vK.Completion u.val.Completion).continuous_of_finiteDimensional.comp
+      (continuous_const.mul (continuous_subtypeVal.comp (continuous_apply u)))
   have hclosed : IsClosed {a : ∀ u : W, V u | T a ∈ absoluteValueCompletionIntegers vK hvK} := by
     change IsClosed {a : ∀ u : W, V u | ‖T a‖ ≤ 1}
     exact isClosed_le (continuous_norm.comp hT) continuous_const
@@ -71,8 +72,8 @@ theorem finitePlace_trace_mul_mem_integers_of_mem_globalTraceDual
       T (finitePlaceIntegralDiagonal v a) ∈ absoluteValueCompletionIntegers vK hvK := by
     let e := completionTensorDecomposition_left (K := K) (L := L) vK hvK0
     have he (u : W) : e (1 ⊗ₜ[K] (d * (a : L))) u =
-        AbsoluteValue.toCompletion u.1 d *
-          (finitePlaceIntegralDiagonal v a u : u.1.Completion) := by
+        AbsoluteValue.toCompletion u.val d *
+          (finitePlaceIntegralDiagonal v a u : u.val.Completion) := by
       change completionTensorDecomposition_left vK hvK0 (1 ⊗ₜ[K] (d * (a : L))) u = _
       rw [completionTensorDecomposition_left_tmul_apply, map_one, one_mul, map_mul]
       rfl
@@ -80,24 +81,25 @@ theorem finitePlace_trace_mul_mem_integers_of_mem_globalTraceDual
         algebraMap K vK.Completion (Algebra.trace K L (d * (a : L))) := by
       dsimp only [T]
       simp_rw [← he]
-      rw [← algebra_trace_pi_apply (fun u : W => u.1.Completion),
+      rw [← algebra_trace_pi_apply (fun u : W => u.val.Completion),
         Algebra.trace_eq_of_algEquiv e, algebra_trace_baseChange_tmul]
     obtain ⟨b, hb⟩ := (Submodule.mem_traceDual.mp hd) (a : L)
       (Submodule.mem_one.mpr ⟨a, rfl⟩)
     rw [Algebra.traceForm_apply] at hb
     rw [hr, ← hb]
     let u : AbsoluteValueExtension vK K := ⟨vK, fun x => by rw [Algebra.algebraMap_self_apply]⟩
-    exact (finitePlaceIntegralDiagonal v b u).2
+    exact (finitePlaceIntegralDiagonal v b u).property
   have h : T (Pi.single w z) ∈ absoluteValueCompletionIntegers vK hvK :=
     DenseRange.induction_on (denseRange_finitePlaceIntegralDiagonal (L := L) v)
       (Pi.single w z) hclosed hdiag
   have hsingle : T (Pi.single w z) =
-      Algebra.trace vK.Completion w.1.Completion (AbsoluteValue.toCompletion w.1 d * z) := by
+      Algebra.trace vK.Completion w.val.Completion (AbsoluteValue.toCompletion w.val d * z) := by
     dsimp only [T]
     rw [Finset.sum_eq_single w, Pi.single_eq_same]
     · intro u _ hu
       rw [Pi.single_eq_of_ne hu]
-      change Algebra.trace vK.Completion u.1.Completion (AbsoluteValue.toCompletion u.1 d * 0) = 0
+      change Algebra.trace vK.Completion u.val.Completion (AbsoluteValue.toCompletion u.val d * 0) =
+        0
       rw [mul_zero, map_zero]
     · exact fun hw => (hw (Finset.mem_univ w)).elim
   rwa [hsingle] at h
@@ -109,32 +111,33 @@ theorem finitePlace_traceDualExpansion
     {ι : Type*} [Fintype ι] (b y : ι → L)
     (h : ∀ x : L, ∑ i, Algebra.trace K L (x * b i) • y i = x)
     (v : HeightOneSpectrum (𝓞 K)) (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L)
-    (z : w.1.Completion) :
+    (z : w.val.Completion) :
     let vK := HeightOneSpectrum.adicAbv K v
-    let : Algebra vK.Completion w.1.Completion := AbsoluteValue.completionAlgebra vK w.1 w.2
-    ∑ i, Algebra.trace vK.Completion w.1.Completion (z * AbsoluteValue.toCompletion w.1 (b i)) •
-      AbsoluteValue.toCompletion w.1 (y i) = z := by
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
+    ∑ i, Algebra.trace vK.Completion w.val.Completion (z * AbsoluteValue.toCompletion w.val (b i)) •
+      AbsoluteValue.toCompletion w.val (y i) = z := by
   intro vK algebraOwner
   classical
   let hvK0 : vK.IsNontrivial := RayClass.adicAbv_isNontrivial v
   let W := AbsoluteValueExtension vK L
   let : Fintype W := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK0
-  let : ∀ u : W, Algebra vK.Completion u.1.Completion :=
-    fun u => AbsoluteValue.completionAlgebra vK u.1 u.2
-  let : ∀ u : W, Module.Finite vK.Completion u.1.Completion :=
+  let : ∀ u : W, Algebra vK.Completion u.val.Completion :=
+    fun u => AbsoluteValue.completionAlgebra vK u.val u.property
+  let : ∀ u : W, Module.Finite vK.Completion u.val.Completion :=
     fun u => completionModuleFinite vK hvK0 u
-  let : ∀ u : W, Module.Free vK.Completion u.1.Completion :=
-    fun u => Module.Free.of_divisionRing vK.Completion u.1.Completion
+  let : ∀ u : W, Module.Free vK.Completion u.val.Completion :=
+    fun u => Module.Free.of_divisionRing vK.Completion u.val.Completion
   let F := vK.Completion
   let e := completionTensorDecomposition_left (K := K) (L := L) vK hvK0
-  have he (x : L) (u : W) : e (1 ⊗ₜ[K] x) u = AbsoluteValue.toCompletion u.1 x := by
+  have he (x : L) (u : W) : e (1 ⊗ₜ[K] x) u = AbsoluteValue.toCompletion u.val x := by
     rw [completionTensorDecomposition_left_tmul_apply, map_one, one_mul]
     rfl
   have hsingle (x : L) :
       Algebra.trace F (F ⊗[K] L) (e.symm (Pi.single w z) * (1 ⊗ₜ[K] x)) =
-        Algebra.trace F w.1.Completion (z * AbsoluteValue.toCompletion w.1 x) := by
+        Algebra.trace F w.val.Completion (z * AbsoluteValue.toCompletion w.val x) := by
     rw [← Algebra.trace_eq_of_algEquiv e, map_mul, AlgEquiv.apply_symm_apply,
-      algebra_trace_pi_apply (fun u : W => u.1.Completion)]
+      algebra_trace_pi_apply (fun u : W => u.val.Completion)]
     simp only [Pi.mul_apply, he]
     rw [Finset.sum_eq_single w, Pi.single_eq_same]
     · intro u _ hu
@@ -166,18 +169,20 @@ theorem finitePlace_span_globalTraceDual_eq_localTraceDual
     (v : HeightOneSpectrum (𝓞 K)) (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) :
     let vK := HeightOneSpectrum.adicAbv K v
     let hvK := HeightOneSpectrum.isNonarchimedean_adicAbv K v
-    let : Algebra vK.Completion w.1.Completion := AbsoluteValue.completionAlgebra vK w.1 w.2
-    let O := absoluteValueCompletionIntegers w.1 (absoluteValueExtension_isNonarchimedean vK hvK w)
-    (Submodule.span O (AbsoluteValue.toCompletion w.1 ''
-      (Submodule.traceDual (𝓞 K) K (1 : Submodule (𝓞 L) L) : Set L)) : Set w.1.Completion) =
-      {z | ∀ a : O, Algebra.trace vK.Completion w.1.Completion (z * a) ∈
+    let : Algebra vK.Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra vK w.val w.property
+    let O := absoluteValueCompletionIntegers w.val
+      (absoluteValueExtension_isNonarchimedean vK hvK w)
+    (Submodule.span O (AbsoluteValue.toCompletion w.val ''
+      (Submodule.traceDual (𝓞 K) K (1 : Submodule (𝓞 L) L) : Set L)) : Set w.val.Completion) =
+      {z | ∀ a : O, Algebra.trace vK.Completion w.val.Completion (z * a) ∈
         absoluteValueCompletionIntegers vK hvK} := by
   intro vK hvK algebraOwner O
   classical
-  let E := w.1.Completion
+  let E := w.val.Completion
   let F := vK.Completion
   let D := Submodule.traceDual (𝓞 K) K (1 : Submodule (𝓞 L) L)
-  let S := Submodule.span O (AbsoluteValue.toCompletion w.1 '' (D : Set L))
+  let S := Submodule.span O (AbsoluteValue.toCompletion w.val '' (D : Set L))
   refine Set.Subset.antisymm ?_ ?_
   · intro z hz
     change z ∈ S at hz
@@ -210,8 +215,8 @@ theorem finitePlace_span_globalTraceDual_eq_localTraceDual
     let t := Algebra.trace F E (z * (a : E))
     have ht : (algebraMap F E t) ∈ O := by
       change ‖algebraMap F E t‖ ≤ 1
-      change AbsoluteValue.completionAbsoluteValue w.1 (algebraMap F E t) ≤ 1
-      rw [AbsoluteValue.completionAbsoluteValue_extends vK w.1 w.2]
+      change AbsoluteValue.completionAbsoluteValue w.val (algebraMap F E t) ≤ 1
+      rw [AbsoluteValue.completionAbsoluteValue_extends vK w.val w.property]
       exact hz a
     exact S.smul_mem (⟨algebraMap F E t, ht⟩ : O)
       (Submodule.subset_span ⟨y i, hy i, rfl⟩)

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -45,7 +45,7 @@ theorem finite_localPrimaryRoots : Finite (CommGroup.primaryComponent Kˣ p) := 
   have hU : IsCompact (U : Set Kˣ) := isCompact_range (integerUnitsToFieldUnits_continuous K)
   let : CompactSpace U := isCompact_iff_compactSpace.mp hU
   have hW : IsOpen (W : Set U) :=
-    (isOpen_fieldPrincipalUnits K depth).preimage continuous_subtype_val
+    (isOpen_fieldPrincipalUnits K depth).preimage continuous_subtypeVal
   let : Finite (U ⧸ W) := Subgroup.quotient_finite_of_isOpen W hW
   let P := CommGroup.primaryComponent Kˣ p
   have hPU : P ≤ U := by

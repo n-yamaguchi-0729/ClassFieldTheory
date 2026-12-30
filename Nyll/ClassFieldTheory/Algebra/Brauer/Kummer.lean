@@ -1,14 +1,16 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
 
 module
 
+import StacksFrontier.AlgebraicGeometry.EtaleCohomology.GaloisCohomology.Hilbert90
+
 public import Nyll.ClassFieldTheory.Algebra.Brauer.Cohomology
 public import Nyll.ClassFieldTheory.Algebra.Brauer.UnitsInvariants
-public import Nyll.GaloisCohomology.Kummer.Concrete.ContinuousHilbert90
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
 public import Nyll.GaloisCohomology.Topology.ContinuousH0Naturality
 public import Nyll.GaloisCohomology.Topology.ContinuousCohomologyRepresentatives
 public import Nyll.GaloisCohomology.Topology.ContinuousCrossedHom
@@ -52,7 +54,8 @@ private theorem separableUnitsCrossedHom_primitive (c : CrossedHom U) :
     exact h.trans (mul_comm _ _)
   have hconst : IsLocallyConstant cMul :=
     ((IsLocallyConstant.iff_continuous c.toFun).mpr c.continuous_toFun).comp Additive.toMul
-  obtain ⟨b, hb⟩ := KummerTheory.noetherHilbert90_of_isLocallyConstant cMul hmult hconst
+  obtain ⟨b, hb⟩ :=
+    Stacks.GaloisCohomology.isMulCoboundary₁_of_isLocallyConstant_of_isMulCocycle₁ cMul hconst hmult
   let b₀ : U := Additive.ofMul b
   exact ⟨b₀, fun σ => congrArg Additive.ofMul (hb σ).symm⟩
 
@@ -88,12 +91,12 @@ private theorem unitsCocycle_values (z : cocycles U 1) (σ τ : G) :
   let z₀ := C.iCycles 1 z
   have h := ConcreteCategory.congr_hom (C.iCycles_d 1 2) z
   have hd := congrArg (fun w => w 1 σ τ) (homogeneousCochains.d_apply U 1 z₀)
-  have hz := congrArg (fun w : C.X 2 => w.1 1 σ τ) h
-  change (((C.d 1 2).hom z₀).1 1 σ τ) = 0 at hz
+  have hz := congrArg (fun w : C.X 2 => w.val 1 σ τ) h
+  change (((C.d 1 2).hom z₀).val 1 σ τ) = 0 at hz
   rw [hd] at hz
-  simp only [d_succ, d_zero, TopRep.hom_sub, ContIntertwiningMap.sub_apply,
+  simp only [d_succ, d_zero, TopRep.hom_sub, sub_apply,
     coind₁ι_toFun, coind₁Map_toFun, ContinuousMap.const_apply,
-    ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom, ContinuousMap.sub_apply] at hz
+    ContinuousMap.comp_apply, ConcreteCategory.hom_ofHom, sub_apply] at hz
   exact sub_eq_zero.mp hz
 
 private theorem unitsCocycle_boundary (z : cocycles U 1) (b₀ : U)

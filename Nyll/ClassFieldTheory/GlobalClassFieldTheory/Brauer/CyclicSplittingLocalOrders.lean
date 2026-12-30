@@ -109,10 +109,10 @@ theorem exists_cyclotomicIdeleClassCharacter_local_order
   have hd : 0 < d := IdeleGroup.finitePlaceCompletionDegree_pos (K := ℚ) (L := K) v
   let f := d * n
   have hf : 0 < f := Nat.mul_pos hd hn
-  let m : ℕ+ := ⟨q.1 ^ f - 1, Nat.sub_pos_of_lt (Nat.one_lt_pow hf.ne' q.2.one_lt)⟩
-  let : Fact (Nat.Prime q.1) := ⟨q.2⟩
+  let m : ℕ+ := ⟨q.val ^ f - 1, Nat.sub_pos_of_lt (Nat.one_lt_pow hf.ne' q.property.one_lt)⟩
+  let : Fact (Nat.Prime q.val) := ⟨q.property⟩
   let : NeZero (m : ℕ) := ⟨m.pos.ne'⟩
-  have hcop : q.1.Coprime (m : ℕ) := prime_coprime_pow_sub_one q.1 f hf
+  have hcop : q.val.Coprime (m : ℕ) := prime_coprime_pow_sub_one q.val f hf
   let u : (w.adicCompletion ℚ)ˣ :=
     cast (congrArg (fun w : HeightOneSpectrum (𝓞 ℚ) => (w.adicCompletion ℚ)ˣ) hw)
       (rationalPrimeUniformizerLocalInput q)
@@ -131,13 +131,13 @@ theorem exists_cyclotomicIdeleClassCharacter_local_order
   change orderOf (e (A (ideleClassNorm ℚ K (IdeleGroup.finitePlaceIdeleClass v a)))) = n
   rw [hnorm, map_pow, finitePlaceIdeleClass_cast_rationalUniformizer q w hw, map_pow, map_pow]
   have hFrob : e (A (IdeleGroup.finitePlaceIdeleClass (RayClass.rationalPrime q)
-      (rationalPrimeUniformizerLocalInput q))) = ZMod.unitOfCoprime q.1 hcop :=
+      (rationalPrimeUniformizerLocalInput q))) = ZMod.unitOfCoprime q.val hcop :=
     rationalCyclotomicLevel_arithmeticGlobalNormResidue_at_unramifiedPrime
-      (m : ℕ) q (q.2.coprime_iff_not_dvd.mp hcop)
+      (m : ℕ) q (q.property.coprime_iff_not_dvd.mp hcop)
   rw [hFrob]
-  have horder : orderOf (ZMod.unitOfCoprime q.1 hcop) = f :=
-    padicCyclotomicUnramifiedResidueDegree_prime_pow_sub_one q.1 f hf
-  have hdiv : d ∣ orderOf (ZMod.unitOfCoprime q.1 hcop) := by
+  have horder : orderOf (ZMod.unitOfCoprime q.val hcop) = f :=
+    padicCyclotomicUnramifiedResidueDegree_prime_pow_sub_one q.val f hf
+  have hdiv : d ∣ orderOf (ZMod.unitOfCoprime q.val hcop) := by
     rw [horder]
     exact dvd_mul_right d n
   rw [orderOf_pow_of_dvd hd.ne' hdiv, horder]

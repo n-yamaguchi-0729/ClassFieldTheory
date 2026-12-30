@@ -49,78 +49,78 @@ private theorem ρ_mul_apply (g h : G) (a : X) : X.ρ g (X.ρ h a) = X.ρ (g * h
 
 private theorem homogeneousOne_differential
     (z : (homogeneousCochains X).X 1) (a b c : G) :
-    (((homogeneousCochains X).d 1 2).hom z).1 a b c = z.1 b c - z.1 a c + z.1 a b := by
+    (((homogeneousCochains X).d 1 2).hom z).val a b c = z.val b c - z.val a c + z.val a b := by
   rw [congrArg (fun τ => τ a b c) (homogeneousCochains.d_apply X 1 z)]
-  change z.1 b c - (z.1 a c - z.1 a b) = _
+  change z.val b c - (z.val a c - z.val a b) = _
   abel
 
 private theorem homogeneousTwo_differential
     (z : (homogeneousCochains X).X 2) (a b c d : G) :
-    (((homogeneousCochains X).d 2 3).hom z).1 a b c d =
-      z.1 b c d - z.1 a c d + z.1 a b d - z.1 a b c := by
+    (((homogeneousCochains X).d 2 3).hom z).val a b c d =
+      z.val b c d - z.val a c d + z.val a b d - z.val a b c := by
   rw [congrArg (fun τ => τ a b c d) (homogeneousCochains.d_apply X 2 z)]
-  change z.1 b c d - (z.1 a c d - (z.1 a b d - z.1 a b c)) = _
+  change z.val b c d - (z.val a c d - (z.val a b d - z.val a b c)) = _
   abel
 
 private theorem homogeneousTwo_equivariant
     (z : (homogeneousCochains X).X 2) (g a b c : G) :
-    X.ρ g (z.1 a b c) = z.1 (g * a) (g * b) (g * c) := by
-  have h := congrArg (fun τ => τ (g * a) (g * b) (g * c)) (z.2 g)
-  change X.ρ g (z.1 (g⁻¹ * (g * a)) (g⁻¹ * (g * b)) (g⁻¹ * (g * c))) = _ at h
+    X.ρ g (z.val a b c) = z.val (g * a) (g * b) (g * c) := by
+  have h := congrArg (fun τ => τ (g * a) (g * b) (g * c)) (z.property g)
+  change X.ρ g (z.val (g⁻¹ * (g * a)) (g⁻¹ * (g * b)) (g⁻¹ * (g * c))) = _ at h
   simpa only [inv_mul_cancel_left] using h
 
 private theorem homogeneousOne_equivariant
     (z : (homogeneousCochains X).X 1) (g a b : G) :
-    X.ρ g (z.1 a b) = z.1 (g * a) (g * b) := by
-  have h := congrArg (fun τ => τ (g * a) (g * b)) (z.2 g)
-  change X.ρ g (z.1 (g⁻¹ * (g * a)) (g⁻¹ * (g * b))) = _ at h
+    X.ρ g (z.val a b) = z.val (g * a) (g * b) := by
+  have h := congrArg (fun τ => τ (g * a) (g * b)) (z.property g)
+  change X.ρ g (z.val (g⁻¹ * (g * a)) (g⁻¹ * (g * b))) = _ at h
   simpa only [inv_mul_cancel_left] using h
 
 private theorem dehomogenizeTwo_injective :
     Function.Injective (fun z : (homogeneousCochains X).X 2 =>
-      fun p : G × G => z.1 1 p.1 (p.1 * p.2)) := by
+      fun p : G × G => z.val 1 p.1 (p.1 * p.2)) := by
   intro z w h
   apply Subtype.ext
   ext a b c
   have norm (z₀ : (homogeneousCochains X).X 2) :
-      X.ρ a (z₀.1 1 (a⁻¹ * b) (a⁻¹ * c)) = z₀.1 a b c := by
+      X.ρ a (z₀.val 1 (a⁻¹ * b) (a⁻¹ * c)) = z₀.val a b c := by
     simpa only [mul_one, mul_inv_cancel_left] using
       homogeneousTwo_equivariant X z₀ a 1 (a⁻¹ * b) (a⁻¹ * c)
   rw [← norm z, ← norm w]
   apply congrArg (X.ρ a)
   have h₀ := congrFun h (a⁻¹ * b, b⁻¹ * c)
-  change z.1 1 (a⁻¹ * b) ((a⁻¹ * b) * (b⁻¹ * c)) =
-    w.1 1 (a⁻¹ * b) ((a⁻¹ * b) * (b⁻¹ * c)) at h₀
+  change z.val 1 (a⁻¹ * b) ((a⁻¹ * b) * (b⁻¹ * c)) =
+    w.val 1 (a⁻¹ * b) ((a⁻¹ * b) * (b⁻¹ * c)) at h₀
   simpa only [mul_assoc, mul_inv_cancel_left] using h₀
 
 /-- Dehomogenization on actual degree-two cocycles. -/
 def dehomogenizeIntegralTwo :
     cocycles X 2 →+ groupCohomology.cocycles₂ (underlyingIntegralRep X) where
-  toFun z := ⟨fun p => ((homogeneousCochains X).iCycles 2 z).1 1 p.1 (p.1 * p.2), by
+  toFun z := ⟨fun p => ((homogeneousCochains X).iCycles 2 z).val 1 p.1 (p.1 * p.2), by
     apply (groupCohomology.mem_cocycles₂_def _).mpr
     intro a b c
     let w := (homogeneousCochains X).iCycles 2 z
     have h := degreeTwo_cocycle_equation X z 1 a (a * b) (a * b * c)
     have he := homogeneousTwo_equivariant X w a 1 b (b * c)
     rw [mul_one, ← mul_assoc] at he
-    change X.ρ a (w.1 1 b (b * c)) - w.1 1 (a * b) (a * b * c) +
-      w.1 1 a (a * (b * c)) - w.1 1 a (a * b) = 0
+    change X.ρ a (w.val 1 b (b * c)) - w.val 1 (a * b) (a * b * c) +
+      w.val 1 a (a * (b * c)) - w.val 1 a (a * b) = 0
     rw [he, ← mul_assoc]
     exact h⟩
   map_zero' := by
     apply groupCohomology.cocycles₂_ext
     intro a b
-    exact congrArg (fun f : (homogeneousCochains X).X 2 => f.1 1 a (a * b))
+    exact congrArg (fun f : (homogeneousCochains X).X 2 => f.val 1 a (a * b))
       (map_zero ((homogeneousCochains X).iCycles 2).hom)
   map_add' z w := by
     apply groupCohomology.cocycles₂_ext
     intro a b
-    exact congrArg (fun f : (homogeneousCochains X).X 2 => f.1 1 a (a * b))
+    exact congrArg (fun f : (homogeneousCochains X).X 2 => f.val 1 a (a * b))
       (map_add ((homogeneousCochains X).iCycles 2).hom z w)
 
 /-- The comparison retains the original inhomogeneous values. -/
 theorem dehomogenizeIntegralTwo_apply (z : cocycles X 2) (a b : G) :
-    dehomogenizeIntegralTwo X z (a, b) = ((homogeneousCochains X).iCycles 2 z).1 1 a (a * b) :=
+    dehomogenizeIntegralTwo X z (a, b) = ((homogeneousCochains X).iCycles 2 z).val 1 a (a * b) :=
   rfl
 
 /-- The homogeneous cocycle is recovered using its actual coefficient
@@ -137,11 +137,11 @@ theorem homogeneousIntegralTwo_apply (z : cocycles X 2) (a b c : G) :
 boundary of the original degree-one primitive. -/
 theorem dehomogenizeBoundary_one_apply
     (z : (homogeneousCochains X).X 1) (a b : G) :
-    (((homogeneousCochains X).d 1 2).hom z).1 1 a (a * b) =
-      groupCohomology.d₁₂ (underlyingIntegralRep X) (fun g => z.1 1 g) (a, b) := by
+    (((homogeneousCochains X).d 1 2).hom z).val 1 a (a * b) =
+      groupCohomology.d₁₂ (underlyingIntegralRep X) (fun g => z.val 1 g) (a, b) := by
   rw [homogeneousOne_differential]
-  change z.1 a (a * b) - z.1 1 (a * b) + z.1 1 a =
-    X.ρ a (z.1 1 b) - z.1 1 (a * b) + z.1 1 a
+  change z.val a (a * b) - z.val 1 (a * b) + z.val 1 a =
+    X.ρ a (z.val 1 b) - z.val 1 (a * b) + z.val 1 a
   have h := homogeneousOne_equivariant X z a 1 b
   rw [mul_one] at h
   rw [h]
@@ -182,7 +182,7 @@ private theorem homogenizeTwo_mem_cycles (z : groupCohomology.cocycles₂ (under
   ext a b c d
   rw [homogeneousTwo_differential]
   let z₀ : G × G → X := z
-  have h := (groupCohomology.mem_cocycles₂_def _).mp z.2 (a⁻¹ * b) (b⁻¹ * c) (c⁻¹ * d)
+  have h := (groupCohomology.mem_cocycles₂_def _).mp z.property (a⁻¹ * b) (b⁻¹ * c) (c⁻¹ * d)
   change X.ρ (a⁻¹ * b) (z₀ (b⁻¹ * c, c⁻¹ * d)) - z₀ ((a⁻¹ * b) * (b⁻¹ * c), c⁻¹ * d) +
     z₀ (a⁻¹ * b, (b⁻¹ * c) * (c⁻¹ * d)) - z₀ (a⁻¹ * b, b⁻¹ * c) = 0 at h
   rw [show (a⁻¹ * b) * (b⁻¹ * c) = a⁻¹ * c by group,
@@ -206,7 +206,7 @@ theorem dehomogenizeIntegralTwo_surjective : Function.Surjective (dehomogenizeIn
     exact CrossedHom.scalarLine_one w
   refine ⟨w', groupCohomology.cocycles₂_ext (fun a b => ?_)⟩
   rw [dehomogenizeIntegralTwo_apply]
-  change (C.iCycles 2 w').1 1 a (a * b) = _
+  change (C.iCycles 2 w').val 1 a (a * b) = _
   rw [hw]
   change X.ρ 1 (z (1⁻¹ * a, a⁻¹ * (a * b))) = z (a, b)
   rw [inv_one, one_mul, inv_mul_cancel_left, map_one]
@@ -222,16 +222,16 @@ theorem dehomogenizeIntegralTwo_class_eq_zero_iff (z : cocycles X 2) :
   constructor
   · rintro ⟨c, hc⟩
     let w := homogenizeOne X c
-    have hw (a : G) : w.1 1 a = c a := by
+    have hw (a : G) : w.val 1 a = c a := by
       change X.ρ 1 (c (1⁻¹ * a)) = c a
       rw [inv_one, one_mul, map_one]
       rfl
     have hboundary : (C.d 1 2).hom w = y := by
       apply dehomogenizeTwo_injective X
       funext p
-      change ((C.d 1 2).hom w).1 1 p.1 (p.1 * p.2) = y.1 1 p.1 (p.1 * p.2)
+      change ((C.d 1 2).hom w).val 1 p.1 (p.1 * p.2) = y.val 1 p.1 (p.1 * p.2)
       rw [dehomogenizeBoundary_one_apply X w p.1 p.2]
-      have hfun : (fun a => w.1 1 a) = c := funext hw
+      have hfun : (fun a => w.val 1 a) = c := funext hw
       rw [hfun]
       exact congrFun hc p
     have hcycle : (C.toCycles 1 2).hom w = z := by
@@ -244,9 +244,9 @@ theorem dehomogenizeIntegralTwo_class_eq_zero_iff (z : cocycles X 2) :
   · intro h
     obtain ⟨w, hw⟩ := exists_boundary_of_π_eq_zero X 1 z h
     change (C.d 1 2).hom w = y at hw
-    refine ⟨fun a => w.1 1 a, ?_⟩
+    refine ⟨fun a => w.val 1 a, ?_⟩
     funext p
-    have he := congrArg (fun a : C.X 2 => a.1 1 p.1 (p.1 * p.2)) hw
+    have he := congrArg (fun a : C.X 2 => a.val 1 p.1 (p.1 * p.2)) hw
     exact (dehomogenizeBoundary_one_apply X w p.1 p.2).symm.trans
       (he.trans (dehomogenizeIntegralTwo_apply X z p.1 p.2).symm)
 

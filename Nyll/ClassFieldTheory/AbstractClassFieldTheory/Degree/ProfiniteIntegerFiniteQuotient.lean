@@ -344,8 +344,7 @@ noncomputable def integerProfiniteCompletionToZHat :
     ProfiniteAddGrp.ProfiniteCompletion.completion (AddGrpCat.of ℤ) ⟶
       zHatProfiniteAddGrp :=
   ProfiniteAddGrp.ofHom
-    (zHatContinuousAddEquivIntegerProfiniteCompletion.symm :
-      ProfiniteAddGrp.ProfiniteCompletion.completion (AddGrpCat.of ℤ) →ₜ+ ZHat)
+    zHatContinuousAddEquivIntegerProfiniteCompletion.symm.toContinuousAddMonoidHom
 
 /-- The map from the profinite completion to `ZHat` extends the ordinary
 integer embedding. -/

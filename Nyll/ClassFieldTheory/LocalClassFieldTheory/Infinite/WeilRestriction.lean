@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -71,7 +71,7 @@ theorem localFixedFieldAbsoluteInclusion_eq_subtype
     (g : G_F) :
     localFixedFieldAbsoluteInclusion K H e g =
       ((abstractSubgroupEquivGaloisGroup K (SeparableClosure K) H.field).symm
-        (AlgEquiv.autCongr e g)).1 := by
+        (AlgEquiv.autCongr e g)).val := by
   let s := abstractSubgroupEquivGaloisGroup K (SeparableClosure K) H.field
   apply AlgEquiv.ext
   intro x
@@ -175,9 +175,9 @@ theorem localWeilFixedFieldInclusion_range :
     let gF : G_F := (AlgEquiv.autCongr e).symm (s gH)
     have hg : localFixedFieldAbsoluteInclusion K H e gF = g := by
       calc
-        _ = (s.symm ((AlgEquiv.autCongr e) gF)).1 :=
+        _ = (s.symm ((AlgEquiv.autCongr e) gF)).val :=
           localFixedFieldAbsoluteInclusion_eq_subtype K H e gF
-        _ = (s.symm (s gH)).1 := congrArg (fun v => (s.symm v).1)
+        _ = (s.symm (s gH)).val := congrArg (fun v => (s.symm v).val)
           ((AlgEquiv.autCongr e).apply_symm_apply (s gH))
         _ = g := congrArg Subtype.val (s.symm_apply_apply gH)
     let d : ℕ := H.residueDegree (localResidueDatum K)
@@ -233,13 +233,13 @@ noncomputable def localWeilFixedFieldInclusionEquivRange :
     MonoidHom.ofInjective (f := f.toMonoidHom) (localWeilFixedFieldInclusion_injective K H e)
   let ea := FunctionField.fixedFieldAbsoluteGaloisEquivOfClosure K (SeparableClosure K) H e
   have heainv : Continuous ea.symm := ea.symm.continuous
-  have hm (x : R) : localWeilToAbsolute K x.1 ∈ H.field.toSubgroup := by
-    have hx : x.1 ∈ (localWeilFixedFieldInclusion K H e).toMonoidHom.range := x.property
+  have hm (x : R) : localWeilToAbsolute K x.val ∈ H.field.toSubgroup := by
+    have hx : x.val ∈ (localWeilFixedFieldInclusion K H e).toMonoidHom.range := x.property
     rw [localWeilFixedFieldInclusion_range K H e] at hx
     exact hx
-  let q : R → H.field.toSubgroup := fun x => ⟨localWeilToAbsolute K x.1, hm x⟩
+  let q : R → H.field.toSubgroup := fun x => ⟨localWeilToAbsolute K x.val, hm x⟩
   have hq : Continuous q :=
-    ((localWeilToAbsolute K).continuous.comp continuous_subtype_val).subtype_mk _
+    ((localWeilToAbsolute K).continuous.comp continuous_subtypeVal).subtype_mk _
   have hg : Continuous (fun x : R => localWeilToAbsolute F (er.symm x)) := by
     apply (heainv.comp hq).congr
     intro x
@@ -248,9 +248,9 @@ noncomputable def localWeilFixedFieldInclusionEquivRange :
       _ = q x := ea.apply_symm_apply (q x)
       _ = ea (localWeilToAbsolute F (er.symm x)) := ?_
     apply Subtype.ext
-    have hx := congrArg (fun y : R => localWeilToAbsolute K y.1) (er.apply_symm_apply x)
+    have hx := congrArg (fun y : R => localWeilToAbsolute K y.val) (er.apply_symm_apply x)
     change localFixedFieldAbsoluteInclusion K H e (localWeilToAbsolute F (er.symm x)) =
-      localWeilToAbsolute K x.1 at hx
+      localWeilToAbsolute K x.val at hx
     exact hx.symm.trans
       (localFixedFieldAbsoluteInclusion_eq_subtype K H e (localWeilToAbsolute F (er.symm x)))
   let d : ℤ := H.residueDegree (localResidueDatum K)
@@ -258,12 +258,12 @@ noncomputable def localWeilFixedFieldInclusionEquivRange :
   have hn : Continuous (fun x : R => localWeilDegree F (er.symm x)) := by
     have hdiv : Continuous (fun n : Multiplicative ℤ => Multiplicative.ofAdd (n.toAdd / d)) :=
       continuous_of_discreteTopology
-    apply (hdiv.comp ((localWeilDegree K).continuous.comp continuous_subtype_val)).congr
+    apply (hdiv.comp ((localWeilDegree K).continuous.comp continuous_subtypeVal)).congr
     intro x
     apply Multiplicative.ext
-    have hx := congrArg (fun y : R => (localWeilDegree K y.1).toAdd) (er.apply_symm_apply x)
-    change (localWeilDegree K (f (er.symm x))).toAdd = (localWeilDegree K x.1).toAdd at hx
-    change (localWeilDegree K x.1).toAdd / d = (localWeilDegree F (er.symm x)).toAdd
+    have hx := congrArg (fun y : R => (localWeilDegree K y.val).toAdd) (er.apply_symm_apply x)
+    change (localWeilDegree K (f (er.symm x))).toAdd = (localWeilDegree K x.val).toAdd at hx
+    change (localWeilDegree K x.val).toAdd / d = (localWeilDegree F (er.symm x)).toAdd
     let n : ℤ := (localWeilDegree F (er.symm x)).toAdd
     have hmul : (localWeilDegree K (f (er.symm x))).toAdd = d * n :=
       (localWeilFixedFieldInclusion_degree K H e (er.symm x)).trans
@@ -314,12 +314,12 @@ theorem localWeilFixedFieldInclusion_index :
     constructor
     · intro a b hab
       revert hab
-      refine Quotient.inductionOn₂' a b ?_
+      refine Quotient.inductionOn₂ a b ?_
       intro x y hxy
       apply Quotient.sound'
       apply (hrel x y).mpr
       exact Quotient.exact' hxy
-    · refine Quotient.ind' fun x => ?_
+    · refine Quotient.ind fun x => ?_
       obtain ⟨w, hw⟩ := localWeilToAbsolute_fixingCoset_surjective K H x
       exact ⟨QuotientGroup.mk w, hw⟩
   calc

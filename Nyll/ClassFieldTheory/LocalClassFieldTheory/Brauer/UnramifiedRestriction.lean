@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -115,12 +115,9 @@ theorem unramifiedInvariant_tower_restriction
         (unramifiedClass K M (Additive.ofMul a.toMul))) = _
     rw [unramifiedClass_apply K M, unramifiedClass_apply E N]
     exact hclass
-  have hmax : (𝓂[K] : Ideal 𝒪[K]) ≠ ⊥ := Ring.ne_bot_of_isMaximal_of_not_isField
-    (IsLocalRing.maximalIdeal.isMaximal 𝒪[K]) (IsDiscreteValuationRing.not_isField 𝒪[K])
   let e := (𝓂[E] : Ideal 𝒪[E]).ramificationIdx 𝒪[K]
-  have hef : e * f = finrank K E := by
-    simpa only [e, f, Ideal.ramificationIdx'_eq_ramificationIdx _ _ hmax] using
-      maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank K E
+  have hef : e * f = finrank K E :=
+    maximalIdeal_ramificationIdx_mul_residue_finrank_eq_finrank K E
   rw [hactual, ← ha]
   change unramifiedInvariant E N (unramifiedClass E N (Additive.ofMul aE)) =
     finrank K E • unramifiedInvariant K M (unramifiedClass K M (Additive.ofMul a.toMul))

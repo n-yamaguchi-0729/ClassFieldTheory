@@ -138,7 +138,7 @@ theorem publicArtinKer_iff_idealArtinKernel
   let m := rayClassModulusToOriginal K D.modulus
   let G := RayClass.primeToModulusIdeals m
   let hComm : IsMulCommutative G :=
-    IsMulCommutative.of_comm (fun x y => Subtype.ext (mul_comm x.1 y.1))
+    IsMulCommutative.of_comm (fun x y => Subtype.ext (mul_comm x.val y.val))
   let M : Subgroup G := rayPrincipalIdealSubgroupInPrimeTo D.modulus
   let N : Subgroup G := RayClass.principalRayIdealSubgroup m
   let hMN : M = N := rayPrincipalIdealSubgroup_eq K D.modulus

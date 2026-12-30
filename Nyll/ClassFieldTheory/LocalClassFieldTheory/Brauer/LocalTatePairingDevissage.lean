@@ -36,7 +36,7 @@ local notation "D" A:arg => discreteLinearDual (R := ℤ) (G := Γabs) A Mu
 local notation "H" => _root_.continuousCohomology (k := ℤ) (G := Γabs)
 local notation "κ" => map (ContinuousMonoidHom.id Γabs)
 
-local instance : LocallyCompactSpace Γabs :=
+private local instance : LocallyCompactSpace Γabs :=
   inferInstanceAs (LocallyCompactSpace (InfiniteGalois.profiniteGalGrp K (SeparableClosure K)))
 
 /-- The additive adjoint of a biadditive pairing. -/

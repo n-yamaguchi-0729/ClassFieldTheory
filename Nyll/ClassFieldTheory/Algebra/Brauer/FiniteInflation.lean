@@ -55,13 +55,24 @@ abbrev relativeBr (E : FiniteGaloisIntermediateField K (SeparableClosure K)) : T
 continuous cochains in every degree. -/
 def finiteDegreeInflation (E : FiniteGaloisIntermediateField K (SeparableClosure K)) (n : ℕ) :
     continuousCohomology n (galoisUnitsRep K E) →+ continuousCohomology n (unitsRep K) :=
-  transportCohomology n (finiteGaloisRestriction E) E.toIntermediateField.val.toRingHom
-    (finiteGaloisRestriction_commutes E)
+  (ContinuousCohomology.map (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) n).hom
+    |>.toLinearMap.toAddMonoidHom
 
 /-- Degree-two inflation from the given finite Galois subextension. -/
 def finiteInflation (E : FiniteGaloisIntermediateField K (SeparableClosure K)) :
     relativeBr E →+ Br K :=
   finiteDegreeInflation E 2
+
+private theorem inflation_map_π {G H : Type u}
+    [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    {X : TopRep ℤ G} {Y : TopRep ℤ H}
+    (r : H →ₜ* G) (f : TopRep.res r.toMonoidHom X ⟶ Y) (n : ℕ)
+    (z : ContinuousCohomology.cocycles X n) :
+    (ContinuousCohomology.map r f n).hom.toLinearMap.toAddMonoidHom
+        (ContinuousCohomology.π X n z) =
+      ContinuousCohomology.π Y n (ContinuousCohomology.cocyclesMap r f n z) :=
+  ConcreteCategory.congr_hom (ContinuousCohomology.π_map r f n) z
 
 /-- Inflating a relative class inflates its original cocycle. -/
 theorem finiteDegreeInflation_π (E : FiniteGaloisIntermediateField K (SeparableClosure K)) (n : ℕ)
@@ -70,8 +81,8 @@ theorem finiteDegreeInflation_π (E : FiniteGaloisIntermediateField K (Separable
       ContinuousCohomology.π (unitsRep K) n
         (ContinuousCohomology.cocyclesMap
           (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) n z) :=
-  ConcreteCategory.congr_hom
-    (ContinuousCohomology.π_map (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) n) z
+  inflation_map_π (X := galoisUnitsRep K E) (Y := unitsRep K)
+    (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) n z
 
 /-- Degree-two inflation takes the class of the original inflated cocycle. -/
 theorem finiteInflation_π (E : FiniteGaloisIntermediateField K (SeparableClosure K))

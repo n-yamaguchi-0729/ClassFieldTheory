@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -66,7 +66,7 @@ def finiteCompletionBaseRestriction (W : HeightOneSpectrum (𝓞 M)) :
     (finitePlaceBelow (K := K) W).adicCompletion K →ₐ[K] W.adicCompletion M := by
   let V := finitePlaceBelow (K := K) W
   let W₀ : {w : HeightOneSpectrum (𝓞 M) // finitePlaceBelow (K := K) w = V} := ⟨W, rfl⟩
-  refine ⟨finitePlaceAdicCompletionMap K M V W₀, fun x => ?_⟩
+  refine { finitePlaceAdicCompletionMap K M V W₀ with commutes' := fun x => ?_ }
   change finitePlaceAdicCompletionMap K M V W₀ (x : V.adicCompletion K) =
     algebraMap K (W.adicCompletion M) x
   exact (finitePlaceAdicCompletionMap_coe K M V W₀ x).trans
@@ -82,15 +82,15 @@ def finiteTensorBaseRestriction (W : HeightOneSpectrum (𝓞 M)) :
 def infiniteCompletionBaseRestriction (W : InfinitePlace M) :
     (infinitePlaceBelow (K := K) W).Completion →ₐ[K] W.Completion := by
   let V := infinitePlaceBelow (K := K) W
-  let : W.1.LiesOver V.1 := ⟨rfl⟩
+  let : W.val.LiesOver V.val := ⟨rfl⟩
   let : IsScalarTower K M W.Completion := IsScalarTower.of_algebraMap_eq' rfl
-  refine { AbsoluteValue.Completion.map V.1 W.1 with commutes' := fun x => ?_ }
-  change AbsoluteValue.Completion.map V.1 W.1 (algebraMap K V.Completion x) =
+  refine { AbsoluteValue.Completion.map V.val W.val with commutes' := fun x => ?_ }
+  change AbsoluteValue.Completion.map V.val W.val (algebraMap K V.Completion x) =
     algebraMap K W.Completion x
   rw [IsScalarTower.algebraMap_apply K M W.Completion x]
   simpa only [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
     Algebra.algebraMap_self_apply, WithAbs.map_apply, WithAbs.ofAbs_toAbs] using
-    (AbsoluteValue.Completion.map_coe V.1 W.1 (WithAbs.toAbs V.1 x))
+    (AbsoluteValue.Completion.map_coe V.val W.val (WithAbs.toAbs V.val x))
 
 omit [NumberField K] [NumberField M] in
 /-- The lower scalar action on the upper archimedean completion factors through its field. -/

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -107,16 +107,16 @@ theorem standardIdeleClassH2_finite_card_dvd
   let P (p : I) : Sylow p.val G := by
     let : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
     exact Classical.choice inferInstance
-  let B (p : I) := Rep.res (P p).1.subtype A
+  let B (p : I) := Rep.res (P p).toSubgroup.subtype A
   let T (p : I) := tate (B p) 2
   have hLocal (p : I) : Finite (T p) ∧
       Nat.card (T p) ∣ p.val ^ (Nat.card G).factorization p.val := by
     let : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
-    let E := IntermediateField.fixedField (P p).1
+    let E := IntermediateField.fixedField (P p).toSubgroup
     let : NumberField E := NumberField.of_module_finite K E
     let : FiniteDimensional E L := Module.Finite.of_restrictScalars_finite K E L
     let : IsGalois E L := IsGalois.tower_top_of_isGalois K E L
-    let e := IntermediateField.subgroupEquivAlgEquiv (P p).1
+    let e := IntermediateField.subgroupEquivAlgEquiv (P p).toSubgroup
     let c := groupCohomology.mapIso (A := standardIdeleClassRep E L) (B := B p) e
       (LinearEquiv.refl ℤ (standardIdeleClassRep E L)) (fun _ => rfl) 2
     let t : T p ≅ groupCohomology (standardIdeleClassRep E L) 2 :=
@@ -125,13 +125,14 @@ theorem standardIdeleClassH2_finite_card_dvd
       ((P p).isPGroup.of_equiv e) rfl
     let : Finite (groupCohomology (standardIdeleClassRep E L) 2) := hf
     have hdeg : Module.finrank E L = p.val ^ (Nat.card G).factorization p.val :=
-      (IntermediateField.finrank_fixedField_eq_card (P p).1).trans (P p).card_eq_multiplicity
+      (IntermediateField.finrank_fixedField_eq_card (P p).toSubgroup).trans
+        (P p).card_eq_multiplicity
     refine ⟨Finite.of_equiv _ t.symm.toLinearEquiv.toEquiv, ?_⟩
     exact (Nat.card_congr t.toLinearEquiv.toEquiv).dvd.trans (hc.trans hdeg.dvd)
   let : ∀ p : I, Finite (T p) := fun p => (hLocal p).1
   let res (p : I) : tate A 2 →ₗ[ℤ] T p := by
-    let : Fintype (G ⧸ (P p).1) := Fintype.ofFinite _
-    exact tateRestrict (P p).1 A 2
+    let : Fintype (G ⧸ (P p).toSubgroup) := Fintype.ofFinite _
+    exact tateRestrict (P p).toSubgroup A 2
   let f : tate A 2 →+ ∀ p : I, T p :=
     { toFun := fun x p => res p x
       map_zero' := funext fun p => map_zero (res p)
@@ -157,10 +158,10 @@ theorem standardIdeleClassH2_finite_card_dvd
     let q : I := ⟨p, Nat.mem_primeFactors.mpr
       ⟨hp, hd.trans (addOrderOf_dvd_of_nsmul_eq_zero (hkill x)), Nat.card_pos.ne'⟩⟩
     let : Fact q.val.Prime := ⟨hp⟩
-    let : Fintype (G ⧸ (P q).1) := Fintype.ofFinite _
-    have hz : tateRestrict (P q).1 A 2 x = 0 := congrFun hx q
+    let : Fintype (G ⧸ (P q).toSubgroup) := Fintype.ofFinite _
+    have hz : tateRestrict (P q).toSubgroup A 2 x = 0 := congrFun hx q
     have hindex : (P q).index • x = 0 := by
-      rw [← tateCorestrict_restrict (P q).1 2 A x, hz, map_zero]
+      rw [← tateCorestrict_restrict (P q).toSubgroup 2 A x, hz, map_zero]
     exact (P q).not_dvd_index (hd.trans (addOrderOf_dvd_of_nsmul_eq_zero hindex))
   let : Finite (tate A 2) := Finite.of_injective f hInjective
   let t : tate A 2 ≅ groupCohomology A 2 :=

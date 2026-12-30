@@ -111,7 +111,7 @@ instance principalSubgroupDiscreteTopology : DiscreteTopology (principalSubgroup
         rw [map_zero, map_zero]
         exact zero_lt_one
   rw [← hpre]
-  exact hU.preimage continuous_subtype_val
+  exact hU.preimage continuous_subtypeVal
 
 /-- Principal adeles form a closed additive subgroup of the adele ring. -/
 theorem principalSubgroup_isClosed :

@@ -72,7 +72,7 @@ theorem narrowFiniteConductorRayClassGroupToQuotient_rayPrimeClass
     (v : HeightOneSpectrum (𝓞 K)) :
     H.narrowFiniteConductorRayClassGroupToQuotient
         (H.narrowFiniteConductorRayPrimeClass v) =
-      subgroupQuotientPrimeClass H.1 v :=
+      subgroupQuotientPrimeClass H.val v :=
   rfl
 
 /-- Under maximal exact narrow finite conductor cardinality, the canonical
@@ -84,12 +84,12 @@ theorem narrowFiniteConductorRayClassGroupEquivQuotientOfCardEq_rayPrimeClass
     (hcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (v : HeightOneSpectrum (𝓞 K)) :
     H.narrowFiniteConductorRayClassGroupEquivQuotientOfCardEq
         hcard
         (H.narrowFiniteConductorRayPrimeClass v) =
-      subgroupQuotientPrimeClass H.1 v :=
+      subgroupQuotientPrimeClass H.val v :=
   rfl
 
 /-- Away from the exact narrow finite conductor of `H`, the ideal Artin
@@ -99,12 +99,12 @@ theorem narrowFiniteConductorIdealFrobeniusClass_eq_quotientPrimeClass
     (v : HeightOneSpectrum (𝓞 K))
     (hv : v ∉ H.narrowFiniteConductor.support) :
     IdealClassFieldTheory.idealFrobeniusClass
-        (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.1
+        (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.val
         H.narrowFiniteConductor_isDefiningModulus
         v hv =
-      subgroupQuotientPrimeClass H.1 v :=
+      subgroupQuotientPrimeClass H.val v :=
   idealFrobeniusClass_eq_finitePrimeIdeleClass
-    (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.1
+    (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.val
     H.narrowFiniteConductor_isDefiningModulus v hv
 
 /-- Triviality of the prime class in `C_K / H` is equivalent to
@@ -113,12 +113,12 @@ theorem subgroupQuotientPrimeClass_eq_one_iff_primeIdeal_mem_idealArtinKernel
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K))
     (hv : v ∉ H.narrowFiniteConductor.support) :
-    subgroupQuotientPrimeClass H.1 v = 1 ↔
+    subgroupQuotientPrimeClass H.val v = 1 ↔
       RayClass.primeToModulusIdeal
           (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)
           v hv ∈
         IdealClassFieldTheory.idealArtinKernel
-          (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.1
+          (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.val
           H.narrowFiniteConductor_isDefiningModulus := by
   rw [← H.narrowFiniteConductorIdealFrobeniusClass_eq_quotientPrimeClass v hv]
   rfl
@@ -129,11 +129,11 @@ theorem orderOf_subgroupQuotientPrimeClass_eq_orderOf_idealArtinPrimeClass
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K))
     (hv : v ∉ H.narrowFiniteConductor.support) :
-    orderOf (subgroupQuotientPrimeClass H.1 v) =
+    orderOf (subgroupQuotientPrimeClass H.val v) =
       orderOf
         (QuotientGroup.mk'
           (IdealClassFieldTheory.idealArtinKernel
-            (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.1
+            (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.val
             H.narrowFiniteConductor_isDefiningModulus)
           (RayClass.primeToModulusIdeal
             (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)
@@ -141,7 +141,7 @@ theorem orderOf_subgroupQuotientPrimeClass_eq_orderOf_idealArtinPrimeClass
   rw [← H.narrowFiniteConductorIdealFrobeniusClass_eq_quotientPrimeClass v hv]
   exact
     IdealClassFieldTheory.orderOf_idealFrobeniusClass
-      (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.1
+      (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.val
       H.narrowFiniteConductor_isDefiningModulus
       v hv
 
@@ -150,7 +150,7 @@ lift to the exact narrow finite conductor ray class group. -/
 theorem orderOf_subgroupQuotientPrimeClass_dvd_orderOf_narrowFiniteConductorRayPrimeClass
     (H : ConductorialSubgroup K)
     (v : HeightOneSpectrum (𝓞 K)) :
-    orderOf (subgroupQuotientPrimeClass H.1 v) ∣
+    orderOf (subgroupQuotientPrimeClass H.val v) ∣
       orderOf (H.narrowFiniteConductorRayPrimeClass v) := by
   rw [← H.narrowFiniteConductorRayClassGroupToQuotient_rayPrimeClass v]
   exact
@@ -165,10 +165,10 @@ theorem narrowFiniteConductorRayPrimeClass_eq_one_iff_quotientPrimeClass_eq_one
     (hcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (v : HeightOneSpectrum (𝓞 K)) :
     H.narrowFiniteConductorRayPrimeClass v = 1 ↔
-      subgroupQuotientPrimeClass H.1 v = 1 := by
+      subgroupQuotientPrimeClass H.val v = 1 := by
   let f := H.narrowFiniteConductorRayClassGroupToQuotient
   have hfInjective : Function.Injective f :=
     H.narrowFiniteConductorRayClassGroupToQuotient_injective_iff_card_eq.2
@@ -176,7 +176,7 @@ theorem narrowFiniteConductorRayPrimeClass_eq_one_iff_quotientPrimeClass_eq_one
   constructor
   · intro hprime
     calc
-      subgroupQuotientPrimeClass H.1 v =
+      subgroupQuotientPrimeClass H.val v =
           f (H.narrowFiniteConductorRayPrimeClass v) := by
         rw [H.narrowFiniteConductorRayClassGroupToQuotient_rayPrimeClass]
       _ = f 1 := congrArg f hprime
@@ -193,10 +193,10 @@ theorem orderOf_narrowFiniteConductorRayPrimeClass_eq_orderOf_quotientPrimeClass
     (hcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (v : HeightOneSpectrum (𝓞 K)) :
     orderOf (H.narrowFiniteConductorRayPrimeClass v) =
-      orderOf (subgroupQuotientPrimeClass H.1 v) := by
+      orderOf (subgroupQuotientPrimeClass H.val v) := by
   let f := H.narrowFiniteConductorRayClassGroupToQuotient
   have hfInjective : Function.Injective f :=
     H.narrowFiniteConductorRayClassGroupToQuotient_injective_iff_card_eq.2
@@ -215,7 +215,7 @@ theorem narrowFiniteConductorRayPrimeClass_eq_one_iff_primeIdeal_mem_idealArtinK
     (hcard :
       Nat.card (RayClass.RayClassGroup
         (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)) =
-        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.1))
+        Nat.card (NumberField.IdeleClassGroup (𝓞 K) K ⧸ H.val))
     (v : HeightOneSpectrum (𝓞 K))
     (hv : v ∉ H.narrowFiniteConductor.support) :
     H.narrowFiniteConductorRayPrimeClass v = 1 ↔
@@ -223,7 +223,7 @@ theorem narrowFiniteConductorRayPrimeClass_eq_one_iff_primeIdeal_mem_idealArtinK
           (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor)
           v hv ∈
         IdealClassFieldTheory.idealArtinKernel
-          (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.1
+          (RayClass.Modulus.narrowOfFinite H.narrowFiniteConductor) H.val
           H.narrowFiniteConductor_isDefiningModulus := by
   rw [H.narrowFiniteConductorRayPrimeClass_eq_one_iff_quotientPrimeClass_eq_one
       hcard v,

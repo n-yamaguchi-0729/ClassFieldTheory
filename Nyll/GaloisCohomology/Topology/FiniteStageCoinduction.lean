@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -70,7 +70,7 @@ def finiteStageSubgroupMap : ↥(finiteStageOpenSubgroup r S).toSubgroup →ₜ*
   toMonoidHom := MonoidHom.codRestrict
     (r.toMonoidHom.comp (finiteStageOpenSubgroup r S).toSubgroup.subtype)
     S.toSubgroup (fun s => s.property)
-  continuous_toFun := (r.continuous.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := (r.continuous.comp continuous_subtypeVal).subtype_mk _
 
 variable (A : TopRep.{u} ℤ (↥S.toSubgroup)) [DiscreteTopology A]
 
@@ -140,8 +140,7 @@ theorem finiteStageCoinducedLift_bijective (hr : Function.Surjective r) :
       change f.val (g * g'⁻¹ * g') = A.ρ (finiteStageSubgroupMap r S u) (f.val g') at hf
       rw [mul_assoc, inv_mul_cancel, mul_one, hu, map_one] at hf
       exact hf
-    let s (q : Q) := Classical.choose (hr q)
-    have hs (q : Q) : r (s q) = q := Classical.choose_spec (hr q)
+    obtain ⟨s, hs⟩ := hr.hasRightInverse
     let a (q : Q) := f.val (s q)
     have ha (g : G) : a (r g) = f.val g := hdesc (s (r g)) g (hs _)
     have hc (t : ↥S.toSubgroup) (q : Q) : a ((t : Q) * q) = A.ρ t (a q) := by

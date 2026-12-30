@@ -277,7 +277,7 @@ theorem mem_idealNormLiftedModulus_support_iff
       _root_.finitePlaceBelow (K := K) W ∈ m.finitePart.support
   · rw [idealNormLiftedModulusExponent, dite_eq_left hW]
     exact ⟨fun _ => hW, fun _ => Nat.succ_ne_zero _⟩
-  · simp [idealNormLiftedModulusExponent, hW]
+  · simp only [idealNormLiftedModulusExponent, hW, ↓reduceDIte, ne_eq, not_true_eq_false]
 
 omit [FiniteDimensional K L] in
 /-- The chosen local depths have exactly the support of the ordinary norm domain. -/
@@ -344,7 +344,7 @@ theorem _root_.IdeleGroup.fractionalIdeal_ideleNorm
       (AlgebraicNumberTheory.Valuations.AbsoluteValueExtension vK L) eAbove
   let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
       _root_.finitePlaceBelow (K := K) W = v},
-      Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+      Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
     fun W =>
       (_root_.finitePlaceAdicCompletionMap K L v W).toAlgebra
   rw [IdeleGroup.count_fractionalIdeal,
@@ -356,8 +356,8 @@ theorem _root_.IdeleGroup.fractionalIdeal_ideleNorm
         _root_.finitePlaceBelow (K := K) W = v},
       (FiniteIdeleGroup.localOrder v
         (LocalFieldTheory.normUnits
-          (v.adicCompletion K) (W.1.adicCompletion L)
-          (IdeleGroup.finiteComponent W.1 a))).toAdd) =
+          (v.adicCompletion K) (W.val.adicCompletion L)
+          (IdeleGroup.finiteComponent W.val a))).toAdd) =
       _
   rw [idealNormExponentMap_apply_eq_sum_above]
   apply Finset.sum_congr rfl
@@ -391,7 +391,7 @@ theorem finite_norm_mem_finitePrimeToModulusSubgroup
       (AlgebraicNumberTheory.Valuations.AbsoluteValueExtension vK L) eAbove
   let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
       _root_.finitePlaceBelow (K := K) W = v},
-      Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+      Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
     fun W =>
       (_root_.finitePlaceAdicCompletionMap K L v W).toAlgebra
   change IdeleGroup.finiteComponent v

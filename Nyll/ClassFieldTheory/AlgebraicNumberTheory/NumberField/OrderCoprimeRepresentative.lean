@@ -41,15 +41,15 @@ private theorem finite_maximalIdeals_over_orderConductor :
     (Ideal.quotientMap_injective (I := orderConductor O) (f := f))
   have : Finite (Ideal (O ⧸ C)) :=
     Finite.of_injective (fun I : Ideal (O ⧸ C) => (I : Set (O ⧸ C))) SetLike.coe_injective
-  refine Finite.of_injective (fun P : {P : Ideal O // P.IsMaximal ∧ C ≤ P} => P.1.map q) ?_
+  refine Finite.of_injective (fun P : {P : Ideal O // P.IsMaximal ∧ C ≤ P} => P.val.map q) ?_
   intro P Q heq
   apply Subtype.ext
   have h := congrArg (Ideal.comap q) heq
   rw [Ideal.comap_map_of_surjective q Ideal.Quotient.mk_surjective,
     Ideal.comap_map_of_surjective q Ideal.Quotient.mk_surjective] at h
-  change P.1 ⊔ RingHom.ker (Ideal.Quotient.mk C) =
-    Q.1 ⊔ RingHom.ker (Ideal.Quotient.mk C) at h
-  rwa [Ideal.mk_ker, sup_eq_left.mpr P.2.2, sup_eq_left.mpr Q.2.2] at h
+  change P.val ⊔ RingHom.ker (Ideal.Quotient.mk C) =
+    Q.val ⊔ RingHom.ker (Ideal.Quotient.mk C) at h
+  rwa [Ideal.mk_ker, sup_eq_left.mpr P.property.2, sup_eq_left.mpr Q.property.2] at h
 
 omit [NumberField K] [Module.Finite ℤ O] [IsFractionRing O K] in
 private theorem invertibleFractionalIdeal_mul_inv_val (J : (FractionalIdeal O⁰ K)ˣ) :
@@ -99,12 +99,12 @@ private theorem exists_conductor_coprime_multiplier (J : (FractionalIdeal O⁰ K
     have hcop : Pairwise (fun i j : V => IsCoprime (P i) (P j)) := by
       intro i j hij
       exact Ideal.isCoprime_iff_sup_eq.mpr
-        (i.2.1.coprime_of_ne j.2.1 (fun h => hij (Subtype.ext h)))
+        (i.property.1.coprime_of_ne j.property.1 (fun h => hij (Subtype.ext h)))
     let e := Ideal.quotientInfRingEquivPiQuotient P hcop
     let q : O →+* (∀ i, O ⧸ P i) := e.toRingHom.comp (Ideal.Quotient.mk (⨅ i, P i))
     have hq : Function.Surjective q := e.surjective.comp Ideal.Quotient.mk_surjective
     choose w hw using fun i : V => hq (fun j => if i = j then 1 else 0)
-    choose a ha b hb r hr using fun i : V => exists_product_outside_maximal O J (P i) i.2.1
+    choose a ha b hb r hr using fun i : V => exists_product_outside_maximal O J (P i) i.property.1
     let x : K := ∑ i, (w i : K) * a i
     have hx : x ∈ (J : FractionalIdeal O⁰ K) := by
       apply Submodule.sum_mem ((J : FractionalIdeal O⁰ K) : Submodule O K)
@@ -186,7 +186,7 @@ theorem orderIdealClassMap_surjective : Function.Surjective (orderIdealClassMap 
     ⟨I.map f, hmap0, orderIdeal_map_sup_conductor_eq_top O I hcop⟩
   have hcontraction : orderContractedIdealUnitMap O J = T := by
     apply Units.ext
-    change (orderContractedIdealUnit O J.1 J.2.1 J.2.2 : FractionalIdeal O⁰ K) = _
+    change (orderContractedIdealUnit O J.val J.property.1 J.property.2 : FractionalIdeal O⁰ K) = _
     rw [orderContractedIdealUnit_val]
     change ((I.map f).comap f : FractionalIdeal O⁰ K) = _
     rw [orderIdeal_comap_map_of_coprime_conductor O I hcop, hI]

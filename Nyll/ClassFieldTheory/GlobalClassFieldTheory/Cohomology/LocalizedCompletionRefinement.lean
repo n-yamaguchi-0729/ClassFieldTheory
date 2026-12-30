@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -35,7 +35,7 @@ theorem localizationEmbedding_fieldRange_eq_adjoin (vK : AbsoluteValue K ℝ)
   let F := vK.Completion
   let M := LocalizedCompletion vK w
   let j := absoluteValueExtension_localizationEmbedding vK w
-  let f := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+  let f := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   let A := IntermediateField.adjoin F (Set.range (absoluteValueExtension_embeddingOfExtension vK w))
   have hgen : IntermediateField.adjoin F (Set.range f) = ⊤ :=
     localizedCompletion_adjoin_range_eq_top vK w
@@ -96,10 +96,10 @@ theorem sum_localizedCompletion_finrank [Algebra.IsSeparable K L]
     (∑ w : AbsoluteValueExtension vK L, Module.finrank vK.Completion (LocalizedCompletion vK w)) =
       Module.finrank K L := by
   intro fintypeOwner algebraOwner
-  let : ∀ w : AbsoluteValueExtension vK L, Algebra vK.Completion w.1.Completion :=
-    fun w => AbsoluteValue.completionAlgebra vK w.1 w.2
+  let : ∀ w : AbsoluteValueExtension vK L, Algebra vK.Completion w.val.Completion :=
+    fun w => AbsoluteValue.completionAlgebra vK w.val w.property
   calc
-    _ = ∑ w : AbsoluteValueExtension vK L, Module.finrank vK.Completion w.1.Completion := by
+    _ = ∑ w : AbsoluteValueExtension vK L, Module.finrank vK.Completion w.val.Completion := by
       apply Finset.sum_congr rfl
       intro w _
       exact (localizedCompletionEquivCompletion vK hvK w).toLinearEquiv.finrank_eq

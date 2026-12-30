@@ -33,9 +33,9 @@ theorem finitePlaceAdicCompletionMap_finrank_eq_chosen
     {L : Type v} [Field L] [NumberField L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
     (v : HeightOneSpectrum (𝓞 K))
     (W : {W : HeightOneSpectrum (𝓞 L) // finitePlaceBelow (K := K) W = v}) :
-    let : Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+    let : Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
       (finitePlaceAdicCompletionMap K L v W).toAlgebra
-    Module.finrank (v.adicCompletion K) (W.1.adicCompletion L) =
+    Module.finrank (v.adicCompletion K) (W.val.adicCompletion L) =
       Module.finrank (ChosenFinitePlaceBaseCompletion (K := K) v)
         (ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v) := by
   let vK := HeightOneSpectrum.adicAbv K v
@@ -46,10 +46,10 @@ theorem finitePlaceAdicCompletionMap_finrank_eq_chosen
   subst a
   let a := absoluteValueExtensionConjugate vK w₀ σ
   let B := v.adicCompletion K
-  let C := (finitePlaceExtensionEquivAbove (K := K) (L := L) v a).1.adicCompletion L
-  let D := a.1.Completion
+  let C := (finitePlaceExtensionEquivAbove (K := K) (L := L) v a).val.adicCompletion L
+  let D := a.val.Completion
   let M := ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v
-  let : Algebra vK.Completion D := AbsoluteValue.completionAlgebra vK a.1 a.2
+  let : Algebra vK.Completion D := AbsoluteValue.completionAlgebra vK a.val a.property
   let : Algebra B C := (finitePlaceAdicCompletionMap K L v
     (finitePlaceExtensionEquivAbove (K := K) (L := L) v a)).toAlgebra
   let eB : vK.Completion ≃+* B := (finitePlaceCompletionAlgEquiv v).toRingEquiv
@@ -59,14 +59,14 @@ theorem finitePlaceAdicCompletionMap_finrank_eq_chosen
     apply RingHom.ext
     intro x
     change finitePlaceAdicCompletionMap K L v (finitePlaceExtensionEquivAbove (K := K) (L := L) v a)
-      (eB x) = eC (AbsoluteValue.completionMap vK a.1 a.2 x)
+      (eB x) = eC (AbsoluteValue.completionMap vK a.val a.property x)
     rw [← finitePlaceExtensionAdicCompletionMap_eq_finitePlaceAdicCompletionMap K L v a]
-    change eC (AbsoluteValue.completionMap vK a.1 a.2 (eB.symm (eB x))) = _
+    change eC (AbsoluteValue.completionMap vK a.val a.property (eB.symm (eB x))) = _
     rw [eB.symm_apply_apply]
-  let e₁ : D ≃ₐ[vK.Completion] w₀.1.Completion :=
-    { __ := conjugateExtensionCompletionRingEquiv vK w₀ σ
-      commutes' := conjugateExtensionCompletionRingEquiv_algebraMap vK w₀ σ }
-  let e₂ : M ≃ₐ[vK.Completion] w₀.1.Completion := localizedCompletionEquivCompletion vK hvK w₀
+  let e₁ : D ≃ₐ[vK.Completion] w₀.val.Completion :=
+    AlgEquiv.ofCommutes (conjugateExtensionCompletionRingEquiv vK w₀ σ)
+      (conjugateExtensionCompletionRingEquiv_algebraMap vK w₀ σ)
+  let e₂ : M ≃ₐ[vK.Completion] w₀.val.Completion := localizedCompletionEquivCompletion vK hvK w₀
   exact (Algebra.finrank_eq_of_equiv_equiv (R₀ := vK.Completion) (S₀ := D)
     (R₁ := B) (S₁ := C) eB eC hcomp).symm.trans
     ((e₁.trans e₂.symm).toLinearEquiv.finrank_eq)
@@ -81,7 +81,7 @@ theorem finitePlaceBrauerRestriction_eq_zero_of_order_dvd_chosenDegree
       (ChosenFinitePlaceLocalizedCompletion (K := K) (L := L) v)) :
     restrict (finitePlaceAdicCompletionMap K L v W) x = 0 := by
   let B := v.adicCompletion K
-  let C := W.1.adicCompletion L
+  let C := W.val.adicCompletion L
   let : Algebra B C := (finitePlaceAdicCompletionMap K L v W).toAlgebra
   let : FiniteDimensional B C := finitePlaceAdicCompletionMap_moduleFinite K L v W
   let : CharZero B := charZero_of_injective_algebraMap (algebraMap K B).injective

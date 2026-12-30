@@ -79,8 +79,8 @@ theorem fieldPrincipalUnitsLogMulEquiv_fieldVal
   let b := ((Padic.expLogMulEquivOfWithZeroValuation v
     (localIntegerValuation_surjective K) n hlevel).symm u).toAdd
   calc
-    _ = (b.1 : K) := localIntegerValuationIdealPowEquiv_apply_coe K n b
-    _ = logOnePlusSeriesFieldOfWithZeroValuation v ((u.1.val : K) - 1)
+    _ = (b.val : K) := localIntegerValuationIdealPowEquiv_apply_coe K n b
+    _ = logOnePlusSeriesFieldOfWithZeroValuation v ((u.val.val : K) - 1)
         (fun j => Nat.cast_ne_zero.mpr (Nat.succ_ne_zero j)) :=
       Padic.expLogMulEquivOfWithZeroValuation_symm_fieldVal v
         (localIntegerValuation_surjective K) n hlevel u
@@ -125,7 +125,7 @@ private theorem sub_one_lt_one_of_mem_fieldPrincipalUnits
     Subgroup.map_mono (principalUnits_antitone K hn) ha
   let b := (localIntegerValuationPrincipalUnitsEquiv K 1).symm ⟨a, ha₁⟩
   have h := principalUnitSubOne_val_lt_one_ofWithZeroValuation (localIntegerValuation K) b
-  change localIntegerValuation K ((b.1.val : K) - 1) < 1 at h
+  change localIntegerValuation K ((b.val.val : K) - 1) < 1 at h
   dsimp only [b] at h
   rw [localIntegerValuationPrincipalUnitsEquiv_symm_apply_coe] at h
   exact h

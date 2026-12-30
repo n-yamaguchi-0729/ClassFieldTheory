@@ -60,10 +60,10 @@ theorem globalPadicInertia_natCard_le_coprimeCyclotomicPrimePowTotient
   let hv := rationalPadicAbsoluteValue_nonarchimedean p
   let hw := HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
     vK w hv
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let hE : Field E := inferInstance
   let hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p

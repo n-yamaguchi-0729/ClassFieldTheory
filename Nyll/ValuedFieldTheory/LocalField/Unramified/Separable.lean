@@ -166,28 +166,10 @@ theorem exists_primitive_lift_minpoly_of_finiteUnramifiedExtension
       habarIntegral.isAlgebraic habarPrimitive
   let pb : PowerBasis k ell :=
     PowerBasis.ofAdjoinEqTop habarIntegral habarAlgebraAdjoin
-  let betaFamily : Fin pb.dim → ell := fun j => pb.basis j
-  have hbetaLinearIndependent :
-      @LinearIndependent (Fin pb.dim) k ell betaFamily _ _
-        residueModule := by
+  obtain ⟨beta, hbeta_apply⟩ : ∃ b : @Module.Basis (Fin pb.dim) k ell _ _ residueModule,
+      ∀ j, b j = pb.basis j := by
     rw [hresidueModule]
-    exact pb.basis.linearIndependent
-  have hbetaSpan :
-      (⊤ : @Submodule k ell _ _ residueModule) ≤
-        @Submodule.span k ell _ _ residueModule
-          (Set.range betaFamily) := by
-    rw [hresidueModule]
-    exact le_of_eq pb.basis.span_eq.symm
-  let beta :
-      @Module.Basis (Fin pb.dim) k ell _ _ residueModule :=
-    @Module.Basis.mk (Fin pb.dim) k ell _ _ residueModule
-      betaFamily hbetaLinearIndependent hbetaSpan
-  have hbeta_apply (j : Fin pb.dim) : beta j = pb.basis j := by
-    calc
-      beta j = betaFamily j :=
-        @Module.Basis.mk_apply (Fin pb.dim) k ell _ _ residueModule
-          betaFamily hbetaLinearIndependent hbetaSpan j
-      _ = pb.basis j := rfl
+    exact ⟨pb.basis, fun _ => rfl⟩
   obtain ⟨a, hares⟩ := IsLocalRing.residue_surjective abar
   have homega : ∀ j : Fin pb.dim,
       IsLocalRing.residue W (a ^ (j : ℕ)) = beta j := by
@@ -291,20 +273,14 @@ theorem exists_primitive_lift_minpoly_of_finiteUnramifiedExtension
   have hqDerivative : q.derivative ≠ 0 :=
     (Polynomial.separable_iff_derivative_ne_zero
       (minpoly.irreducible habarIntegral)).1 hqSeparable
-  have hpKDerivative : pK.derivative ≠ 0 := by
-    intro hpKzero
-    have hpVmapDerivative :
-        pV.derivative.map (algebraMap V K) = 0 := by
-      rw [← Polynomial.derivative_map, ← hpKmap, hpKzero]
-    have hVKinj : Function.Injective (algebraMap V K) := by
-      exact V.subtype_injective
-    have hpVDerivative : pV.derivative = 0 :=
-      (Polynomial.map_eq_zero_iff hVKinj).1 hpVmapDerivative
-    have hpbarDerivative : pbar.derivative = 0 := by
-      simp [pbar, Polynomial.derivative_map, hpVDerivative]
+  have hpVDerivative : pV.derivative ≠ 0 := by
+    intro h
     apply hqDerivative
-    rw [← hpbarEq]
-    exact hpbarDerivative
+    rw [← hpbarEq, show pbar = pV.map (IsLocalRing.residue V) from rfl,
+      Polynomial.derivative_map, h, Polynomial.map_zero]
+  have hpKDerivative : pK.derivative ≠ 0 := by
+    rw [hpKmap, Polynomial.derivative_map]
+    exact mt (Polynomial.map_eq_zero_iff V.subtype_injective).mp hpVDerivative
   have haSeparable : IsSeparable K (a : L) := by
     change pK.Separable
     exact (Polynomial.separable_iff_derivative_ne_zero
@@ -314,17 +290,10 @@ theorem exists_primitive_lift_minpoly_of_finiteUnramifiedExtension
       IntermediateField.adjoin K ({(a : L)} : Set L) = ⊤ := by
     apply IntermediateField.adjoin_eq_top_iff.2
     exact pbL.adjoin_gen_eq_top
-  have hresidueMinpoly :
-      pV.map (IsLocalRing.residue V) =
-        minpoly k (IsLocalRing.residue W a) := by
-    change pbar = minpoly k (IsLocalRing.residue W a)
+  have hresidueMinpoly : pbar = minpoly k (IsLocalRing.residue W a) := by
     rw [hares]
     exact hpbarEq
-  have hpbarSeparable :
-      (pV.map (IsLocalRing.residue V)).Separable := by
-    change pbar.Separable
-    rw [hpbarEq]
-    exact hqSeparable
+  have hpbarSeparable : pbar.Separable := hpbarEq.symm ▸ hqSeparable
   refine ⟨a, pV, hprimitiveK, ?_, hresidueMinpoly,
     hpbarSeparable, haSeparable⟩
   change pV.map V.subtype = pK

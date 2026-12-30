@@ -44,13 +44,13 @@ theorem localHilbertPairing_exponentCompatibility
     (hmuN : (primitiveRoots (n : ℕ) K).Nonempty)
     (hmn : (m : ℕ) ∣ (n : ℕ)) (a b : Kˣ) :
     (localHilbertPairing K m hmK hmuM
-      (powerClass K m a) (powerClass K m b)).1 =
+      (powerClass K m a) (powerClass K m b)).val =
       (localHilbertPairing K n hnK hmuN
-        (powerClass K n a) (powerClass K n b)).1 ^
+        (powerClass K n a) (powerClass K n b)).val ^
           ((n : ℕ) / (m : ℕ)) := by
   rw [localHilbertPairing_powerClass, localHilbertPairing_powerClass]
-  change (LocalClassFieldTheory.Kummer.localHilbertSymbol K m hmK hmuM a b).1 =
-    (LocalClassFieldTheory.Kummer.localHilbertSymbol K n hnK hmuN a b).1 ^
+  change (LocalClassFieldTheory.Kummer.localHilbertSymbol K m hmK hmuM a b).val =
+    (LocalClassFieldTheory.Kummer.localHilbertSymbol K n hnK hmuN a b).val ^
       ((n : ℕ) / (m : ℕ))
   exact LocalClassFieldTheory.Kummer.localHilbertSymbol_exponentCompatibility
     K m n hmK hnK hmuM hmuN hmn a b
@@ -69,8 +69,8 @@ theorem exists_compatibleLocalHilbertPairings_of_dvd
       ∃ Bn : HilbertPairing K n,
         HilbertPairing.IsLocalHilbertPairing Bn ∧
         ∀ a b : Kˣ,
-          (Bm (powerClass K m a) (powerClass K m b)).1 =
-            (Bn (powerClass K n a) (powerClass K n b)).1 ^
+          (Bm (powerClass K m a) (powerClass K m b)).val =
+            (Bn (powerClass K n a) (powerClass K n b)).val ^
               ((n : ℕ) / (m : ℕ)) := by
   obtain ⟨q, hq⟩ := hmn
   have hmK : ((m : ℕ) : K) ≠ 0 := by

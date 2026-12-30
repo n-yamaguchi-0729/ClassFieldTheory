@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -99,7 +99,7 @@ private theorem trivialIntegralPrimaryH3_eq_bot_of_groupEquiv {I J : Type u}
     AddCommGroup.primaryComponent (continuousCohomology 3 (trivialIntegralTopRep I)) p = ⊥ := by
   let A := trivialIntegralTopRep I
   let B := TopRep.res e.toMonoidHom A
-  let f := map (e : J →ₜ* I) (𝟙 B) 3
+  let f := map (ContinuousMonoidHom.ofClass e) (𝟙 B) 3
   apply (AddSubgroup.eq_bot_iff_forall _).mpr
   intro x hx
   obtain ⟨k, hk⟩ := AddCommGroup.mem_primaryComponent.mp hx
@@ -172,6 +172,8 @@ theorem openLocalIntegralPrimaryH3_eq_bot_of_constant_duality (hp : (p : K) ≠ 
   let : NontriviallyNormedField E := finiteExtensionSpectralNormedField K E
   let : ValuativeRel E := finiteExtensionSpectralValuativeRel K E
   let : IsNonarchimedeanLocalField E := finiteExtensionSpectralIsNonarchimedeanLocalField K E
+  let alg : Algebra E (SeparableClosure E) := (separableClosure E (AlgebraicClosure E)).algebra
+  let : SMul E (SeparableClosure E) := alg.toSMul
   let G' := Gal(SeparableClosure E/E)
   let e := fixedFieldAbsoluteEquiv K H E hfix
   have hpE : (p : E) ≠ 0 := by
@@ -202,8 +204,8 @@ theorem openAbsoluteLocalIntegralPrimaryH3_eq_bot_of_constant_duality (hp : (p :
       left_inv := fun g => Subtype.ext (e.symm_apply_apply g.val)
       right_inv := fun g => Subtype.ext (e.apply_symm_apply g.val)
       map_mul' := fun g h => Subtype.ext (map_mul e g.val h.val)
-      continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk _ }
+      continuous_toFun := (e.continuous.comp continuous_subtypeVal).subtype_mk _
+      continuous_invFun := (e.symm.continuous.comp continuous_subtypeVal).subtype_mk _ }
   exact trivialIntegralPrimaryH3_eq_bot_of_groupEquiv p f
     (openLocalIntegralPrimaryH3_eq_bot_of_constant_duality K p hp hdual V)
 

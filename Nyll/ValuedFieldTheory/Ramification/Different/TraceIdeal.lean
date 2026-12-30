@@ -96,7 +96,7 @@ theorem traceImage_ne_zero {I : FractionalIdeal B⁰ L} (hI : I ≠ 0) :
   obtain ⟨ι, b, hb⟩ := FiniteDimensional.exists_is_basis_integral A K L
   apply b.traceDual.repr.injective
   ext i
-  rw [map_zero, Finsupp.zero_apply, b.traceDual_repr_apply]
+  rw [map_zero, zero_apply, b.traceDual_repr_apply]
   obtain ⟨c, hc⟩ := (IsIntegralClosure.isIntegral_iff (A := B)).mp (hb i)
   have hzc : z * b i ∈ I := by
     rw [← hc, mul_comm]

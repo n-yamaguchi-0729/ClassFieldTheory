@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -36,6 +36,7 @@ theorem mem_range_finiteInflation_iff_restriction_eq_zero
     (j : (SeparableClosure K) ≃ₐ[E] SeparableClosure E) (x : Br K) :
     x ∈ (finiteInflation E).range ↔
       embeddedAbsoluteBrRestriction K E.toIntermediateField j x = 0 := by
+  let : SMul E (SeparableClosure E) := (stageSeparableClosureAlgebra K E.toIntermediateField).toSMul
   have h : embeddedAbsoluteBrRestriction K E.toIntermediateField j =
       restrict (algebraMap K (↥E.toIntermediateField)) :=
     restrictOfEmbedding_eq_of_extends (algebraMap K (↥E.toIntermediateField))
@@ -172,15 +173,21 @@ representation. The upper and lower fields can lie in independent universes. -/
 def localFundamentalClassOfEmbedding : continuousCohomology 2 (galoisUnitsRep K L) :=
   (fundamentalClassStageEquiv K L i).symm (localFundamentalClass K (fundamentalClassStage K L i))
 
+private theorem comp_apply_symm_eq {A B C : Type*} [AddCommGroup A] [AddCommGroup B]
+    [AddCommGroup C] (f : B →+ C) (e : A ≃+ B) (y : B) {z : C} (h : f y = z) :
+    (f.comp e.toAddMonoidHom) (e.symm y) = z :=
+  (congrArg f (e.apply_symm_apply y)).trans h
+
 theorem relativeLocalBrauerInvariantOfEmbedding_fundamentalClass :
     relativeLocalBrauerInvariantOfEmbedding K L i (localFundamentalClassOfEmbedding K L i) =
       (((1 : ℚ) / (finrank K L : ℕ) : ℚ) : AddCircle (1 : ℚ)) := by
   let E := fundamentalClassStage K L i
   let e := fundamentalClassStageEquiv K L i
-  change relativeLocalBrauerInvariant K E (e (e.symm (localFundamentalClass K E))) = _
   have hdegree : finrank K L = finrank K (↥E.toIntermediateField) :=
     i.equivFieldRange.toLinearEquiv.finrank_eq
-  rw [e.apply_symm_apply, relativeLocalBrauerInvariant_fundamentalClass K E, ← hdegree]
+  rw [hdegree]
+  exact comp_apply_symm_eq (relativeLocalBrauerInvariant K E) e
+    (localFundamentalClass K E) (relativeLocalBrauerInvariant_fundamentalClass K E)
 
 end OriginalExtension
 

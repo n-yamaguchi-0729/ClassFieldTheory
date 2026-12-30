@@ -98,7 +98,7 @@ theorem fieldPrincipalUnits_le_normSubgroup_cyclotomic_odd
   let r : ℚ_[p]ˣ := integerUnitsToFieldUnits ℚ_[p] rO
   have hrO_pow : rO ^ ((p - 1) * p ^ k) = u := by
     apply EU.injective
-    simpa [rO, uD] using hrD
+    simpa only [rO, uD, map_pow, MulEquiv.apply_symm_apply] using hrD
   have hr_pow : r ^ ((p - 1) * p ^ k) = integerUnitsToFieldUnits ℚ_[p] u := by
     calc
       r ^ ((p - 1) * p ^ k) =
@@ -142,7 +142,7 @@ theorem uniformizerPrincipalSubgroup_le_normSubgroup_cyclotomic_odd
   rw [LocalFieldTheory.uniformizerPrincipalSubgroup]
   apply sup_le
   · rw [Subgroup.zpowers_le]
-    simpa using
+    simpa only [pow_one] using
       padicPrimeUnit_mem_normSubgroup_cyclotomic p zeta hzeta hgen
   · exact fieldPrincipalUnits_le_normSubgroup_cyclotomic_odd
       p hp2 zeta hzeta hgen
@@ -162,7 +162,7 @@ theorem localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower_o
   let : NeZero n :=
     ⟨pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero⟩
   let : IsCyclotomicExtension {n} ℚ_[p] L := by
-    simpa [n] using
+    simpa only [n] using
       (open _root_.AlgebraicNumberTheory.Valuations in
         padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top zeta hzeta hgen)
   let : FiniteDimensional ℚ_[p] L :=
@@ -175,7 +175,7 @@ theorem localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower_o
   have hHinv : H =
       LocalFieldTheory.uniformizerPrincipalSubgroup ℚ_[p]
         (padicPrimeUnit p)⁻¹ 1 (k + 1) := by
-    simp [H, LocalFieldTheory.uniformizerPrincipalSubgroup, Subgroup.zpowers_inv]
+    simp only [uniformizerPrincipalSubgroup, pow_one, Subgroup.zpowers_inv, H]
   have hcardH : Nat.card (ℚ_[p]ˣ ⧸ H) = (p - 1) * p ^ k := by
     rw [hHinv]
     exact nat_card_fieldUnitsUniformizerPrincipalQuot_padic_succ p k
@@ -226,7 +226,7 @@ theorem minpoly_two_add_primitiveFourthRoot
   let : NeZero (4 : ℚ_[2]) := ⟨by norm_num⟩
   have hirr :
       Irreducible (Polynomial.cyclotomic 4 ℚ_[2]) := by
-    simpa using
+    simpa only [Nat.reduceAdd, Nat.reducePow] using
       AlgebraicNumberTheory.Valuations.padicCyclotomicPolynomial_irreducible_prime_pow_succ 2 1
   have hadd :
       (2 : L) + i = i + algebraMap ℚ_[2] L (2 : ℚ_[2]) := by
@@ -289,7 +289,7 @@ theorem norm_two_add_fourthRoot_cyclotomic_two
   let n := 2 ^ (m + 2)
   let : NeZero n := ⟨pow_ne_zero _ (by norm_num)⟩
   let : IsCyclotomicExtension {n} ℚ_[2] L := by
-    simpa [n, Nat.add_assoc] using
+    simpa only [Nat.add_assoc, Nat.reduceAdd, n] using
       AlgebraicNumberTheory.Valuations.padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top
         (p := 2) (k := m + 1) zeta hzeta hgen
   let : FiniteDimensional ℚ_[2] L :=
@@ -316,7 +316,7 @@ theorem norm_two_add_fourthRoot_cyclotomic_two
     rw [show (1 : Polynomial ℚ_[2]) = Polynomial.C 1 from (map_one Polynomial.C).symm,
       Polynomial.natDegree_X_pow_add_C, Polynomial.natDegree_X_sub_C]
   have hfinL : Module.finrank ℚ_[2] L = 2 ^ (m + 1) := by
-    simpa [Nat.add_assoc] using
+    simpa only [Nat.add_one_sub_one, one_mul] using
       AlgebraicNumberTheory.Valuations.padicCyclotomic_finrank_eq_prime_sub_one_mul_pow
         (p := 2) (k := m + 1) zeta hzeta hgen
   have hmul :
@@ -336,7 +336,7 @@ theorem norm_two_add_fourthRoot_cyclotomic_two
     _ = Algebra.norm ℚ_[2]
           (IntermediateField.AdjoinSimple.gen ℚ_[2] j) ^
         Module.finrank E L := by
-      simpa [E] using Algebra.norm_eq_norm_adjoin ℚ_[2] j
+      simpa only [E] using Algebra.norm_eq_norm_adjoin ℚ_[2] j
     _ = (5 : ℚ_[2]) ^ Module.finrank E L := by
       rw [norm_adjoin_two_add_primitiveFourthRoot i hi]
     _ = (5 : ℚ_[2]) ^ (2 ^ m) := by rw [hfinRel]
@@ -359,9 +359,9 @@ theorem padicInt_exists_two_power_root_of_mem_maximalIdeal_pow_add_two
   · rw [PadicInt.maximalIdeal_eq_span_p, Ideal.span_singleton_pow,
       Ideal.mem_span_singleton]
     refine ⟨c, ?_⟩
-    simp [b, mul_comm]
+    simp only [Nat.cast_ofNat, mul_comm, b]
   · simp only [nsmul_eq_mul, Nat.cast_pow]
-    simp [b, pow_add, mul_comm, mul_left_comm]
+    simp only [Nat.cast_ofNat, mul_left_comm, pow_add, mul_comm, b]
 
 /-- Depth two lies in the logarithm/exponential convergence range over
 `ℚ₂`. -/
@@ -429,7 +429,7 @@ theorem padicDVR_higherPrincipalUnit_two_power
   let z : ℤ_[2] := eO.symm (a.toAdd : F.valuationSubring)
   have hz : z ∈ IsLocalRing.maximalIdeal ℤ_[2] ^ (m + 2) := by
     apply (ringEquiv_mem_maximalIdeal_pow_iff eO (m + 2) z).1
-    simp [z]
+    simp only [RingEquiv.apply_symm_apply, SetLike.coe_mem, z]
   obtain ⟨b, hb, hdb⟩ :=
     padicInt_exists_two_power_root_of_mem_maximalIdeal_pow_add_two m z hz
   have hbO : eO b ∈ F.maximalIdeal ^ 2 := by
@@ -438,7 +438,7 @@ theorem padicDVR_higherPrincipalUnit_two_power
     ⟨eO b, hbO⟩
   have hdbO : (2 ^ m) • (eO b) = (a.toAdd : F.valuationSubring) := by
     rw [← map_nsmul eO (2 ^ m) b, hdb]
-    simp [z]
+    simp only [RingEquiv.apply_symm_apply, z]
   let r :
     (open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF in
       higherPrincipalUnitGroup F 2) := E2 (Multiplicative.ofAdd b2)
@@ -505,8 +505,8 @@ noncomputable def padicDVR_five :
   let fiveO : F.valuationSubringˣ := Units.mapEquiv eO.toMulEquiv fiveZ
   refine ⟨fiveO, ?_⟩
   rw [LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup.mem_iff]
-  have hval : (fiveO : F.valuationSubring) = eO (5 : ℤ_[2]) := by
-    simp [fiveO, fiveZ]
+  have hval : (fiveO : F.valuationSubring) = eO (5 : ℤ_[2]) :=
+    rfl
   rw [hval, ← map_one eO, ← map_sub]
   apply (ringEquiv_mem_maximalIdeal_pow_iff eO 2 ((5 : ℤ_[2]) - 1)).2
   rw [PadicInt.maximalIdeal_eq_span_p, Ideal.span_singleton_pow,
@@ -557,7 +557,7 @@ theorem padicDVR_U2_split (u :
   have hx2 : x - 1 ∈ IsLocalRing.maximalIdeal ℤ_[2] ^ 2 := by
     apply (ringEquiv_mem_maximalIdeal_pow_iff eO 2 (x - 1)).1
     rw [map_sub, map_one]
-    simpa [x] using hu2
+    simpa only [x, RingEquiv.apply_symm_apply] using hu2
   rw [PadicInt.maximalIdeal_eq_span_p, Ideal.span_singleton_pow,
     Ideal.mem_span_singleton] at hx2
   obtain ⟨c, hc⟩ := hx2
@@ -579,7 +579,8 @@ theorem padicDVR_U2_split (u :
   · left
     rw [LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup.mem_iff]
     have hxe : eO x =
-        ((u : F.valuationSubringˣ) : F.valuationSubring) := by simp [x]
+        ((u : F.valuationSubringˣ) : F.valuationSubring) := by simp only
+            [RingEquiv.apply_symm_apply, x]
     rw [← hxe, ← map_one eO, ← map_sub]
     apply (ringEquiv_mem_maximalIdeal_pow_iff eO 3 (x - 1)).2
     rw [PadicInt.maximalIdeal_eq_span_p, Ideal.span_singleton_pow,
@@ -618,7 +619,7 @@ theorem padicDVR_U2_split (u :
           F.maximalIdeal ^ 3 := by
       have hxe : eO x =
           ((u : F.valuationSubringˣ) : F.valuationSubring) := by
-        simp [x]
+        simp only [RingEquiv.apply_symm_apply, x]
       have hefive : eO (5 : ℤ_[2]) =
           (((padicDVR_five :
               LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F 2) :
@@ -685,7 +686,9 @@ theorem padicDVR_U2_square_class
       ∃ r :
           LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F' 2,
         (r : F'.valuationSubringˣ) ^ 2 = (w : F'.valuationSubringˣ)
-    simpa using (padicDVR_higherPrincipalUnit_two_power 1)
+    simpa only [Subtype.exists,
+      DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup.mem_iff, exists_prop,
+      Subtype.forall, Nat.reduceAdd, pow_one] using (padicDVR_higherPrincipalUnit_two_power 1)
   rcases padicDVR_U2_split u with hu | hu
   · let w :
     (open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF in
@@ -703,7 +706,7 @@ theorem padicDVR_U2_square_class
           (padicDVR_five :
             (open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF in
               higherPrincipalUnitGroup F 2)) := by
-      simpa [w] using hr
+      exact hr
     refine ⟨r, Or.inr ?_⟩
     calc
       (u : F.valuationSubringˣ) =
@@ -749,7 +752,7 @@ theorem fieldPrincipalUnits_le_normSubgroup_cyclotomic_two_succ
   let n := 2 ^ (m + 2)
   let : NeZero n := ⟨pow_ne_zero _ (by norm_num)⟩
   let : IsCyclotomicExtension {n} ℚ_[2] L := by
-    simpa [n, Nat.add_assoc] using
+    simpa only [Nat.add_assoc, Nat.reduceAdd, n] using
       AlgebraicNumberTheory.Valuations.padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top
         (p := 2) (k := m + 1) zeta hzeta hgen
   let : FiniteDimensional ℚ_[2] L :=
@@ -767,7 +770,7 @@ theorem fieldPrincipalUnits_le_normSubgroup_cyclotomic_two_succ
     Units.map F.valuation.valuationSubring.subtype.toMonoidHom
   let five : ℚ_[2]ˣ := Units.mk0 (5 : ℚ_[2]) (by norm_num)
   have hfin : Module.finrank ℚ_[2] L = 2 ^ (m + 1) := by
-    simpa [Nat.add_assoc] using
+    simpa only [Nat.add_one_sub_one, one_mul] using
       AlgebraicNumberTheory.Valuations.padicCyclotomic_finrank_eq_prime_sub_one_mul_pow
         (p := 2) (k := m + 1) zeta hzeta hgen
   have hnormy :=
@@ -788,10 +791,8 @@ theorem fieldPrincipalUnits_le_normSubgroup_cyclotomic_two_succ
   rintro x ⟨u, hu, rfl⟩
   have huD : EU u ∈
     (open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF in
-      higherPrincipalUnitGroup F (m + 2)) := by
-    simpa [EU, eO, F] using
-      (unitsMapEquiv_mem_higherPrincipalUnitGroup_iff
-        2 (m + 2) u).2 hu
+      higherPrincipalUnitGroup F (m + 2)) :=
+    (unitsMapEquiv_mem_higherPrincipalUnitGroup_iff 2 (m + 2) u).2 hu
   let uD :
     (open _root_.LocalFieldTheory.DiscreteValuationField.CompleteDVF in
       higherPrincipalUnitGroup F (m + 2)) := ⟨EU u, huD⟩
@@ -807,7 +808,9 @@ theorem fieldPrincipalUnits_le_normSubgroup_cyclotomic_two_succ
           LocalFieldTheory.DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup F' 2,
         (rD : F'.valuationSubringˣ) ^ (2 ^ m) =
           (w : F'.valuationSubringˣ)
-    simpa using (padicDVR_higherPrincipalUnit_two_power m)
+    simpa only [Subtype.exists,
+      DiscreteValuationField.CompleteDVF.higherPrincipalUnitGroup.mem_iff, exists_prop,
+      Subtype.forall] using (padicDVR_higherPrincipalUnit_two_power m)
   obtain ⟨rD, hrD⟩ := hroot uD
   obtain ⟨sD, hsD⟩ :=
     padicDVR_U2_square_class rD
@@ -914,11 +917,11 @@ theorem fieldPrincipalUnits_le_normSubgroup_cyclotomic_two
     LocalFieldTheory.fieldPrincipalUnits ℚ_[2] (k + 1) ≤ localNormSubgroup ℚ_[2] L := by
   cases k with
   | zero =>
-      simpa using
+      simpa only [zero_add] using
         fieldPrincipalUnits_le_normSubgroup_cyclotomic_two_zero
           zeta hzeta hgen
   | succ m =>
-      simpa [Nat.add_assoc] using
+      simpa only [Nat.add_assoc, Nat.reduceAdd] using
         fieldPrincipalUnits_le_normSubgroup_cyclotomic_two_succ
           m zeta hzeta hgen
 
@@ -935,7 +938,7 @@ theorem uniformizerPrincipalSubgroup_le_normSubgroup_cyclotomic_two
   rw [LocalFieldTheory.uniformizerPrincipalSubgroup]
   apply sup_le
   · rw [Subgroup.zpowers_le]
-    simpa using
+    simpa only [pow_one] using
       padicPrimeUnit_mem_normSubgroup_cyclotomic
         2 zeta hzeta hgen
   · exact fieldPrincipalUnits_le_normSubgroup_cyclotomic_two
@@ -956,7 +959,7 @@ theorem localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower_t
   let n := 2 ^ (k + 1)
   let : NeZero n := ⟨pow_ne_zero _ (by norm_num)⟩
   let : IsCyclotomicExtension {n} ℚ_[2] L := by
-    simpa [n] using
+    simpa only [n] using
       AlgebraicNumberTheory.Valuations.padic_isCyclotomicExtension_of_primitiveRoot_adjoin_eq_top
         zeta hzeta hgen
   let : FiniteDimensional ℚ_[2] L :=
@@ -970,7 +973,7 @@ theorem localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower_t
   have hHinv : H =
       LocalFieldTheory.uniformizerPrincipalSubgroup ℚ_[2]
         (padicPrimeUnit 2)⁻¹ 1 (k + 1) := by
-    simp [H, LocalFieldTheory.uniformizerPrincipalSubgroup, Subgroup.zpowers_inv]
+    simp only [uniformizerPrincipalSubgroup, pow_one, Subgroup.zpowers_inv, H]
   have hcardH : Nat.card (ℚ_[2]ˣ ⧸ H) = (2 - 1) * 2 ^ k := by
     rw [hHinv]
     exact nat_card_fieldUnitsUniformizerPrincipalQuot_padic_succ 2 k

@@ -424,8 +424,8 @@ theorem rayClassSubgroupFixedFieldArtin_surjective
   intro τ
   obtain ⟨σ, hσ⟩ :=
     AlgEquiv.restrictNormalHom_surjective (E := rayClassField K m) τ
-  refine ⟨rayClassFieldGaloisEquivRayClassGroup (K := K) m σ, ?_⟩
-  simpa [rayClassSubgroupFixedFieldArtin] using hσ
+  obtain ⟨x, rfl⟩ := (rayClassFieldGaloisEquivRayClassGroup (K := K) m).symm.surjective σ
+  exact ⟨x, hσ⟩
 
 /-- The exact kernel of the fixed-field reciprocity action is `H`. -/
 theorem rayClassSubgroupFixedFieldArtin_ker

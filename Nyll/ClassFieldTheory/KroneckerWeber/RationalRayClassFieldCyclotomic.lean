@@ -178,35 +178,16 @@ section NonzeroOrder
 
 variable (m : ℕ) [NeZero m]
 
-local instance : NeZero (m : ℚ) :=
+local instance nonzeroOrderCastRat : NeZero (m : ℚ) :=
   ⟨by exact_mod_cast (NeZero.ne m)⟩
 
-noncomputable local instance :
-    NumberField
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩) :=
-  KummerTheory.rationalCyclotomicLevel_numberField
-    ⟨m, NeZero.pos m⟩
-
-noncomputable local instance :
-    IsAbelianGalois ℚ
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩) :=
-  KummerTheory.rationalCyclotomicLevelIsAbelianGalois
-    ⟨m, NeZero.pos m⟩
+noncomputable local instance rationalCyclotomicLevelNumberFieldAtOrder :
+    NumberField (KummerTheory.rationalCyclotomicLevel ⟨m, NeZero.pos m⟩) :=
+  KummerTheory.rationalCyclotomicLevel_numberField ⟨m, NeZero.pos m⟩
 
 noncomputable local instance rationalCyclotomicLevelIsCyclotomicExtensionAtOrder :
-    IsCyclotomicExtension {m} ℚ
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩) := by
-  change
-    IsCyclotomicExtension
-      {((⟨m, NeZero.pos m⟩ : ℕ+) : ℕ)} ℚ
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩)
-  exact
-    KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-      ⟨m, NeZero.pos m⟩
+    IsCyclotomicExtension {m} ℚ (KummerTheory.rationalCyclotomicLevel ⟨m, NeZero.pos m⟩) :=
+  KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension ⟨m, NeZero.pos m⟩
 
 noncomputable local instance rationalCyclotomicFieldIsCyclotomicExtension :
     IsCyclotomicExtension {m} ℚ (CyclotomicField m ℚ) :=
@@ -280,7 +261,7 @@ theorem rationalPrimeArithmeticFrobeniusLocalInput_valuationMap
 private theorem
     rationalCyclotomicLevel_chosenFinitePlaceArtin_at_unramifiedPrime
     (m : ℕ) [NeZero m]
-    (q : Nat.Primes) (hq : ¬ q.1 ∣ m) :
+    (q : Nat.Primes) (hq : ¬ q.val ∣ m) :
     IsCyclotomicExtension.Rat.galEquivZMod
         m
         (KummerTheory.rationalCyclotomicLevel
@@ -291,8 +272,8 @@ private theorem
             ⟨m, NeZero.pos m⟩)
           (RayClass.rationalPrime q)
           (rationalPrimeArithmeticFrobeniusLocalInput q)) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   calc
     IsCyclotomicExtension.Rat.galEquivZMod
         m
@@ -304,8 +285,8 @@ private theorem
             ⟨m, NeZero.pos m⟩)
           (RayClass.rationalPrime q)
           (rationalPrimeArithmeticFrobeniusLocalInput q)) =
-        (ZMod.unitOfCoprime q.1
-          (q.2.coprime_iff_not_dvd.mpr hq)) ^
+        (ZMod.unitOfCoprime q.val
+          (q.property.coprime_iff_not_dvd.mpr hq)) ^
           LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap
             (HeightOneSpectrum.adicAbv ℚ
               (RayClass.rationalPrime q)).Completion
@@ -315,10 +296,10 @@ private theorem
                 (rationalPrimeArithmeticFrobeniusLocalInput q))) := by
       apply
         galEquivZMod_chosenFinitePlaceArtinMonoidHom_of_not_dvd
-      change ¬ q.1 ∣ m
+      change ¬ q.val ∣ m
       exact hq
-    _ = ZMod.unitOfCoprime q.1
-          (q.2.coprime_iff_not_dvd.mpr hq) := by
+    _ = ZMod.unitOfCoprime q.val
+          (q.property.coprime_iff_not_dvd.mpr hq) := by
       rw [
         rationalPrimeArithmeticFrobeniusLocalInput_valuationMap,
         zpow_one]
@@ -328,7 +309,7 @@ norm-residue symbol on the normalized one-place prime idèle acts on the
 internal `m`-th cyclotomic level by the direct exponent `q`. -/
 theorem
     rationalCyclotomicLevel_globalNormResidue_at_unramifiedPrime
-    (q : Nat.Primes) (hq : ¬ q.1 ∣ m) :
+    (q : Nat.Primes) (hq : ¬ q.val ∣ m) :
     IsCyclotomicExtension.Rat.galEquivZMod
         m
         (KummerTheory.rationalCyclotomicLevel
@@ -340,8 +321,8 @@ theorem
           (IdeleGroup.finitePlaceIdeleClass
             (RayClass.rationalPrime q)
             (rationalPrimeArithmeticFrobeniusLocalInput q))) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   have hglobal :
       globalNormResidueMonoidHom ℚ
           (KummerTheory.rationalCyclotomicLevel
@@ -379,8 +360,8 @@ theorem
           (KummerTheory.rationalCyclotomicLevel
             ⟨m, NeZero.pos m⟩))
         hglobal
-    _ = ZMod.unitOfCoprime q.1
-          (q.2.coprime_iff_not_dvd.mpr hq) :=
+    _ = ZMod.unitOfCoprime q.val
+          (q.property.coprime_iff_not_dvd.mpr hq) :=
       rationalCyclotomicLevel_chosenFinitePlaceArtin_at_unramifiedPrime
         m q hq
 
@@ -469,7 +450,7 @@ places the actual global map, its ray quotient, and the Frobenius
 normalization on one literal finite cyclotomic field. -/
 theorem
     rationalCyclotomicLevel_rayReciprocity_at_unramifiedPrime
-    (q : Nat.Primes) (hq : ¬ q.1 ∣ m) :
+    (q : Nat.Primes) (hq : ¬ q.val ∣ m) :
     IsCyclotomicExtension.Rat.galEquivZMod
         m
         (KummerTheory.rationalCyclotomicLevel
@@ -482,8 +463,8 @@ theorem
             (IdeleGroup.finitePlaceIdeleClass
               (RayClass.rationalPrime q)
               (rationalPrimeArithmeticFrobeniusLocalInput q)))) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   rw [
     rationalCyclotomicLevelGaloisContinuousMulEquivRayClassGroup_symm_mk,
     rationalCyclotomicLevel_globalNormResidue_at_unramifiedPrime
@@ -516,12 +497,12 @@ noncomputable def rationalCyclotomicPrimeArithmeticFrobenius
 `CyclotomicField m ℚ` is the direct-`q` automorphism
 `ζ ↦ ζ ^ q`; no inverse appears. -/
 theorem rationalCyclotomicPrimeArithmeticFrobenius_galEquivZMod
-    (q : Nat.Primes) (hq : ¬ q.1 ∣ m) :
+    (q : Nat.Primes) (hq : ¬ q.val ∣ m) :
     IsCyclotomicExtension.Rat.galEquivZMod
         m (CyclotomicField m ℚ)
         (rationalCyclotomicPrimeArithmeticFrobenius m q) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   let mp : ℕ+ := ⟨m, NeZero.pos m⟩
   let L : Type := KummerTheory.rationalCyclotomicLevel mp
   let : NumberField L :=
@@ -536,22 +517,12 @@ theorem rationalCyclotomicPrimeArithmeticFrobenius_galEquivZMod
     KummerTheory.rationalCyclotomicLevelFiniteDimensional mp
   let : IsAbelianGalois ℚ L :=
     KummerTheory.rationalCyclotomicLevelIsAbelianGalois mp
-  change
-    IsCyclotomicExtension.Rat.galEquivZMod
-        m (CyclotomicField m ℚ)
-        (AlgEquiv.autCongr
-          (rationalCyclotomicLevelAlgEquivCyclotomicField m)
-          (globalNormResidueMonoidHom
-            ℚ L
-            (IdeleGroup.finitePlaceIdeleClass
-              (RayClass.rationalPrime q)
-              (rationalPrimeArithmeticFrobeniusLocalInput q)))) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq)
-  rw [
-    galEquivZMod_autCongr,
-    rationalCyclotomicLevel_globalNormResidue_at_unramifiedPrime
-      m q hq]
+  exact (galEquivZMod_autCongr m L (CyclotomicField m ℚ)
+    (rationalCyclotomicLevelAlgEquivCyclotomicField m)
+    (globalNormResidueMonoidHom ℚ L
+      (IdeleGroup.finitePlaceIdeleClass (RayClass.rationalPrime q)
+        (rationalPrimeArithmeticFrobeniusLocalInput q)))).trans
+    (rationalCyclotomicLevel_globalNormResidue_at_unramifiedPrime m q hq)
 
 /-- The selected rational ray class field is the actual cyclotomic field of the same modulus. -/
 noncomputable def rationalRayClassFieldCyclotomicAlgEquiv :
@@ -618,6 +589,9 @@ theorem
   exact
     rationalRayClassFieldCyclotomicAlgEquiv_autCongr_globalNormResidue_character
       m c
+
+local instance rationalCyclotomicFieldSMul : SMul ℚ (CyclotomicField m ℚ) :=
+  Algebra.toSMul (R := ℚ) (A := CyclotomicField m ℚ)
 
 /-- Topological global reciprocity for the actual rational cyclotomic
 field, with target the rational ray class group modulo `(m)`. -/

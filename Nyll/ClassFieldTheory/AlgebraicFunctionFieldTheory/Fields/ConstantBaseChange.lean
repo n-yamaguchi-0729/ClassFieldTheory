@@ -113,7 +113,7 @@ private theorem constant_generated_field_equiv
       rw [he, map_one, one_mul]
     change e' (e.symm (algebraMap C L a)) = algebraMap C L' a
     rw [← hleft, e.symm_apply_apply, he', map_one, one_mul]
-  refine ⟨AlgEquiv.ofRingEquiv (f := E) hconstants, ?_⟩
+  refine ⟨AlgEquiv.ofCommutes (e := E) hconstants, ?_⟩
   intro x
   have hleft : e (x ⊗ₜ[k] 1) = f x := by
     rw [he, map_one, mul_one]
@@ -180,15 +180,7 @@ theorem exists_constantBaseChangeAlgEquiv :
           algebraMap C (Y).functionField (algebraMap k C a)
         rw [hsource]
         exact functionField_constantExtension_map_constants C c φ hφ a }
-  have hrange : Set.range f = Set.range φ := by
-    ext x
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact ⟨eF.symm a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      refine ⟨eF a, ?_⟩
-      change φ (eF.symm (eF a)) = φ a
-      rw [eF.symm_apply_apply]
+  have hrange : Set.range f = Set.range φ := eF.symm.surjective.range_comp φ
   have hgen : IntermediateField.adjoin C (Set.range f) = ⊤ := by
     rw [hrange]
     exact hgenφ

@@ -35,12 +35,12 @@ theorem rayClassSubgroupField_antitone
     {H J : Subgroup (RayClassGroup m)} (hHJ : H ≤ J)
     (RH : RayClassSubgroupRealization K m H)
     (RJ : RayClassSubgroupRealization K m J) :
-    RJ.extension.1 ≤ RH.extension.1 := by
+    RJ.extension.val ≤ RH.extension.val := by
   obtain ⟨f, _⟩ :=
     exists_rayClassSubgroupEmbedding_artinNaturality K m hHJ RH RJ
   let σ : RJ.extension →ₐ[K] SeparableClosure K :=
-    (IntermediateField.val RH.extension.1).comp f
-  have hσ : σ.fieldRange = RJ.extension.1 :=
+    (IntermediateField.val RH.extension.val).comp f
+  have hσ : σ.fieldRange = RJ.extension.val :=
     AlgHom.fieldRange_of_normal σ
   rw [← hσ]
   intro x hx

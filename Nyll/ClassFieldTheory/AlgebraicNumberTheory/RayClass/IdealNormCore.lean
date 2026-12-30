@@ -45,7 +45,7 @@ theorem idealNormExponentMap_apply_eq_sum_above
     ClassFieldTheory.fractionalIdealNormExponentMap K L e v =
       ∑ W : {W : HeightOneSpectrum (𝓞 L) //
           _root_.finitePlaceBelow (K := K) W = v},
-        (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W.1 := by
+        (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W.val := by
   classical
   let p : HeightOneSpectrum (𝓞 L) → Prop :=
     fun W => _root_.finitePlaceBelow (K := K) W = v
@@ -60,7 +60,7 @@ theorem idealNormExponentMap_apply_eq_sum_above
             else 0) =
     eAbove.sum
           (fun W n =>
-            (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) * n) := by
+            (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) * n) := by
       simp only [eAbove, p, Finsupp.sum, Finsupp.support_subtypeDomain,
         Finsupp.subtypeDomain_apply]
       calc
@@ -76,13 +76,13 @@ theorem idealNormExponentMap_apply_eq_sum_above
             ∑ W ∈ Finset.subtype
               (fun W => _root_.finitePlaceBelow (K := K) W = v)
               e.support,
-              (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W.1 :=
+              (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W.val :=
           (Finset.sum_subtype_eq_sum_filter
             (fun W => (W.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W)).symm
     _ =
         ∑ W : {W : HeightOneSpectrum (𝓞 L) //
             _root_.finitePlaceBelow (K := K) W = v},
-          (W.1.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W.1 := by
+          (W.val.asIdeal.inertiaDeg (𝓞 K) : ℤ) * e W.val := by
       rw [Finsupp.sum_fintype]
       · rfl
       · intro W
@@ -101,17 +101,19 @@ theorem count_fractionalIdealNorm
   rw [ClassFieldTheory.fractionalIdealNormExponentMap_apply]
   exact ClassFieldTheory.fractionalIdealNorm_count K L I v
 
+/-- The finite and infinite parts regarded as a ray modulus for ideal norms. -/
+def Modulus.toRayClassModulus (m : Modulus K) : ClassFieldTheory.RayClassModulus K :=
+  ⟨m.finitePart, m.infinitePart⟩
+
 /-- The ideal-norm domain is determined only by primes above the base support. -/
 def primeToModulusIdealNormDomain (m : Modulus K) :
     Subgroup (NumberFieldFractionalIdealGroup L) :=
-  ClassFieldTheory.rayClassPrimeToIdealNormDomain K L
-    { finitePart := m.finitePart, infinitePart := m.infinitePart }
+  ClassFieldTheory.rayClassPrimeToIdealNormDomain K L m.toRayClassModulus
 
 /-- The ideal norm restricted to its canonical prime-to support domain. -/
 noncomputable def primeToModulusIdealNorm (m : Modulus K) :
     primeToModulusIdealNormDomain (L := L) m →* primeToModulusIdeals m :=
-  ClassFieldTheory.rayClassPrimeToIdealNorm K L
-    { finitePart := m.finitePart, infinitePart := m.infinitePart }
+  ClassFieldTheory.rayClassPrimeToIdealNorm K L m.toRayClassModulus
 
 /-- Forgetting the support restriction recovers the fractional-ideal norm. -/
 @[simp]

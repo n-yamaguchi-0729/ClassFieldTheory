@@ -103,11 +103,10 @@ def realBrauerSignEquivOfRingEquiv {F : Type u} [Field F] (e : F ≃+* ℝ) :
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : IsCyclic Gal(Ω/F) := isCyclic_of_prime_card hcard
   let g : Gal(Ω/F) :=
-    { __ := (eΩ.trans Complex.conjAe.toRingEquiv).trans eΩ.symm
-      commutes' x := by
+    AlgEquiv.ofCommutes ((eΩ.trans Complex.conjAe.toRingEquiv).trans eΩ.symm) (fun x => by
         apply eΩ.injective
         change eΩ (eΩ.symm (Complex.conjAe (eΩ (algebraMap F Ω x)))) = eΩ (algebraMap F Ω x)
-        rw [eΩ.apply_symm_apply, hΩ, Complex.conjAe.commutes] }
+        rw [eΩ.apply_symm_apply, hΩ, Complex.conjAe.commutes])
   have hgne : g ≠ 1 := by
     intro h
     have hI := congrArg (fun a : Gal(Ω/F) => (eΩ (a (eΩ.symm Complex.I))).im) h

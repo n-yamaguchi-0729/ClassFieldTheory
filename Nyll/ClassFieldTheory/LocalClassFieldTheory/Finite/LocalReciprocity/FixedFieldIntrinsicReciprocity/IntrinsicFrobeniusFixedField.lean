@@ -43,8 +43,9 @@ theorem intrinsicFrobeniusFixedSubgroup_le_ambientFixedField
     (e : intrinsicFixedFieldSeparableClosureEquiv K H)
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     let : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional
@@ -75,20 +76,20 @@ theorem intrinsicFrobeniusFixedSubgroup_le_ambientFixedField
         K H J hJH e σ
     ∀ τ : (intrinsicAbstractBase F).toSubgroup,
       let τRF : RF.field.toSubgroup :=
-        ⟨τ.1, by
+        ⟨τ.val, by
           simpa only [RF, intrinsicFiniteAbstractBase,
-            FiniteAbstractField.toFiniteResidueAbstractField] using τ.2⟩
+            FiniteAbstractField.toFiniteResidueAbstractField] using τ.property⟩
       let ψ := intrinsicBaseEquivAmbientFixedField K H e
       let ψτRH : RH.field.toSubgroup :=
-        ⟨(ψ τ).1, by
+        ⟨(ψ τ).val, by
           simpa only [RH,
             FiniteAbstractField.toFiniteResidueAbstractField] using
-              (ψ τ).2⟩
+              (ψ τ).property⟩
       τRF ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
           RF EI.field EI.below σ →
         ψτRH ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
           RH J hJH σH := by
-  intro F reusedStructure2 E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
+  intro F algF smulF E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
       reusedStructure8 reusedStructure9 i EI RF _ RH σH τ τRF ψ ψτRH hτ
   have hτclosureRF :
       QuotientGroup.mk τRF ∈
@@ -106,7 +107,7 @@ theorem intrinsicFrobeniusFixedSubgroup_le_ambientFixedField
   have hτclosure :
       qτ ∈
         (closedSubgroupGenerated
-          ({σ.1} : Set
+          ({σ.val} : Set
             (intrinsicFixedFieldFrobeniusQuotient
               K H J hJH e)) : Subgroup _) := by
     exact
@@ -117,7 +118,7 @@ theorem intrinsicFrobeniusFixedSubgroup_le_ambientFixedField
   have htransport :
       qH ∈
         (closedSubgroupGenerated
-          ({σH.1} : Set
+          ({σH.val} : Set
             (ambientFixedFieldFrobeniusQuotient
               K H J hJH)) : Subgroup _) := by
     rw [← hξq]
@@ -150,8 +151,9 @@ theorem ambientFixedFieldFrobeniusFixedSubgroup_le_intrinsic
     (e : intrinsicFixedFieldSeparableClosureEquiv K H)
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     let : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional
@@ -182,20 +184,20 @@ theorem ambientFixedFieldFrobeniusFixedSubgroup_le_intrinsic
         K H J hJH e σ
     ∀ τ : (intrinsicAbstractBase F).toSubgroup,
       let τRF : RF.field.toSubgroup :=
-        ⟨τ.1, by
+        ⟨τ.val, by
           simpa only [RF, intrinsicFiniteAbstractBase,
-            FiniteAbstractField.toFiniteResidueAbstractField] using τ.2⟩
+            FiniteAbstractField.toFiniteResidueAbstractField] using τ.property⟩
       let ψ := intrinsicBaseEquivAmbientFixedField K H e
       let ψτRH : RH.field.toSubgroup :=
-        ⟨(ψ τ).1, by
+        ⟨(ψ τ).val, by
           simpa only [RH,
             FiniteAbstractField.toFiniteResidueAbstractField] using
-              (ψ τ).2⟩
+              (ψ τ).property⟩
       ψτRH ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
           RH J hJH σH →
         τRF ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
           RF EI.field EI.below σ := by
-  intro F reusedStructure2 E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
+  intro F algF smulF E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
       reusedStructure8 reusedStructure9 i EI RF _ RH σH τ τRF ψ ψτRH hψτ
   have hψclosureRH :
       QuotientGroup.mk ψτRH ∈
@@ -213,7 +215,7 @@ theorem ambientFixedFieldFrobeniusFixedSubgroup_le_intrinsic
   have hqHclosure :
       qH ∈
         (closedSubgroupGenerated
-          ({σH.1} : Set
+          ({σH.val} : Set
             (ambientFixedFieldFrobeniusQuotient
               K H J hJH)) : Subgroup _) := by
     exact
@@ -224,7 +226,7 @@ theorem ambientFixedFieldFrobeniusFixedSubgroup_le_intrinsic
   have hqHclosure' :
       ξ qτ ∈
         (closedSubgroupGenerated
-          ({σH.1} : Set
+          ({σH.val} : Set
             (ambientFixedFieldFrobeniusQuotient
               K H J hJH)) : Subgroup _) := by
     rw [hξq]
@@ -232,7 +234,7 @@ theorem ambientFixedFieldFrobeniusFixedSubgroup_le_intrinsic
   have htransport :
       qτ ∈
         (closedSubgroupGenerated
-          ({σ.1} : Set
+          ({σ.val} : Set
             (intrinsicFixedFieldFrobeniusQuotient
               K H J hJH e)) : Subgroup _) := by
     exact
@@ -264,8 +266,9 @@ theorem map_intrinsicFrobeniusFixedField_le_ambientFixedField
     (e : intrinsicFixedFieldSeparableClosureEquiv K H)
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     let : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional
@@ -307,7 +310,7 @@ theorem map_intrinsicFrobeniusFixedField_le_ambientFixedField
           RH J hJH σH
     (abstractFixedField F (SeparableClosure F) SF).map e.toAlgHom ≤
       abstractRelativeFixedField K (SeparableClosure K) hSHH := by
-  intro F reusedStructure2 E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
+  intro F algF smulF E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
     reusedStructure8 reusedStructure9 i EI RF _ RH σH SF SH hSHH
   let ψ := intrinsicBaseEquivAmbientFixedField K H e
   intro x hx
@@ -339,14 +342,14 @@ theorem map_intrinsicFrobeniusFixedField_le_ambientFixedField
   have hψ : ψ τ = ρH :=
     ψ.apply_symm_apply ρH
   let τRF : RF.field.toSubgroup :=
-    ⟨τ.1, by
+    ⟨τ.val, by
       simpa only [RF, intrinsicFiniteAbstractBase,
-        FiniteAbstractField.toFiniteResidueAbstractField] using τ.2⟩
+        FiniteAbstractField.toFiniteResidueAbstractField] using τ.property⟩
   let ψτRH : RH.field.toSubgroup :=
-    ⟨(ψ τ).1, by
+    ⟨(ψ τ).val, by
       simpa only [RH,
         FiniteAbstractField.toFiniteResidueAbstractField] using
-          (ψ τ).2⟩
+          (ψ τ).property⟩
   have hψτRH : ψτRH = ρRH := by
     apply Subtype.ext
     exact congrArg Subtype.val hψ
@@ -360,22 +363,22 @@ theorem map_intrinsicFrobeniusFixedField_le_ambientFixedField
         RF EI.field EI.below σ :=
     ambientFixedFieldFrobeniusFixedSubgroup_le_intrinsic
       K H J hJH e σ τ hψinternalRH
-  have hτSF : τ.1 ∈ SF.toSubgroup := by
+  have hτSF : τ.val ∈ SF.toSubgroup := by
     exact
       ((localResidueDatum F).mem_frobeniusFixedField_iff
-        RF EI.field EI.below σ τ.1).2
+        RF EI.field EI.below σ τ.val).2
           ⟨τRF, hτinternalRF, rfl⟩
-  have hyfix : τ.1 y = y :=
+  have hyfix : τ.val y = y :=
     (IntermediateField.mem_fixedField_iff SF.toSubgroup y).1
-      hy τ.1 hτSF
-  have hρeq : (ψ τ).1 = ρ :=
+      hy τ.val hτSF
+  have hρeq : (ψ τ).val = ρ :=
     congrArg Subtype.val hψ
   calc
-    ρ (e y) = (ψ τ).1 (e y) := by rw [hρeq]
-    _ = e (τ.1 y) := by
-      change e (τ.1 (e.symm (e y))) = e (τ.1 y)
+    ρ (e y) = (ψ τ).val (e y) := by rw [hρeq]
+    _ = e (τ.val y) := by
+      change e (τ.val (e.symm (e y))) = e (τ.val y)
       exact
-        congrArg (fun z => e (τ.1 z))
+        congrArg (fun z => e (τ.val z))
           (e.symm_apply_apply y)
     _ = e y := congrArg e hyfix
 /-- The ambient Frobenius fixed field is contained in the image of the
@@ -393,8 +396,9 @@ theorem ambientFixedField_le_map_intrinsicFrobeniusFixedField
     (e : intrinsicFixedFieldSeparableClosureEquiv K H)
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     let : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional
@@ -436,7 +440,7 @@ theorem ambientFixedField_le_map_intrinsicFrobeniusFixedField
           RH J hJH σH
     abstractRelativeFixedField K (SeparableClosure K) hSHH ≤
       (abstractFixedField F (SeparableClosure F) SF).map e.toAlgHom := by
-  intro F reusedStructure2 E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
+  intro F algF smulF E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
     reusedStructure8 reusedStructure9 i EI RF _ RH σH SF SH hSHH
   let ψ := intrinsicBaseEquivAmbientFixedField K H e
   intro x hx
@@ -453,13 +457,13 @@ theorem ambientFixedField_le_map_intrinsicFrobeniusFixedField
       (intrinsicAbstractBase F).toSubgroup :=
     (intrinsicAbstractBaseEquivAbsolute F).symm τ₀
   let τRF : RF.field.toSubgroup :=
-    ⟨τ.1, by
+    ⟨τ.val, by
       simpa only [RF, intrinsicFiniteAbstractBase,
-        FiniteAbstractField.toFiniteResidueAbstractField] using τ.2⟩
+        FiniteAbstractField.toFiniteResidueAbstractField] using τ.property⟩
   have hτinternalRF :
       τRF ∈ (localResidueDatum F).frobeniusFixedSubgroupWithin
         RF EI.field EI.below σ := by
-    have hτSF : τRF.1 ∈ SF.toSubgroup := by
+    have hτSF : τRF.val ∈ SF.toSubgroup := by
       simpa only [τRF, τ,
         intrinsicAbstractBaseEquivAbsolute_symm_apply_val] using hτ₀
     have hτsub :
@@ -471,32 +475,32 @@ theorem ambientFixedField_le_map_intrinsicFrobeniusFixedField
     simpa only [(localResidueDatum F).extensionSubgroup_frobeniusFixedField
       RF EI.field EI.below σ] using hτsub
   let ρRH : RH.field.toSubgroup :=
-    ⟨(ψ τ).1, by
+    ⟨(ψ τ).val, by
       simpa only [RH,
         FiniteAbstractField.toFiniteResidueAbstractField] using
-          (ψ τ).2⟩
+          (ψ τ).property⟩
   have hρinternalRH :
       ρRH ∈ (localResidueDatum K).frobeniusFixedSubgroupWithin
         RH J hJH σH := by
     exact
       intrinsicFrobeniusFixedSubgroup_le_ambientFixedField
         K H J hJH e σ τ hτinternalRF
-  have hρSH : (ψ τ).1 ∈ SH.toSubgroup := by
+  have hρSH : (ψ τ).val ∈ SH.toSubgroup := by
     exact
       ((localResidueDatum K).mem_frobeniusFixedField_iff
-        RH J hJH σH ρRH.1).2
+        RH J hJH σH ρRH.val).2
           ⟨ρRH, hρinternalRH, rfl⟩
-  have hxfix : (ψ τ).1 x = x :=
+  have hxfix : (ψ τ).val x = x :=
     (IntermediateField.mem_fixedField_iff SH.toSubgroup x).1
-      hx (ψ τ).1 hρSH
+      hx (ψ τ).val hρSH
   apply e.injective
   calc
-    e (τ₀ (e.symm x)) = e (τ.1 (e.symm x)) := by
+    e (τ₀ (e.symm x)) = e (τ.val (e.symm x)) := by
       simp only [τ,
         intrinsicAbstractBaseEquivAbsolute_symm_apply_val]
-    _ = (ψ τ).1 x := by
-      change e (τ.1 (e.symm x)) =
-        e (τ.1 (e.symm x))
+    _ = (ψ τ).val x := by
+      change e (τ.val (e.symm x)) =
+        e (τ.val (e.symm x))
       rfl
     _ = x := hxfix
     _ = e (e.symm x) := (e.apply_symm_apply x).symm
@@ -516,8 +520,9 @@ theorem map_intrinsicFrobeniusFixedField_eq_ambientFixedField
     (e : intrinsicFixedFieldSeparableClosureEquiv K H)
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    letI : Algebra F (SeparableClosure F) :=
+    letI algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    letI : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     letI : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional
@@ -581,8 +586,9 @@ noncomputable def
     (e : intrinsicFixedFieldSeparableClosureEquiv K H)
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    let : Algebra F (SeparableClosure F) :=
+    let algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    let : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     let : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional
@@ -625,30 +631,19 @@ noncomputable def
     @AlgEquiv F
       (abstractFixedField F (SeparableClosure F) SF)
       (abstractRelativeFixedField K (SeparableClosure K) hSHH)
-      _ _ _
-      (abstractFixedField F (SeparableClosure F) SF).algebra
-      (abstractRelativeFixedField K (SeparableClosure K) hSHH).algebra := by
-  intro F reusedStructure2 E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
+      _ _ _ _
+      (abstractFixedField F (SeparableClosure F) SF).algebra.toSMul
+      (abstractRelativeFixedField K (SeparableClosure K) hSHH).algebra.toSMul := by
+  intro F algF smulF E reusedStructure4 reusedStructure5 reusedStructure6 reusedStructure7
     reusedStructure8 reusedStructure9 i EI RF _ RH σH SF SH hSHH
   let SFI := abstractFixedField F (SeparableClosure F) SF
   let SHI := abstractRelativeFixedField K (SeparableClosure K) hSHH
-  let eSF :
-      @AlgEquiv F SFI (SFI.map e.toAlgHom)
-        _ _ _ SFI.algebra (SFI.map e.toAlgHom).algebra :=
-    IntermediateField.equivMap SFI e.toAlgHom
-  let eMap :
-      @AlgEquiv F (SFI.map e.toAlgHom) SHI
-        _ _ _ (SFI.map e.toAlgHom).algebra SHI.algebra :=
-    IntermediateField.equivOfEq
-      (map_intrinsicFrobeniusFixedField_eq_ambientFixedField
-        K H J hJH e σ)
-  exact
-    @AlgEquiv.trans F SFI (SFI.map e.toAlgHom) SHI
-      _ _ _ _
-      SFI.algebra
-      (SFI.map e.toAlgHom).algebra
-      SHI.algebra
-      eSF eMap
+  let : SMul F SFI := SFI.algebra.toSMul
+  let : SMul F (SFI.map e.toAlgHom) := (SFI.map e.toAlgHom).algebra.toSMul
+  let : SMul F SHI := SHI.algebra.toSMul
+  exact (IntermediateField.equivMap SFI e.toAlgHom).trans
+    (IntermediateField.equivOfEq
+      (map_intrinsicFrobeniusFixedField_eq_ambientFixedField K H J hJH e σ))
 
 /-- On underlying elements, the canonical Frobenius fixed-field equivalence
 is the restriction of the chosen separable-closure equivalence. -/
@@ -668,8 +663,9 @@ theorem
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e)
     (x :
       let F := abstractFixedField K (SeparableClosure K) H.field
-      letI : Algebra F (SeparableClosure F) :=
+      letI algF : Algebra F (SeparableClosure F) :=
         (separableClosure F (AlgebraicClosure F)).algebra
+      letI : SMul F (SeparableClosure F) := algF.toSMul
       let E := abstractRelativeFixedField K (SeparableClosure K) hJH
       letI : FiniteDimensional K F :=
         abstractFixedField_finiteDimensional
@@ -698,8 +694,9 @@ theorem
           RF EI.field EI.below σ
       abstractFixedField F (SeparableClosure F) SF) :
     let F := abstractFixedField K (SeparableClosure K) H.field
-    letI : Algebra F (SeparableClosure F) :=
+    letI algF : Algebra F (SeparableClosure F) :=
       (separableClosure F (AlgebraicClosure F)).algebra
+    letI : SMul F (SeparableClosure F) := algF.toSMul
     let E := abstractRelativeFixedField K (SeparableClosure K) hJH
     letI : FiniteDimensional K F :=
       abstractFixedField_finiteDimensional

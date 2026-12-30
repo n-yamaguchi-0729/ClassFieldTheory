@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Nyll.ClassFieldTheory.Theorems.ConductorsAndRayClassFields.IsAbelianConductorUnique
 public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.IsAbelianConductor
 public import Nyll.ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayLocalHigherUnitGroup
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.RayClass.Basic
@@ -54,15 +55,7 @@ theorem IsAbelianConductor.finiteExponent_le_iff_higherUnit_le_tensorNorm
   let H :=
     GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
       (K := K) (L := L)
-  let d : RayClassModulus K :=
-    { finitePart := H.fullConductor.finitePart
-      infinitePart := H.fullConductor.infinitePart }
-  have hd : IsAbelianConductor K L d :=
-    normFullConductor_isAbelianConductor K L
-  have hcd : c = d := by
-    apply le_antisymm
-    · exact (hc d).mp ((hd d).mpr le_rfl)
-    · exact (hd c).mp ((hc c).mpr le_rfl)
+  have hcd := hc.unique (normFullConductor_isAbelianConductor K L)
   have hsource :
       H.fullConductor.finitePart v =
         GlobalClassFieldTheory.GlobalClassFields.ideleClassNormLocalHigherUnitExponent
@@ -78,7 +71,7 @@ theorem IsAbelianConductor.finiteExponent_le_iff_higherUnit_le_tensorNorm
         GlobalClassFieldTheory.GlobalClassFields.ideleClassNormLocalHigherUnitExponent
           (K := K) (L := L) v := by
     rw [hcd]
-    simpa only [d] using hsource
+    exact hsource
   have hnorm :
       (Units.map (Algebra.norm (v.adicCompletion K)) :
         (v.adicCompletion K ⊗[K] L)ˣ →*

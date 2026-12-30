@@ -250,27 +250,37 @@ private theorem finiteUnitsRepresentative_cocycle (n : ℕ)
   rw [hwcycle]
   exact hw b
 
+private theorem finiteInflationCocycle_eq
+    (E : FiniteGaloisIntermediateField K (SeparableClosure K)) (n : ℕ)
+    (z : ContinuousCohomology.cocycles (unitsRep K) n)
+    (w : ContinuousCohomology.cocycles (galoisUnitsRep K E) n)
+    (h : ∀ a : Fin (n + 1) → Gal(SeparableClosure K/K),
+      finiteUnitInclusion E (resolutionTupleHomeomorph Gal(E/K) (galoisUnitsRep K E) (n + 1)
+        ((homogeneousCochains (galoisUnitsRep K E)).iCycles n w).val
+          (fun i => finiteGaloisRestriction E (a i))) =
+      resolutionTupleHomeomorph Gal(SeparableClosure K/K) (unitsRep K) (n + 1)
+        ((homogeneousCochains (unitsRep K)).iCycles n z).val a) :
+    ContinuousCohomology.cocyclesMap
+      (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) n w = z := by
+  apply cochain_cocycle_injective (unitsRep K) n
+  rw [ContinuousCohomology.cochainOfMappedCocycle]
+  exact finiteInflationCochain_eq E n _ _ h
+
 /-- In every degree, an actual class on separable-closure units is inflated
 from the unit cohomology of a finite Galois subextension. -/
 theorem exists_finiteDegreeInflation_eq (n : ℕ) (x : continuousCohomology n (unitsRep K)) :
     ∃ (E : FiniteGaloisIntermediateField K (SeparableClosure K))
       (y : continuousCohomology n (galoisUnitsRep K E)),
       finiteDegreeInflation E n y = x := by
-  let G := Gal(SeparableClosure K/K)
   let X := unitsRep K
   obtain ⟨z, rfl⟩ := ContinuousCohomology.π_surjective X n x
   obtain ⟨E, f, hf⟩ := exists_finiteUnitsRepresentative n ((homogeneousCochains X).iCycles n z)
   obtain ⟨w, hw⟩ := finiteUnitsRepresentative_cocycle n z E f hf
   refine ⟨E, ContinuousCohomology.π (galoisUnitsRep K E) n w, ?_⟩
-  rw [finiteDegreeInflation_π]
-  apply congrArg (ContinuousCohomology.π X n)
-  apply cochain_cocycle_injective X n
-  rw [ContinuousCohomology.cochainOfMappedCocycle]
-  apply Subtype.ext
-  apply (resolutionTupleHomeomorph G X (n + 1)).injective
-  apply ContinuousMap.ext
+  refine (finiteDegreeInflation_π E n w).trans (congrArg (ContinuousCohomology.π X n)
+    (finiteInflationCocycle_eq E n z w ?_))
   intro a
-  rw [resolutionTupleHomeomorph_cochainsMap, hw]
+  rw [hw]
   exact hf a
 
 /-- Every absolute Brauer class is inflated from an actual finite Galois

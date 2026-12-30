@@ -38,10 +38,10 @@ local notation "G" => Gal(Ω/K)
 local notation "Mu" => separableMuTopRep K n
 
 private def separableMuAddEquivRootsOfUnity : Mu ≃+ Additive (rootsOfUnity (n : ℕ) Ω) where
-  toFun x := Additive.ofMul ⟨(show Additive Ωˣ from x.1).toMul,
-    (mem_rootsOfUnity _ _).mpr (congrArg Additive.toMul x.2)⟩
-  invFun x := ⟨Additive.ofMul x.toMul.1,
-    congrArg Additive.ofMul ((mem_rootsOfUnity _ _).mp x.toMul.2)⟩
+  toFun x := Additive.ofMul ⟨(show Additive Ωˣ from x.val).toMul,
+    (mem_rootsOfUnity _ _).mpr (congrArg Additive.toMul x.property)⟩
+  invFun x := ⟨Additive.ofMul x.toMul.val,
+    congrArg Additive.ofMul ((mem_rootsOfUnity _ _).mp x.toMul.property)⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
   map_add' _ _ := Subtype.ext rfl

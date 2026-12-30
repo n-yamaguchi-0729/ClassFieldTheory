@@ -24,56 +24,90 @@ namespace ClassFieldTheory.Brauer
 
 variable {K : Type} [Field K] [NumberField K]
 
+section
+
+variable {L : Type} [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+
+omit [NumberField K] in
+/-- Tensor diagonal of the dehomogenized cocycle representing the original class. -/
+abbrev tensorDiagonalCocycleClass (F : Type) [Field F] [Algebra K F]
+    (z : cocycles (galoisUnitsRep K L) 2) :=
+  groupCohomology.map (MonoidHom.id (Gal(L/K)))
+    (tensorDiagonalRepHom (K := K) (L := L) F) 2
+    (groupCohomology.H2π (underlyingIntegerRep (galoisUnitsRep K L))
+      (dehomogenizeTwoOriginal (galoisUnitsRep K L) z))
+
+omit [NumberField K] [IsGalois K L] in
+private theorem tensorDiagonalCocycleClass_eq (F : Type) [Field F] [Algebra K F]
+    (z : cocycles (galoisUnitsRep K L) 2) :
+    tensorDiagonalCocycleClass (K := K) (L := L) F z =
+      tensorDiagonalH2Class (K := K) (L := L) F (π (galoisUnitsRep K L) 2 z) := by
+  unfold tensorDiagonalCocycleClass tensorDiagonalH2Class
+  let d := groupCohomology.map (A := underlyingIntegerRep (galoisUnitsRep K L))
+    (MonoidHom.id (Gal(L/K))) (tensorDiagonalRepHom (K := K) (L := L) F) 2
+  exact congrArg (fun a => d a) (discreteOriginalH2Equiv_π (galoisUnitsRep K L) z).symm
+
+omit [NumberField K] in
+/-- The dehomogenized tensor diagonal class vanishes in degree two. -/
+def tensorDiagonalCocycleVanishes (F : Type) [Field F] [Algebra K F]
+    (z : cocycles (galoisUnitsRep K L) 2) : Prop :=
+  tensorDiagonalCocycleClass (K := K) (L := L) F z = 0
+
+private theorem finiteDiagonalCocycleEqZero
+    (v : HeightOneSpectrum (𝓞 K))
+    (f : continuousCohomology 2 (galoisUnitsRep K L) → Br K)
+    (hf : ∀ x, finiteTensorDiagonalImage (K := K) (L := L) v x =
+      finitePlaceRestriction K v (f x))
+    (z : cocycles (galoisUnitsRep K L) 2)
+    (hz : finitePlaceRestriction K v (f (π (galoisUnitsRep K L) 2 z)) = 0) :
+    tensorDiagonalCocycleVanishes (K := K) (L := L) (v.adicCompletion K) z := by
+  unfold tensorDiagonalCocycleVanishes
+  refine (tensorDiagonalCocycleClass_eq (K := K) (L := L) (v.adicCompletion K) z).trans ?_
+  exact finiteTensorH2ToBrauerOfExtension_injective (K := K) (L := L) v
+    (((hf (π (galoisUnitsRep K L) 2 z)).trans hz).trans
+      (finiteTensorH2ToBrauerOfExtension L v).map_zero.symm)
+
+omit [NumberField K] in
+private theorem infiniteDiagonalCocycleEqZero
+    (v : InfinitePlace K)
+    (f : continuousCohomology 2 (galoisUnitsRep K L) → Br K)
+    (hf : ∀ x, infiniteTensorDiagonalImage (K := K) (L := L) v x =
+      infinitePlaceRestriction K v (f x))
+    (z : cocycles (galoisUnitsRep K L) 2)
+    (hz : infinitePlaceRestriction K v (f (π (galoisUnitsRep K L) 2 z)) = 0) :
+    tensorDiagonalCocycleVanishes (K := K) (L := L) v.Completion z := by
+  unfold tensorDiagonalCocycleVanishes
+  refine (tensorDiagonalCocycleClass_eq (K := K) (L := L) v.Completion z).trans ?_
+  exact infiniteTensorH2ToBrauerOfExtension_injective (K := K) (L := L) v
+    (((hf (π (galoisUnitsRep K L) 2 z)).trans hz).trans
+      (infiniteTensorH2ToBrauerOfExtension L v).map_zero.symm)
+
+end
+
 /-- Vanishing in the canonical finite completion kills the original tensor-unit coordinate. -/
 theorem finitePlaceTensorDiagonalH2_eq_zero_of_localization
     (v : HeightOneSpectrum (𝓞 K))
     (E : FiniteGaloisIntermediateField K (SeparableClosure K)) [NumberField E]
-    (z : cocycles (galoisUnitsRep K (↥E.toIntermediateField)) 2)
+    (z : cocycles (galoisUnitsRep K E) 2)
     (hz : finitePlaceRestriction K v
-      (finiteInflation E (π (galoisUnitsRep K (↥E.toIntermediateField)) 2 z)) = 0) :
-    groupCohomology.map (MonoidHom.id (Gal(↥E.toIntermediateField/K)))
-      (tensorDiagonalRepHom (K := K) (L := ↥E.toIntermediateField) (v.adicCompletion K)) 2
-      (groupCohomology.H2π (underlyingIntegerRep (galoisUnitsRep K (↥E.toIntermediateField)))
-        (dehomogenizeTwoOriginal (galoisUnitsRep K (↥E.toIntermediateField)) z)) = 0 := by
-  let x := π (galoisUnitsRep K E) 2 z
-  let f := finiteTensorH2ToBrauerOfExtension (↥E.toIntermediateField) v
-  let V := galoisUnitsRep K (↥E.toIntermediateField)
-  let d := groupCohomology.map (A := underlyingIntegerRep V)
-    (MonoidHom.id (Gal(↥E.toIntermediateField/K)))
-    (tensorDiagonalRepHom (K := K) (L := ↥E.toIntermediateField) (v.adicCompletion K)) 2
-  let c := groupCohomology.H2π (underlyingIntegerRep V) (dehomogenizeTwoOriginal V z)
-  have hc : discreteOriginalH2Equiv V x = c := discreteOriginalH2Equiv_π V z
-  have hx := finiteTensorH2ToBrauer_diagonal E v x
-  have hf := finiteTensorH2ToBrauerOfExtension_injective (L := ↥E.toIntermediateField) v
-  have hzero : f (d (discreteOriginalH2Equiv V x)) = 0 := hx.trans hz
-  have h₀ : d (discreteOriginalH2Equiv V x) = 0 := hf (hzero.trans f.map_zero.symm)
-  exact (congrArg (fun a => d a) hc.symm).trans h₀
+      (finiteInflation E (π (galoisUnitsRep K E) 2 z)) = 0) :
+    tensorDiagonalCocycleVanishes (K := K) (L := E) (v.adicCompletion K) z := by
+  have h := finiteDiagonalCocycleEqZero (K := K) (L := E) v
+  have hd := finiteTensorH2ToBrauer_diagonal E v
+  exact h (fun x => finiteInflation E x) hd z hz
 
 omit [NumberField K] in
 /-- Vanishing in the canonical infinite completion kills the archimedean tensor coordinate. -/
 theorem infinitePlaceTensorDiagonalH2_eq_zero_of_localization
     (v : InfinitePlace K)
     (E : FiniteGaloisIntermediateField K (SeparableClosure K)) [NumberField E]
-    (z : cocycles (galoisUnitsRep K (↥E.toIntermediateField)) 2)
+    (z : cocycles (galoisUnitsRep K E) 2)
     (hz : infinitePlaceRestriction K v
-      (finiteInflation E (π (galoisUnitsRep K (↥E.toIntermediateField)) 2 z)) = 0) :
-    groupCohomology.map (MonoidHom.id (Gal(↥E.toIntermediateField/K)))
-      (tensorDiagonalRepHom (K := K) (L := ↥E.toIntermediateField) v.Completion) 2
-      (groupCohomology.H2π (underlyingIntegerRep (galoisUnitsRep K (↥E.toIntermediateField)))
-        (dehomogenizeTwoOriginal (galoisUnitsRep K (↥E.toIntermediateField)) z)) = 0 := by
-  let x := π (galoisUnitsRep K E) 2 z
-  let f := infiniteTensorH2ToBrauerOfExtension (↥E.toIntermediateField) v
-  let V := galoisUnitsRep K (↥E.toIntermediateField)
-  let d := groupCohomology.map (A := underlyingIntegerRep V)
-    (MonoidHom.id (Gal(↥E.toIntermediateField/K)))
-    (tensorDiagonalRepHom (K := K) (L := ↥E.toIntermediateField) v.Completion) 2
-  let c := groupCohomology.H2π (underlyingIntegerRep V) (dehomogenizeTwoOriginal V z)
-  have hc : discreteOriginalH2Equiv V x = c := discreteOriginalH2Equiv_π V z
-  have hx := infiniteTensorH2ToBrauer_diagonal E v x
-  have hf := infiniteTensorH2ToBrauerOfExtension_injective (L := ↥E.toIntermediateField) v
-  have hzero : f (d (discreteOriginalH2Equiv V x)) = 0 := hx.trans hz
-  have h₀ : d (discreteOriginalH2Equiv V x) = 0 := hf (hzero.trans f.map_zero.symm)
-  exact (congrArg (fun a => d a) hc.symm).trans h₀
+      (finiteInflation E (π (galoisUnitsRep K E) 2 z)) = 0) :
+    tensorDiagonalCocycleVanishes (K := K) (L := E) v.Completion z := by
+  have h := infiniteDiagonalCocycleEqZero (K := K) (L := E) v
+  have hd := infiniteTensorH2ToBrauer_diagonal E v
+  exact h (fun x => finiteInflation E x) hd z hz
 
 variable {L : Type} [Field L] [NumberField L] [Algebra K L] [FiniteDimensional K L]
 

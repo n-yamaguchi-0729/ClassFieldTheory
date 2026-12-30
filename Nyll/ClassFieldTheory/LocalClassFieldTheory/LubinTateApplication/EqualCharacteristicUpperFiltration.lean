@@ -110,7 +110,7 @@ private theorem artinUnitToGal_eq_parameter
     have hb :
         equalCharacteristicLubinTateUnitReduction F n b =
           equalCharacteristicLubinTateUnitReduction F n a⁻¹ := by
-      simpa [p, b] using artinUnitParameter_reduction F n a⁻¹
+      simpa only [p, b, map_inv] using artinUnitParameter_reduction F n a⁻¹
     rw [hb, map_inv, mul_inv_cancel]
   have hprod :
       equalCharacteristicLubinTateArtinUnitToGal F n a *
@@ -127,7 +127,7 @@ private theorem artinUnitToGal_eq_parameter
           exact
             (map_inv (equalCharacteristicLubinTateArtinUnitToGal F n) b).symm
     _ = equalCharacteristicLubinTateUnitParameterToGal F n p := by
-          simpa [b, equalCharacteristicLubinTateUnitParameterToGal] using
+          simpa only [map_inv, equalCharacteristicLubinTateUnitParameterToGal, b] using
             equalCharacteristicLubinTateArtinUnitToGal_parameterUnit_inv
               F n p
     _ = equalCharacteristicLubinTateUnitParameterToGal F n
@@ -163,7 +163,7 @@ theorem equalCharacteristicLubinTateArtinHigherUnitImage_eq_upper
         ((a⁻¹ : F.residueField⟦X⟧ˣ) : F.residueField⟦X⟧) - 1 ∈
           Ideal.span
             ({PowerSeries.X ^ k} : Set F.residueField⟦X⟧) := by
-      simpa [Nat.sub_add_cancel hk] using
+      simpa only [Nat.sub_add_cancel hk] using
         (mem_equalCharacteristicLubinTateHigherUnitSubgroup
           F (k - 1) a⁻¹).1 hainv
     have hzero :
@@ -196,7 +196,7 @@ theorem equalCharacteristicLubinTateArtinHigherUnitImage_eq_upper
         equalCharacteristicLubinTateUnitParameterToGal F n p ∈
           equalCharacteristicLubinTateRealUpperRamificationGroup
             F n (k : ℝ) := by
-      simpa [hpσ] using hσ
+      rwa [hpσ]
     have hpzero :
         ∀ j < k,
           PowerSeries.coeff j
@@ -210,8 +210,7 @@ theorem equalCharacteristicLubinTateArtinHigherUnitImage_eq_upper
         (mem_equalCharacteristicLubinTateHigherUnitSubgroup
           F (k - 1)
             (equalCharacteristicLubinTateUnitParameterUnit F n p)).2
-      simpa [equalCharacteristicLubinTateUnitParameterUnit_val,
-        Nat.sub_add_cancel hk] using
+      simpa only [Nat.sub_add_cancel hk, equalCharacteristicLubinTateUnitParameterUnit_val] using
         (mem_span_X_pow_iff_coeff_zero
           (equalCharacteristicLubinTateUnitParameterSeries F n p - 1) k).2
             hpzero
@@ -222,7 +221,7 @@ theorem equalCharacteristicLubinTateArtinHigherUnitImage_eq_upper
     · calc
         equalCharacteristicLubinTateArtinUnitToGal F n a =
             equalCharacteristicLubinTateUnitParameterToGal F n p := by
-          simpa [a, equalCharacteristicLubinTateUnitParameterToGal] using
+          simpa only [map_inv, equalCharacteristicLubinTateUnitParameterToGal, a] using
             equalCharacteristicLubinTateArtinUnitToGal_parameterUnit_inv F n p
         _ = σ := hpσ
 

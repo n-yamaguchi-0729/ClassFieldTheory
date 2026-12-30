@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -82,8 +82,8 @@ theorem exists_normalBasisLattice_maximalIdealPow_finite_quotient (r : ℕ) :
       · rintro ⟨_, ⟨_, ⟨x, rfl⟩, rfl⟩, hx⟩
         exact ⟨x, Subtype.ext (Subtype.ext hx)⟩
     rw [heq]
-    exact ((isOpenMap_smul₀ hb) _ (hopenO.isOpenMap_subtype_val _ hgopen)).preimage
-      (continuous_subtype_val.comp continuous_subtype_val)
+    exact ((isOpenMap_smul₀ hb) _ (hopenO.isOpenMap_subtypeVal _ hgopen)).preimage
+      (continuous_subtypeVal.comp continuous_subtypeVal)
   let : T2Space L := localFieldT2Space L
   have hI : IsOpen (I : Set 𝒪[L]) := IsLocalRing.isOpen_maximalIdeal_pow 𝒪[L] r
   let : CompactSpace I := isCompact_iff_compactSpace.mp

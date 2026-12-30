@@ -697,18 +697,18 @@ noncomputable def
       (numberFieldEmbeddedTopSubgroup_le_baseSubgroup K E j)
   let eRestrict : (RawField.restrictScalars ℚ) ≃+* A :=
     { toFun := fun x =>
-        ⟨x.1, by
-          change x.1 ∈
+        ⟨x.val, by
+          change x.val ∈
             abstractFixedField ℚ (SeparableClosure ℚ) P.field
           rw [hPField]
-          exact x.2⟩
+          exact x.property⟩
       invFun := fun x =>
-        ⟨x.1, by
-          change x.1 ∈
+        ⟨x.val, by
+          change x.val ∈
             abstractFixedField ℚ (SeparableClosure ℚ)
               (numberFieldEmbeddedTopSubgroup K E j)
           rw [← hPField]
-          exact x.2⟩
+          exact x.property⟩
       left_inv := fun x => Subtype.ext rfl
       right_inv := fun x => Subtype.ext rfl
       map_mul' := fun x y => Subtype.ext rfl
@@ -716,7 +716,7 @@ noncomputable def
   let eTopRing : E ≃+* A := by
     exact eQ.toRingEquiv.trans eRestrict
   let eTop : E ≃ₐ[K] A :=
-    AlgEquiv.ofRingEquiv (f := eTopRing) (fun x => by
+    AlgEquiv.ofCommutes (e := eTopRing) (fun x => by
       apply Subtype.ext
       change
         j (algebraMap K E x) =

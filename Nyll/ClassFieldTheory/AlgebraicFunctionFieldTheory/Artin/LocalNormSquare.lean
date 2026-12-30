@@ -6,6 +6,8 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Nyll.AlgebraicCurves.Places.Restriction.RestrictionComposition
+
 public import Nyll.AlgebraicCurves.Places.Completion
 public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.LocalNormNaturality
 public import Nyll.ClassFieldTheory.AlgebraicFunctionFieldTheory.Artin.LocalRestriction
@@ -113,8 +115,8 @@ private theorem normSquareCompleted_commutes
     (x : (u.restrict F).adicCompletionˣ)
     (n : ((u.restrict L).restrict K).adicCompletionˣ)
     (hnValue : n = IdeleGroup.localNormOver ((u.restrict L).restrict K) (u.restrict F)
-      ((restrict_restrict (F := K) (E := F) u).trans
-        (restrict_restrict (F := K) (E := L) u).symm) x) :
+      ((AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := F) u).trans
+        (AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := L) u).symm) x) :
     ∀ y : (u.restrict L).adicCompletion,
       normSquareUpperAction (F := F) u x
         (algebraMap (u.restrict L).adicCompletion u.adicCompletion y) =
@@ -125,10 +127,10 @@ private theorem normSquareCompleted_commutes
   let w : Place k F := u.restrict F
   let z : Place k L := u.restrict L
   have hw : w.restrict K = v :=
-    (restrict_restrict (F := K) (E := F) u).trans
-      (restrict_restrict (F := K) (E := L) u).symm
+    (AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := F) u).trans
+      (AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := L) u).symm
   have hu : u.restrict K = v :=
-    (restrict_restrict (F := K) (E := L) u).symm
+    (AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := L) u).symm
   let avw : Algebra v.adicCompletion w.adicCompletion :=
     (AlgebraicCurve.Place.completionMapOver v w hw).toAlgebra
   let avu : Algebra v.adicCompletion u.adicCompletion :=
@@ -167,8 +169,8 @@ private theorem localArtin_norm_restrictNormal_core
     (x : (u.restrict F).adicCompletionˣ)
     (n : ((u.restrict L).restrict K).adicCompletionˣ)
     (hnValue : n = IdeleGroup.localNormOver ((u.restrict L).restrict K) (u.restrict F)
-      ((restrict_restrict (F := K) (E := F) u).trans
-        (restrict_restrict (F := K) (E := L) u).symm) x) :
+      ((AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := F) u).trans
+        (AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := L) u).symm) x) :
     let σ : Gal(M/K) := (localArtin (K := F) u x).restrictScalars K
     let τ : Gal(L/K) := localArtin (K := K) (u.restrict L) n
     AlgEquiv.restrictNormalHom L σ = τ := by
@@ -195,12 +197,13 @@ theorem localArtin_norm_restrictNormal (u : Place k M) :
       AlgEquiv.restrictNormalHom L ((localArtin (K := F) u x).restrictScalars K) =
         localArtin (K := K) (u.restrict L)
           (IdeleGroup.localNormOver ((u.restrict L).restrict K) (u.restrict F)
-            ((restrict_restrict (F := K) (E := F) u).trans
-              (restrict_restrict (F := K) (E := L) u).symm) x) := by
+            ((AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := F) u).trans
+              (AlgebraicCurve.Place.restrict_restrict_eq_restrict
+                (F := K) (E := L) u).symm) x) := by
   intro hKMfinite hLMfinite x
   let n := IdeleGroup.localNormOver ((u.restrict L).restrict K) (u.restrict F)
-    ((restrict_restrict (F := K) (E := F) u).trans
-      (restrict_restrict (F := K) (E := L) u).symm) x
+    ((AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := F) u).trans
+      (AlgebraicCurve.Place.restrict_restrict_eq_restrict (F := K) (E := L) u).symm) x
   exact localArtin_norm_restrictNormal_core u x n rfl
 
 end FunctionField

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -38,42 +38,42 @@ variable (p : A →ₗ[ℤ] B →ₗ[ℤ] C)
 
 private theorem cochainZero_equivariant {X : TopRep.{u} ℤ G}
     (f : (homogeneousCochains X).X 0) (g a : G) :
-    X.ρ g (f.1 a) = f.1 (g * a) := by
-  have h := congrArg (fun τ => τ (g * a)) (f.2 g)
-  change X.ρ g (f.1 (g⁻¹ * (g * a))) = _ at h
+    X.ρ g (f.val a) = f.val (g * a) := by
+  have h := congrArg (fun τ => τ (g * a)) (f.property g)
+  change X.ρ g (f.val (g⁻¹ * (g * a))) = _ at h
   simpa only [inv_mul_cancel_left] using h
 
 /-- Evaluating the original homogeneous one-cochain commutes with left translation. -/
 theorem cochainOne_equivariant {X : TopRep.{u} ℤ G}
     (f : (homogeneousCochains X).X 1) (g a b : G) :
-    X.ρ g (f.1 a b) = f.1 (g * a) (g * b) := by
-  have h := congrArg (fun τ => τ (g * a) (g * b)) (f.2 g)
-  change X.ρ g (f.1 (g⁻¹ * (g * a)) (g⁻¹ * (g * b))) = _ at h
+    X.ρ g (f.val a b) = f.val (g * a) (g * b) := by
+  have h := congrArg (fun τ => τ (g * a) (g * b)) (f.property g)
+  change X.ρ g (f.val (g⁻¹ * (g * a)) (g⁻¹ * (g * b))) = _ at h
   simpa only [inv_mul_cancel_left] using h
 
 /-- A homogeneous one-cocycle is additive along a path of three vertices. -/
 theorem oneCocycle_add {X : TopRep.{u} ℤ G} (x : cocycles X 1) (a b c : G) :
-    ((homogeneousCochains X).iCycles 1 x).1 a c =
-      ((homogeneousCochains X).iCycles 1 x).1 a b +
-        ((homogeneousCochains X).iCycles 1 x).1 b c := by
+    ((homogeneousCochains X).iCycles 1 x).val a c =
+      ((homogeneousCochains X).iCycles 1 x).val a b +
+        ((homogeneousCochains X).iCycles 1 x).val b c := by
   let f := (homogeneousCochains X).iCycles 1 x
   have h := ConcreteCategory.congr_hom ((homogeneousCochains X).iCycles_d 1 2) x
   have hd := congrArg (fun w => w a b c) (homogeneousCochains.d_apply X 1 f)
-  have hvalue := congrArg (fun w : (homogeneousCochains X).X 2 => w.1 a b c) h
-  change (((homogeneousCochains X).d 1 2).hom f).1 a b c = 0 at hvalue
+  have hvalue := congrArg (fun w : (homogeneousCochains X).X 2 => w.val a b c) h
+  change (((homogeneousCochains X).d 1 2).hom f).val a b c = 0 at hvalue
   rw [hd] at hvalue
-  change f.1 b c - (f.1 a c - f.1 a b) = 0 at hvalue
+  change f.val b c - (f.val a c - f.val a b) = 0 at hvalue
   exact (sub_eq_iff_eq_add.mp (sub_eq_zero.mp hvalue).symm).trans (add_comm _ _)
 
 private theorem zeroBoundary_apply {X : TopRep.{u} ℤ G}
     (f : (homogeneousCochains X).X 0) (a b : G) :
-    ((homogeneousCochains X).d 0 1 f).1 a b = f.1 b - f.1 a :=
+    ((homogeneousCochains X).d 0 1 f).val a b = f.val b - f.val a :=
   congrArg (fun w => w a b) (homogeneousCochains.d_apply X 0 f)
 
 /-- The actual differential of a homogeneous one-cochain at three vertices. -/
 theorem oneBoundary_apply {X : TopRep.{u} ℤ G}
     (f : (homogeneousCochains X).X 1) (a b c : G) :
-    ((homogeneousCochains X).d 1 2 f).1 a b c = f.1 b c - (f.1 a c - f.1 a b) :=
+    ((homogeneousCochains X).d 1 2 f).val a b c = f.val b c - (f.val a c - f.val a b) :=
   congrArg (fun w => w a b c) (homogeneousCochains.d_apply X 1 f)
 
 variable [LocallyCompactSpace G]
@@ -81,11 +81,11 @@ variable [LocallyCompactSpace G]
 /-- The pointwise Alexander–Whitney product on three original vertices. -/
 def cupOneOneTuple (x : (homogeneousCochains A).X 1)
     (y : (homogeneousCochains B).X 1) : C(Fin 3 → G, C) :=
-  ⟨fun a => p (x.1 (a 0) (a 1)) (y.1 (a 1) (a 2)), by
-    have hx : Continuous (fun a : Fin 3 → G => x.1 (a 0) (a 1)) :=
-      (x.1.continuous.comp (continuous_apply 0)).eval (continuous_apply 1)
-    have hy : Continuous (fun a : Fin 3 → G => y.1 (a 1) (a 2)) :=
-      (y.1.continuous.comp (continuous_apply 1)).eval (continuous_apply 2)
+  ⟨fun a => p (x.val (a 0) (a 1)) (y.val (a 1) (a 2)), by
+    have hx : Continuous (fun a : Fin 3 → G => x.val (a 0) (a 1)) :=
+      (x.val.continuous.comp (continuous_apply 0)).eval (continuous_apply 1)
+    have hy : Continuous (fun a : Fin 3 → G => y.val (a 1) (a 2)) :=
+      (y.val.continuous.comp (continuous_apply 1)).eval (continuous_apply 2)
     exact hp.comp (hx.prodMk hy)⟩
 
 include he in
@@ -94,8 +94,8 @@ theorem cupOneOneTuple_equivariant
     (x : (homogeneousCochains A).X 1) (y : (homogeneousCochains B).X 1)
     (g : G) (a : Fin 3 → G) :
     cupOneOneTuple p hp x y (fun i => g * a i) = C.ρ g (cupOneOneTuple p hp x y a) := by
-  change p (x.1 (g * a 0) (g * a 1)) (y.1 (g * a 1) (g * a 2)) =
-    C.ρ g (p (x.1 (a 0) (a 1)) (y.1 (a 1) (a 2)))
+  change p (x.val (g * a 0) (g * a 1)) (y.val (g * a 1) (g * a 2)) =
+    C.ρ g (p (x.val (a 0) (a 1)) (y.val (a 1) (a 2)))
   rw [← cochainOne_equivariant x, ← cochainOne_equivariant y, he]
 
 /-- The actual homogeneous cochain cup in bidegree (1,1). -/
@@ -106,7 +106,7 @@ def cupOneOneCochain (x : (homogeneousCochains A).X 1)
 
 theorem cupOneOneCochain_apply (x : (homogeneousCochains A).X 1)
     (y : (homogeneousCochains B).X 1) (a b c : G) :
-    (cupOneOneCochain p hp he x y).1 a b c = p (x.1 a b) (y.1 b c) :=
+    (cupOneOneCochain p hp he x y).val a b c = p (x.val a b) (y.val b c) :=
   congrArg (fun w : C(Fin 3 → G, C) => w ![a, b, c])
     (homogeneousCochainOfTuple_apply G C 2 (cupOneOneTuple p hp x y)
       (cupOneOneTuple_equivariant p hp he x y))
@@ -122,7 +122,7 @@ theorem oneOne_mem_cycles (x : cocycles A 1) (y : cocycles B 1) :
   apply Subtype.ext
   ext a b c d
   rw [congrArg (fun v => v a b c d) (homogeneousCochains.d_apply C 2 w)]
-  change w.1 b c d - (w.1 a c d - (w.1 a b d - w.1 a b c)) = 0
+  change w.val b c d - (w.val a c d - (w.val a b d - w.val a b c)) = 0
   have hw (i j k : G) : w.val i j k = p (f.val i j) (g.val j k) :=
     cupOneOneCochain_apply p hp he f g i j k
   have hf : f.val a c = f.val a b + f.val b c := oneCocycle_add x a b c
@@ -216,47 +216,47 @@ def mixedPrimitive (f : C(G × G, C))
 def cupZeroOneCochain (x : (homogeneousCochains A).X 0) (y : (homogeneousCochains B).X 1) :
     (homogeneousCochains C).X 1 :=
   mixedPrimitive
-    ⟨fun z => p (x.1 z.1) (y.1 z.1 z.2), by
-      have hy : Continuous (fun z : G × G => y.1 z.1 z.2) :=
-        (y.1.continuous.comp continuous_fst).eval continuous_snd
-      exact hp.comp ((x.1.continuous.comp continuous_fst).prodMk hy)⟩
+    ⟨fun z => p (x.val z.1) (y.val z.1 z.2), by
+      have hy : Continuous (fun z : G × G => y.val z.1 z.2) :=
+        (y.val.continuous.comp continuous_fst).eval continuous_snd
+      exact hp.comp ((x.val.continuous.comp continuous_fst).prodMk hy)⟩
     (fun g a b => by
-      change p (x.1 (g * a)) (y.1 (g * a) (g * b)) = C.ρ g (p (x.1 a) (y.1 a b))
+      change p (x.val (g * a)) (y.val (g * a) (g * b)) = C.ρ g (p (x.val a) (y.val a b))
       rw [← cochainZero_equivariant x, ← cochainOne_equivariant y, he])
 
 /-- The homogeneous Alexander–Whitney cochain product in bidegree `(1, 0)`. -/
 def cupOneZeroCochain (x : (homogeneousCochains A).X 1) (y : (homogeneousCochains B).X 0) :
     (homogeneousCochains C).X 1 :=
   mixedPrimitive
-    ⟨fun z => p (x.1 z.1 z.2) (y.1 z.2), by
-      have hx : Continuous (fun z : G × G => x.1 z.1 z.2) :=
-        (x.1.continuous.comp continuous_fst).eval continuous_snd
-      exact hp.comp (hx.prodMk (y.1.continuous.comp continuous_snd))⟩
+    ⟨fun z => p (x.val z.1 z.2) (y.val z.2), by
+      have hx : Continuous (fun z : G × G => x.val z.1 z.2) :=
+        (x.val.continuous.comp continuous_fst).eval continuous_snd
+      exact hp.comp (hx.prodMk (y.val.continuous.comp continuous_snd))⟩
     (fun g a b => by
-      change p (x.1 (g * a) (g * b)) (y.1 (g * b)) = C.ρ g (p (x.1 a b) (y.1 b))
+      change p (x.val (g * a) (g * b)) (y.val (g * b)) = C.ρ g (p (x.val a b) (y.val b))
       rw [← cochainOne_equivariant x, ← cochainZero_equivariant y, he])
 
 /-- The boundary of the mixed cup has the positive sign in bidegree `(0, 1)`. -/
 theorem d_cupZeroOneCochain_apply
     (x : (homogeneousCochains A).X 0) (y : (homogeneousCochains B).X 1) (a b c : G) :
-    ((homogeneousCochains C).d 1 2 (cupZeroOneCochain p hp he x y)).1 a b c =
-      p (((homogeneousCochains A).d 0 1 x).1 a b) (y.1 b c) +
-        p (x.1 a) (((homogeneousCochains B).d 1 2 y).1 a b c) := by
+    ((homogeneousCochains C).d 1 2 (cupZeroOneCochain p hp he x y)).val a b c =
+      p (((homogeneousCochains A).d 0 1 x).val a b) (y.val b c) +
+        p (x.val a) (((homogeneousCochains B).d 1 2 y).val a b c) := by
   rw [oneBoundary_apply, zeroBoundary_apply, oneBoundary_apply]
-  change p (x.1 b) (y.1 b c) - (p (x.1 a) (y.1 a c) - p (x.1 a) (y.1 a b)) =
-    p (x.1 b - x.1 a) (y.1 b c) + p (x.1 a) (y.1 b c - (y.1 a c - y.1 a b))
+  change p (x.val b) (y.val b c) - (p (x.val a) (y.val a c) - p (x.val a) (y.val a b)) =
+    p (x.val b - x.val a) (y.val b c) + p (x.val a) (y.val b c - (y.val a c - y.val a b))
   simp only [map_sub, LinearMap.sub_apply]
   abel
 
 /-- The boundary of the mixed cup has the negative sign in bidegree `(1, 0)`. -/
 theorem d_cupOneZeroCochain_apply
     (x : (homogeneousCochains A).X 1) (y : (homogeneousCochains B).X 0) (a b c : G) :
-    ((homogeneousCochains C).d 1 2 (cupOneZeroCochain p hp he x y)).1 a b c =
-      p (((homogeneousCochains A).d 1 2 x).1 a b c) (y.1 c) -
-        p (x.1 a b) (((homogeneousCochains B).d 0 1 y).1 b c) := by
+    ((homogeneousCochains C).d 1 2 (cupOneZeroCochain p hp he x y)).val a b c =
+      p (((homogeneousCochains A).d 1 2 x).val a b c) (y.val c) -
+        p (x.val a b) (((homogeneousCochains B).d 0 1 y).val b c) := by
   rw [oneBoundary_apply, oneBoundary_apply, zeroBoundary_apply]
-  change p (x.1 b c) (y.1 c) - (p (x.1 a c) (y.1 c) - p (x.1 a b) (y.1 b)) =
-    p (x.1 b c - (x.1 a c - x.1 a b)) (y.1 c) - p (x.1 a b) (y.1 c - y.1 b)
+  change p (x.val b c) (y.val c) - (p (x.val a c) (y.val c) - p (x.val a b) (y.val b)) =
+    p (x.val b c - (x.val a c - x.val a b)) (y.val c) - p (x.val a b) (y.val c - y.val b)
   simp only [map_sub, LinearMap.sub_apply]
   abel
 
@@ -509,16 +509,17 @@ omit [LocallyCompactSpace G] in
 Alexander–Whitney evaluation on the original representative. -/
 theorem exists_cupZeroTwo_cocycle (x : cocycles A 0) (y : cocycles B 2) :
     ∃ z : cocycles C 2, π C 2 z = cupZeroTwo p hp he (π A 0 x) (π B 2 y) ∧
-      ∀ a b c : G, ((homogeneousCochains C).iCycles 2 z).1 a b c =
-        p (((homogeneousCochains A).iCycles 0 x).1 a)
-          (((homogeneousCochains B).iCycles 2 y).1 a b c) := by
+      ∀ a b c : G, ((homogeneousCochains C).iCycles 2 z).val a b c =
+        p (((homogeneousCochains A).iCycles 0 x).val a)
+          (((homogeneousCochains B).iCycles 2 y).val a b c) := by
   let f := cupLeftInvariant p hp he ((zeroIso A).hom (π A 0 x))
   refine ⟨cocyclesMap (ContinuousMonoidHom.id G) f 2 y, (cupZeroTwo_π p hp he (π A 0 x) y).symm, ?_⟩
   intro a b c
-  have h := congrArg (fun w : (homogeneousCochains C).X 2 => w.1 a b c) (ConcreteCategory.congr_hom
+  have h := congrArg (fun w : (homogeneousCochains C).X 2 => w.val a b c)
+    (ConcreteCategory.congr_hom
     (HomologicalComplex.cyclesMap_i (cochainsMap (ContinuousMonoidHom.id G) f) 2) y)
   change _ = p (((zeroIso A).hom (π A 0 x)).val)
-    (((homogeneousCochains B).iCycles 2 y).1 a b c) at h
+    (((homogeneousCochains B).iCycles 2 y).val a b c) at h
   rw [zeroIso_hom_π_apply A x a] at h
   exact h
 
@@ -527,15 +528,16 @@ omit [LocallyCompactSpace G] in
 argument at the last vertex of the original representative. -/
 theorem exists_cupTwoZero_cocycle (x : cocycles A 2) (y : cocycles B 0) :
     ∃ z : cocycles C 2, π C 2 z = cupTwoZero p hp he (π A 2 x) (π B 0 y) ∧
-      ∀ a b c : G, ((homogeneousCochains C).iCycles 2 z).1 a b c =
-        p (((homogeneousCochains A).iCycles 2 x).1 a b c)
-          (((homogeneousCochains B).iCycles 0 y).1 c) := by
+      ∀ a b c : G, ((homogeneousCochains C).iCycles 2 z).val a b c =
+        p (((homogeneousCochains A).iCycles 2 x).val a b c)
+          (((homogeneousCochains B).iCycles 0 y).val c) := by
   let f := rightInvariantCoefficientMap p hp he ((zeroIso B).hom (π B 0 y))
   refine ⟨cocyclesMap (ContinuousMonoidHom.id G) f 2 x, (cupTwoZero_π p hp he x (π B 0 y)).symm, ?_⟩
   intro a b c
-  have h := congrArg (fun w : (homogeneousCochains C).X 2 => w.1 a b c) (ConcreteCategory.congr_hom
+  have h := congrArg (fun w : (homogeneousCochains C).X 2 => w.val a b c)
+    (ConcreteCategory.congr_hom
     (HomologicalComplex.cyclesMap_i (cochainsMap (ContinuousMonoidHom.id G) f) 2) x)
-  change _ = p (((homogeneousCochains A).iCycles 2 x).1 a b c)
+  change _ = p (((homogeneousCochains A).iCycles 2 x).val a b c)
     (((zeroIso B).hom (π B 0 y)).val) at h
   rw [zeroIso_hom_π_apply B y c] at h
   exact h

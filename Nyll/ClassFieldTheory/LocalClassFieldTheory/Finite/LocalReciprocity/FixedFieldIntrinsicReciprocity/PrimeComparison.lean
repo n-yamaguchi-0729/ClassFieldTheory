@@ -73,7 +73,8 @@ local notation "qH" =>
   abstractExtensionQuotientEquivGaloisGroup
     K (SeparableClosure K) H.field J hJH hJnormal
 
-attribute [local instance] finiteFixedFieldSeparableClosureAlgebra FiniteAbstractField.finite
+attribute [local instance] finiteFixedFieldSeparableClosureAlgebra
+  finiteFixedFieldSeparableClosureSMul FiniteAbstractField.finite
 attribute [local instance] finiteFixedFieldFiniteDimensional finiteFixedFieldNormedField
   finiteFixedFieldValuativeRel finiteFixedFieldLocalField
 
@@ -161,16 +162,6 @@ def intrinsicFixedFieldAmbientFrobeniusAbelianization
         RH J hJH
         (intrinsicFrobeniusElementToAmbientFixedField
           K H J hJH e σ)))
-
-private structure IntrinsicFixedFieldPrimeComparisonData
-    (z : Group.Abelianization Gal(E/F)) where
-  xPrime : Fˣ
-  concrete :
-    intrinsicFixedFieldConcretePrimeComparison
-      K H J hJH e xPrime z
-  ambient :
-    intrinsicFixedFieldAmbientPrimeComparison
-      K H J hJH e xPrime z
 
 /-- The intrinsic closed subgroup fixed by the Frobenius element associated to
 the finite fixed-field extension. -/
@@ -444,7 +435,11 @@ local instance intrinsicPrimeComparison_frobeniusAmbientSeparable
 /-- The canonical algebra equivalence from the intrinsic Frobenius fixed field
 to the corresponding ambient Frobenius fixed field. -/
 noncomputable def intrinsicFixedFieldFrobeniusAlgEquiv
-    (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :=
+    (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
+    @AlgEquiv F (intrinsicFixedFieldFrobeniusSourceField K H J hJH e σ)
+      (intrinsicFixedFieldFrobeniusAmbientField K H J hJH e σ) _ _ _ _
+      (intrinsicPrimeComparison_frobeniusSourceAlgebra K H J hJH e σ).toSMul
+      (intrinsicPrimeComparison_frobeniusAmbientAlgebraF K H J hJH e σ).toSMul :=
   intrinsicFrobeniusFixedFieldEquivAmbientFixedField
     K H J hJH e σ
 
@@ -456,8 +451,12 @@ noncomputable def intrinsicFixedFieldFrobeniusRingEquiv
         K H J hJH e σ ≃+*
       intrinsicFixedFieldFrobeniusAmbientField
         K H J hJH e σ :=
-  (intrinsicFixedFieldFrobeniusAlgEquiv
-    K H J hJH e σ).toRingEquiv
+  @AlgEquiv.toRingEquiv F
+    (intrinsicFixedFieldFrobeniusSourceField K H J hJH e σ)
+    (intrinsicFixedFieldFrobeniusAmbientField K H J hJH e σ) _ _ _ _
+    (intrinsicPrimeComparison_frobeniusSourceAlgebra K H J hJH e σ).toSMul
+    (intrinsicPrimeComparison_frobeniusAmbientAlgebraF K H J hJH e σ).toSMul
+    (intrinsicFixedFieldFrobeniusAlgEquiv K H J hJH e σ)
 
 /-- The canonical intrinsic-to-ambient Frobenius fixed-field equivalence
 identifies their valuation subrings. -/
@@ -491,20 +490,8 @@ theorem intrinsicFixedFieldFrobenius_valuationSubring_mem
         K H e)
       (intrinsicFixedFieldFrobeniusRingEquiv
         K H J hJH e σ)
-      (fun y => by
-        calc
-          intrinsicFixedFieldFrobeniusAmbientEmbedding
-                K H J hJH e σ
-              (intrinsicFixedFieldFrobeniusRingEquiv
-                K H J hJH e σ y) =
-              ((intrinsicFrobeniusFixedFieldEquivAmbientFixedField
-                    K H J hJH e σ y :
-                  intrinsicFixedFieldFrobeniusAmbientField
-                    K H J hJH e σ) :
-                SeparableClosure K) := rfl
-          _ = e (y : SeparableClosure F) :=
-            intrinsicFrobeniusFixedFieldEquivAmbientFixedField_apply_val
-              K H J hJH e σ y)
+      (intrinsicFrobeniusFixedFieldEquivAmbientFixedField_apply_val
+        K H J hJH e σ)
       x
 
 private noncomputable def intrinsicFixedFieldFrobeniusSourcePrimeUnit
@@ -785,9 +772,8 @@ private theorem intrinsicFixedFieldFrobeniusPrimeNorm_ambient
               K H J hJH e σ)) := by
     apply RingHom.ext
     intro x
-    exact
-      ((intrinsicFixedFieldFrobeniusAlgEquiv
-        K H J hJH e σ).commutes x).symm
+    exact (AlgEquiv.commutes (R := F)
+      (intrinsicFixedFieldFrobeniusAlgEquiv K H J hJH e σ) x).symm
   exact
     abstractFixedFieldNormResidueSymbol_eq_of_transportedValuationOneUnit
       K F
@@ -815,337 +801,19 @@ private theorem intrinsicFixedFieldFrobeniusPrimeNorm_ambient
         K H J hJH e σ)
 
 
-private noncomputable def intrinsicFixedFieldPrimeRepresentative
-    (z : Group.Abelianization Gal(E/F)) :
-    (EI).extensionQuotient :=
-  Classical.choose
-    (QuotientGroup.mk_surjective
-      ((qF).abelianizationCongr.symm z))
-
-omit [ValuativeRel K] [TopologicalSpace K]
-    [IsNonarchimedeanLocalField K] in
-private theorem intrinsicFixedFieldPrimeRepresentative_abelianization
-    (z : Group.Abelianization Gal(E/F)) :
-    (qF).abelianizationCongr
-        (Group.Abelianization.of
-          (intrinsicFixedFieldPrimeRepresentative
-            K H J hJH e z)) =
-      z := by
-  let zF : Group.Abelianization (EI).extensionQuotient :=
-    (qF).abelianizationCongr.symm z
-  have hq :=
-    Classical.choose_spec (QuotientGroup.mk_surjective zF)
-  calc
-    (qF).abelianizationCongr
-        (Group.Abelianization.of
-          (intrinsicFixedFieldPrimeRepresentative
-            K H J hJH e z)) =
-        (qF).abelianizationCongr zF :=
-      congrArg (qF).abelianizationCongr hq
-    _ = z := (qF).abelianizationCongr.apply_symm_apply z
-
-private noncomputable def intrinsicFixedFieldPrimeFrobeniusLift
-    (z : Group.Abelianization Gal(E/F)) :
-    intrinsicFixedFieldFrobeniusElements K H J hJH e :=
-  Classical.choose
-    ((localResidueDatum F).frobeniusRestriction_surjective
-      RF (EI).field (EI).below
-      (intrinsicFixedFieldPrimeRepresentative
-        K H J hJH e z))
-
-private theorem intrinsicFixedFieldPrimeFrobeniusLift_restriction
-    (z : Group.Abelianization Gal(E/F)) :
-    (localResidueDatum F).frobeniusRestriction
-        RF (EI).field (EI).below
-        (intrinsicFixedFieldPrimeFrobeniusLift
-          K H J hJH e z) =
-      intrinsicFixedFieldPrimeRepresentative
-        K H J hJH e z :=
-  Classical.choose_spec
-    ((localResidueDatum F).frobeniusRestriction_surjective
-      RF (EI).field (EI).below
-      (intrinsicFixedFieldPrimeRepresentative
-        K H J hJH e z))
-
-private noncomputable def intrinsicFixedFieldPrimeComparisonWitness
-    (z : Group.Abelianization Gal(E/F)) : Fˣ :=
-  intrinsicFixedFieldFrobeniusPrimeNorm
-    K H J hJH e
-    (intrinsicFixedFieldPrimeFrobeniusLift
-      K H J hJH e z)
-
-private theorem intrinsicFixedFieldPrimeComparisonWitness_concrete
-    (z : Group.Abelianization Gal(E/F)) :
-    intrinsicFixedFieldConcretePrimeComparison
-      K H J hJH e
-      (intrinsicFixedFieldPrimeComparisonWitness
-        K H J hJH e z) z := by
-  have hprime :=
-    intrinsicFixedFieldFrobeniusPrimeNorm_concrete
-      K H J hJH e
-      (intrinsicFixedFieldPrimeRepresentative
-        K H J hJH e z)
-      (intrinsicFixedFieldPrimeFrobeniusLift
-        K H J hJH e z)
-      (intrinsicFixedFieldPrimeFrobeniusLift_restriction
-        K H J hJH e z)
-  unfold intrinsicFixedFieldPrimeComparisonWitness
-  unfold intrinsicFixedFieldConcretePrimeComparison at hprime ⊢
-  unfold intrinsicFixedFieldSourceFrobeniusAbelianization at hprime
-  exact
-    hprime.trans
-      ((Group.abelianizationCongr_of qF
-        (intrinsicFixedFieldPrimeRepresentative
-          K H J hJH e z)).symm.trans
-        (intrinsicFixedFieldPrimeRepresentative_abelianization
-          K H J hJH e z))
-
-private noncomputable def intrinsicFixedFieldAmbientQuotientResult
-    (q :
-      H.field.toSubgroup ⧸
-        extensionSubgroup H.field J hJH) :
-    Gal(E/F) :=
-  qH q
-
-private noncomputable def intrinsicFixedFieldSourceQuotientResult
-    (q : (EI).extensionQuotient) :
-    Gal(E/F) :=
-  qF q
-
-private noncomputable def
-    intrinsicFixedFieldFrobeniusAmbientRestrictionResult
+private theorem intrinsicFixedFieldFrobeniusRestriction_eq
     (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
-    Gal(E/F) :=
-  intrinsicFixedFieldAmbientQuotientResult K H J hJH
-    ((localResidueDatum K).frobeniusRestriction
-      RH J hJH
-      (intrinsicFrobeniusElementToAmbientFixedField
-        K H J hJH e σ))
-
-private noncomputable def
-    intrinsicFixedFieldFrobeniusSourceRestrictionResult
-    (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
-    Gal(E/F) :=
-  intrinsicFixedFieldSourceQuotientResult K H J hJH e
-    ((localResidueDatum F).frobeniusRestriction
-      RF (EI).field (EI).below σ)
-
-omit [ValuativeRel K] [TopologicalSpace K]
-    [IsNonarchimedeanLocalField K] in
-private theorem
-    intrinsicFixedFieldQuotientResult_mk_compatibility
-    (τ : (intrinsicAbstractBase F).toSubgroup) :
-    intrinsicFixedFieldAmbientQuotientResult K H J hJH
-        (QuotientGroup.mk
-          (intrinsicBaseEquivAmbientFixedField K H e τ)) =
-      intrinsicFixedFieldSourceQuotientResult K H J hJH e
-        (QuotientGroup.mk τ) := by
-  unfold intrinsicFixedFieldAmbientQuotientResult
-  unfold intrinsicFixedFieldSourceQuotientResult
-  exact fixedFieldQuotientEquiv_mk_compatibility
-    K H J hJH e τ
-
-private theorem
-    intrinsicFixedFieldFrobeniusRestriction_mk_compatibility
-    (τ : (intrinsicAbstractBase F).toSubgroup) :
-    intrinsicFixedFieldAmbientQuotientResult K H J hJH
-        ((localResidueDatum K).extensionRestriction
-          H.field J hJH
-          (intrinsicFrobeniusQuotientEquivAmbientFixedField
-            K H J hJH e (QuotientGroup.mk τ))) =
-      intrinsicFixedFieldSourceQuotientResult K H J hJH e
-        ((localResidueDatum F).extensionRestriction
-          (intrinsicAbstractBase F) (EI).field (EI).below
-          (QuotientGroup.mk τ)) := by
-  have hFrobenius :
-      intrinsicFrobeniusQuotientEquivAmbientFixedField
-          K H J hJH e (QuotientGroup.mk τ) =
-        QuotientGroup.mk
-          (intrinsicBaseEquivAmbientFixedField K H e τ) :=
-    intrinsicFrobeniusQuotientEquivAmbientFixedField_mk
-      K H J hJH e τ
-  have hAmbientRestriction :
-      (localResidueDatum K).extensionRestriction
-          H.field J hJH
-          (intrinsicFrobeniusQuotientEquivAmbientFixedField
-            K H J hJH e (QuotientGroup.mk τ)) =
-        QuotientGroup.mk
-          (intrinsicBaseEquivAmbientFixedField K H e τ) := by
-    calc
-      _ =
-          (localResidueDatum K).extensionRestriction
-            H.field J hJH
-            (QuotientGroup.mk
-              (intrinsicBaseEquivAmbientFixedField K H e τ)) :=
-        congrArg
-          ((localResidueDatum K).extensionRestriction
-            H.field J hJH)
-          hFrobenius
-      _ = _ :=
-        (localResidueDatum K).extensionRestriction_mk
-          H.field J hJH
-          (intrinsicBaseEquivAmbientFixedField K H e τ)
-  have hSourceRestriction :
-      (localResidueDatum F).extensionRestriction
-          (intrinsicAbstractBase F) (EI).field (EI).below
-          (QuotientGroup.mk τ) =
-        QuotientGroup.mk τ :=
-    (localResidueDatum F).extensionRestriction_mk
-      (intrinsicAbstractBase F) (EI).field (EI).below τ
-  calc
-    _ =
-        intrinsicFixedFieldAmbientQuotientResult K H J hJH
-          (QuotientGroup.mk
-            (intrinsicBaseEquivAmbientFixedField K H e τ)) :=
-      congrArg
-        (intrinsicFixedFieldAmbientQuotientResult K H J hJH)
-        hAmbientRestriction
-    _ =
-        intrinsicFixedFieldSourceQuotientResult K H J hJH e
-          (QuotientGroup.mk τ) :=
-      intrinsicFixedFieldQuotientResult_mk_compatibility
-        K H J hJH e τ
-    _ = _ :=
-      congrArg
-        (intrinsicFixedFieldSourceQuotientResult K H J hJH e)
-        hSourceRestriction.symm
-
-private theorem
-    intrinsicFixedFieldFrobeniusAmbientRestrictionResult_eq
-    (σ : intrinsicFixedFieldFrobeniusElements K H J hJH e) :
-    intrinsicFixedFieldFrobeniusAmbientRestrictionResult
-        K H J hJH e σ =
-      intrinsicFixedFieldFrobeniusSourceRestrictionResult
-        K H J hJH e σ := by
-  obtain ⟨τ, hτσ⟩ :=
-    QuotientGroup.mk_surjective σ.1
-  let ambient :=
-    fun q : intrinsicFixedFieldFrobeniusQuotient K H J hJH e =>
-      intrinsicFixedFieldAmbientQuotientResult K H J hJH
-        ((localResidueDatum K).extensionRestriction
-          H.field J hJH
-          (intrinsicFrobeniusQuotientEquivAmbientFixedField
-            K H J hJH e q))
-  let source :=
-    fun q : intrinsicFixedFieldFrobeniusQuotient K H J hJH e =>
-      intrinsicFixedFieldSourceQuotientResult K H J hJH e
-        ((localResidueDatum F).extensionRestriction
-          (intrinsicAbstractBase F) (EI).field (EI).below q)
-  change ambient σ.1 = source σ.1
-  calc
-    ambient σ.1 = ambient (QuotientGroup.mk τ) :=
-      congrArg ambient hτσ.symm
-    _ = source (QuotientGroup.mk τ) :=
-      intrinsicFixedFieldFrobeniusRestriction_mk_compatibility
-        K H J hJH e τ
-    _ = source σ.1 :=
-      congrArg source hτσ
-
-private theorem
-    intrinsicFixedFieldPrimeFrobeniusSourceRestrictionResult_eq
-    (z : Group.Abelianization Gal(E/F)) :
-    intrinsicFixedFieldFrobeniusSourceRestrictionResult
-        K H J hJH e
-        (intrinsicFixedFieldPrimeFrobeniusLift
-          K H J hJH e z) =
-      qF
-        (intrinsicFixedFieldPrimeRepresentative
-          K H J hJH e z) := by
-  unfold intrinsicFixedFieldFrobeniusSourceRestrictionResult
-  unfold intrinsicFixedFieldSourceQuotientResult
-  exact
-    congrArg qF
-      (intrinsicFixedFieldPrimeFrobeniusLift_restriction
-        K H J hJH e z)
-
-private theorem intrinsicFixedFieldPrimeFrobeniusLift_ambientRestriction
-    (z : Group.Abelianization Gal(E/F)) :
-    intrinsicFixedFieldFrobeniusAmbientRestrictionResult
-        K H J hJH e
-        (intrinsicFixedFieldPrimeFrobeniusLift
-          K H J hJH e z) =
-      qF
-        (intrinsicFixedFieldPrimeRepresentative
-          K H J hJH e z) := by
-  calc
-    intrinsicFixedFieldFrobeniusAmbientRestrictionResult
-          K H J hJH e
-          (intrinsicFixedFieldPrimeFrobeniusLift
-            K H J hJH e z) =
-        intrinsicFixedFieldFrobeniusSourceRestrictionResult
-          K H J hJH e
-          (intrinsicFixedFieldPrimeFrobeniusLift
-            K H J hJH e z) :=
-      intrinsicFixedFieldFrobeniusAmbientRestrictionResult_eq
-        K H J hJH e
-        (intrinsicFixedFieldPrimeFrobeniusLift
-          K H J hJH e z)
-    _ =
-      qF
-        (intrinsicFixedFieldPrimeRepresentative
-          K H J hJH e z) :=
-      intrinsicFixedFieldPrimeFrobeniusSourceRestrictionResult_eq
-        K H J hJH e z
-
-private theorem intrinsicFixedFieldPrimeComparisonWitness_ambient
-    (z : Group.Abelianization Gal(E/F)) :
-    intrinsicFixedFieldAmbientPrimeComparison
-      K H J hJH e
-      (intrinsicFixedFieldPrimeComparisonWitness
-        K H J hJH e z) z := by
-  let σ :=
-    intrinsicFixedFieldPrimeFrobeniusLift
-      K H J hJH e z
-  let q :=
-    intrinsicFixedFieldPrimeRepresentative
-      K H J hJH e z
-  let σH :=
-    intrinsicFrobeniusElementToAmbientFixedField
-      K H J hJH e σ
-  let qAmbient :=
-    (localResidueDatum K).frobeniusRestriction
-      RH J hJH σH
-  have hprime :=
-    intrinsicFixedFieldFrobeniusPrimeNorm_ambient
-      K H J hJH e σ
-  have hrestriction : qH qAmbient = qF q := by
-    simpa only [
-      intrinsicFixedFieldFrobeniusAmbientRestrictionResult,
-      intrinsicFixedFieldAmbientQuotientResult,
-      σ, q, σH, qAmbient
-    ] using
-      intrinsicFixedFieldPrimeFrobeniusLift_ambientRestriction
-        K H J hJH e z
-  unfold intrinsicFixedFieldPrimeComparisonWitness
-  unfold intrinsicFixedFieldAmbientPrimeComparison at hprime ⊢
-  unfold intrinsicFixedFieldAmbientFrobeniusAbelianization at hprime
-  calc
-    _ = Additive.ofMul
-        ((qH).abelianizationCongr
-          (Group.Abelianization.of qAmbient)) :=
-      hprime
-    _ = Additive.ofMul z := by
-      apply Additive.ext
-      exact
-        (Group.abelianizationCongr_of qH qAmbient).trans
-          ((congrArg Group.Abelianization.of hrestriction).trans
-            ((Group.abelianizationCongr_of qF q).symm.trans
-              (intrinsicFixedFieldPrimeRepresentative_abelianization
-                K H J hJH e z)))
-
-private noncomputable def intrinsicFixedFieldPrimeComparison
-    (z : Group.Abelianization Gal(E/F)) :
-    IntrinsicFixedFieldPrimeComparisonData
-      K H J hJH e z :=
-  { xPrime :=
-      intrinsicFixedFieldPrimeComparisonWitness
-        K H J hJH e z
-    concrete :=
-      intrinsicFixedFieldPrimeComparisonWitness_concrete
-        K H J hJH e z
-    ambient :=
-      intrinsicFixedFieldPrimeComparisonWitness_ambient
-        K H J hJH e z }
+    qH ((localResidueDatum K).frobeniusRestriction RH J hJH
+        (intrinsicFrobeniusElementToAmbientFixedField K H J hJH e σ)) =
+      qF ((localResidueDatum F).frobeniusRestriction RF (EI).field (EI).below σ) := by
+  suffices h : ∀ q : intrinsicFixedFieldFrobeniusQuotient K H J hJH e,
+      qH ((localResidueDatum K).extensionRestriction H.field J hJH
+        (intrinsicFrobeniusQuotientEquivAmbientFixedField K H J hJH e q)) =
+      qF ((localResidueDatum F).extensionRestriction
+        (intrinsicAbstractBase F) (EI).field (EI).below q) from h σ.val
+  intro q
+  obtain ⟨τ, rfl⟩ := QuotientGroup.mk_surjective q
+  exact fixedFieldQuotientEquiv_mk_compatibility K H J hJH e τ
 
 /-- Every abelianized Galois element of the intrinsic finite fixed-field
 extension is represented by a unit with both its concrete norm-residue value
@@ -1165,11 +833,26 @@ theorem exists_intrinsicFixedFieldPrimeComparison
           (separableClosureUnits_isClassFormation K)
           H.field J hJH (Additive.ofMul x) =
           Additive.ofMul z := by
-  let comparison :=
-    intrinsicFixedFieldPrimeComparison
-      K H J hJH e z
-  exact
-    ⟨comparison.xPrime, comparison.concrete, comparison.ambient⟩
+  obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective ((qF).abelianizationCongr.symm z)
+  obtain ⟨σ, hσ⟩ := (localResidueDatum F).frobeniusRestriction_surjective
+    RF (EI).field (EI).below q
+  have hqz : Group.Abelianization.of (qF q) = z :=
+    (Group.abelianizationCongr_of qF q).symm.trans
+      ((congrArg (qF).abelianizationCongr hq).trans
+        ((qF).abelianizationCongr.apply_symm_apply z))
+  refine ⟨intrinsicFixedFieldFrobeniusPrimeNorm K H J hJH e σ, ?_, ?_⟩
+  · have hc := intrinsicFixedFieldFrobeniusPrimeNorm_concrete K H J hJH e q σ hσ
+    unfold intrinsicFixedFieldConcretePrimeComparison
+      intrinsicFixedFieldSourceFrobeniusAbelianization at hc
+    exact hc.trans hqz
+  · have ha := intrinsicFixedFieldFrobeniusPrimeNorm_ambient K H J hJH e σ
+    unfold intrinsicFixedFieldAmbientPrimeComparison
+      intrinsicFixedFieldAmbientFrobeniusAbelianization at ha
+    have hres := (intrinsicFixedFieldFrobeniusRestriction_eq K H J hJH e σ).trans
+      (congrArg qF hσ)
+    refine ha.trans (congrArg Additive.ofMul ?_)
+    exact (Group.abelianizationCongr_of qH _).trans
+      ((congrArg Group.Abelianization.of hres).trans hqz)
 
 include e in
 /-- Every unit of the intrinsic finite fixed field has a norm-class-equivalent
@@ -1202,36 +885,9 @@ theorem exists_intrinsicFixedFieldNormClassRepresentative
         (localResidueDatum F)
         (localHenselianValuation F)
         (separableClosureUnits_isClassFormation F)).symm.injective
-    change
-      concreteNormResidueSymbolOfEmbedding
-          F E iFE
-          (localResidueDatum F)
-          (localHenselianValuation F)
-          (separableClosureUnits_isClassFormation F) a =
-        concreteNormResidueSymbolOfEmbedding
-          F E iFE
-          (localResidueDatum F)
-          (localHenselianValuation F)
-          (separableClosureUnits_isClassFormation F) x
-    simpa only [z] using hxconcrete.symm
-  · calc
-      abstractFixedFieldNormResidueSymbol
-          K (SeparableClosure K)
-          (localResidueDatum K)
-          (localHenselianValuation K)
-          (separableClosureUnits_isClassFormation K)
-          H.field J hJH (Additive.ofMul x) =
-          Additive.ofMul z :=
-        hxambient
-      _ = intrinsicFixedFieldLocalArtinMonoidHom
-          K H J hJH (Additive.ofMul a) := by
-        change Additive.ofMul z =
-          Additive.ofMul (localArtinMonoidHom F E a)
-        dsimp only [z]
-        exact
-          congrArg Additive.ofMul
-            (DFunLike.congr_fun
-              (localArtinMonoidHom_eq_of_embedding F E iFE) a).symm
+    exact hxconcrete.symm
+  · exact hxambient.trans (congrArg Additive.ofMul
+      (DFunLike.congr_fun (localArtinMonoidHom_eq_of_embedding F E iFE) a).symm)
 
 end IntrinsicFixedFieldPrimeComparison
 

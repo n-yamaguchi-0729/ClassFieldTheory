@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -37,7 +37,7 @@ variable (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
 local notation "Ω" => SeparableClosure K
 local notation "G" => Gal(Ω/K)
 
-local instance : LocallyCompactSpace G :=
+private local instance : LocallyCompactSpace G :=
   inferInstanceAs (LocallyCompactSpace (InfiniteGalois.profiniteGalGrp K Ω))
 
 variable (p : ℕ) [Fact p.Prime]
@@ -93,18 +93,18 @@ private theorem trivialH3_isZero_of_primitive {ζ : K} (hζ : IsPrimitiveRoot ζ
     (separableMuTopRep K p) 3 (localKummerH3_eq_zero K n hp))
     (F.mapIso (primitiveKummerTrivialIso K p hζ))
 
+attribute [local instance] stageSeparableClosureAlgebra
+
 /-- A finite fixed field realizes its actual open subgroup as an absolute Galois group. -/
 def fixedFieldAbsoluteEquiv (H : OpenSubgroup G) (E : IntermediateField K Ω)
     [FiniteDimensional K E] (hE : E.fixingSubgroup = H.toSubgroup) :
     Gal(SeparableClosure E/E) ≃ₜ* ↥(H : Subgroup G) := by
   let : IsSepClosure E Ω := ⟨inferInstance, inferInstance⟩
-  let : Algebra E (SeparableClosure E) :=
-    (separableClosure E (AlgebraicClosure E)).algebra
   let j := IsSepClosure.equiv E Ω (SeparableClosure E)
   let h : ↥E.fixingSubgroup ≃ₜ* ↥(H : Subgroup G) :=
     { toMulEquiv := MulEquiv.subgroupCongr hE
-      continuous_toFun := Continuous.subtype_mk continuous_subtype_val (fun σ => hE ▸ σ.property)
-      continuous_invFun := Continuous.subtype_mk continuous_subtype_val
+      continuous_toFun := Continuous.subtype_mk continuous_subtypeVal (fun σ => hE ▸ σ.property)
+      continuous_invFun := Continuous.subtype_mk continuous_subtypeVal
         (fun σ => hE.symm ▸ σ.property) }
   exact (embeddedAbsoluteRestrictionEquiv K E j).trans h
 
@@ -132,7 +132,7 @@ private theorem openTrivialH3_isZero_of_primitive {ζ : K} (hζ : IsPrimitiveRoo
   intro x
   apply restriction_equiv_injective e T 3
   exact (cohomology_eq_zero_of_continuousModuleComplex_isZero _ V 3 hV _).trans
-    (map_zero (map (e : Gal(SeparableClosure E/E) →ₜ* ↥(H : Subgroup G)) (𝟙 V) 3).hom).symm
+    (map_zero (map e.toContinuousMonoidHom (𝟙 V) 3).hom).symm
 
 /-- When the base contains a primitive p-th root, all actual finite
 discrete p-annihilated coefficients have vanishing H³. -/
@@ -148,7 +148,7 @@ theorem finiteLocalIntegralH3_isZero_of_primitive {ζ : K} (hζ : IsPrimitiveRoo
   let : LocallyCompactSpace F := H.isClosed.locallyCompactSpace
   let Y := TopRep.res H.toSubgroup.subtype X
   have hY : Continuous (fun fy : F × Y => Y.ρ fy.1 fy.2) :=
-    hX.comp (continuous_subtype_val.prodMap continuous_id)
+    hX.comp (continuous_subtypeVal.prodMap continuous_id)
   have h := continuousModuleHomology_isZero_of_pGroup_image F p 3
     (openTrivialH3_isZero_of_primitive K p hζ hp H) Y hY hpX hρ
   apply continuousModuleComplex_isZero_of_cohomology_eq_zero G X 3
@@ -211,14 +211,14 @@ private theorem finiteLocalIntegralH3_isZero_of_invertible (hp : (p : K) ≠ 0)
   let : DiscreteTopology V := inferInstanceAs (DiscreteTopology X)
   let : Finite V := inferInstanceAs (Finite X)
   have hV : Continuous (fun g'v : G' × V => V.ρ g'v.1 g'v.2) :=
-    hX.comp ((continuous_subtype_val.comp e.continuous).prodMap continuous_id)
+    hX.comp ((continuous_subtypeVal.comp e.continuous).prodMap continuous_id)
   have hv := finiteLocalIntegralH3_isZero_of_primitive E p hEζ hpE V hV hpX
   apply continuousModuleComplex_isZero_of_cohomology_eq_zero G X 3
   apply H3_eq_zero_of_primeToIndex_open_restriction X H p hpX hprime
   intro x
   apply restriction_equiv_injective e Y 3
   exact (cohomology_eq_zero_of_continuousModuleComplex_isZero G' V 3 hv _).trans
-    (map_zero (map (e : G' →ₜ* ↥(H : Subgroup G)) (𝟙 V) 3).hom).symm
+    (map_zero (map e.toContinuousMonoidHom (𝟙 V) 3).hom).symm
 
 /-- For a prime-annihilated finite coefficient, degree three vanishes in all
 characteristics. The characteristic prime uses the Artin–Schreier sequence. -/
@@ -284,7 +284,7 @@ theorem torsionAbsoluteLocalIntegralCohomology_isZero
   have h := torsionLocalIntegralCohomology_isZero K Y hY ht n
   apply continuousModuleComplex_isZero_of_cohomology_eq_zero (Field.absoluteGaloisGroup K) X (n + 3)
   intro x
-  let r : G →ₜ* Field.absoluteGaloisGroup K := ContinuousMonoidHom.toContinuousMonoidHom e
+  let r : G →ₜ* Field.absoluteGaloisGroup K := ContinuousMonoidHom.ofClass e
   let f := (map (X := X) (Y := Y) r (𝟙 Y) (n + 3)).hom.toLinearMap.toAddMonoidHom
   have hzero : f x = 0 := cohomology_eq_zero_of_continuousModuleComplex_isZero G Y (n + 3) h _
   exact restriction_equiv_injective e X (n + 3) (hzero.trans (map_zero f).symm)

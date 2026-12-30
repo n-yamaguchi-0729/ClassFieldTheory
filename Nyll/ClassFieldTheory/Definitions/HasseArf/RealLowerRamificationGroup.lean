@@ -36,8 +36,8 @@ private lemma smul_mem_maximalIdeal_pow_real
     σ • x ∈ (IsLocalRing.maximalIdeal A) ^ k := by
   let e : A ≃+* A :=
     MulSemiringAction.toRingAut (A.decompositionSubgroup K) A σ
-  have hx' : e x ∈ ((IsLocalRing.maximalIdeal A) ^ k).map e :=
-    Ideal.mem_map_of_mem e hx
+  have hx' := Ideal.mem_map_of_mem (I := IsLocalRing.maximalIdeal A ^ k) (x := x)
+    (e : A →+* A) hx
   rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hx'
 
 /-- The real-index lower ramification group of a valuation subring. Its
@@ -58,10 +58,10 @@ def realLowerRamificationGroup (A : ValuationSubring L) (s : ℝ) :
     have hsum :=
       (IsLocalRing.maximalIdeal A ^ (Int.ceil (s + 1)).toNat).add_mem
         hτ' (hσ x)
-    simpa [mul_smul, smul_sub, sub_eq_add_neg, add_assoc] using hsum
+    simpa only [mul_smul, smul_sub, sub_add_sub_cancel] using hsum
   inv_mem' := by
     intro σ hσ x
-    simpa [smul_smul] using
+    simpa only [smul_inv_smul, neg_sub] using
       (IsLocalRing.maximalIdeal A ^ (Int.ceil (s + 1)).toNat).neg_mem
         (hσ (σ⁻¹ • x))
 

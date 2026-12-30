@@ -69,24 +69,24 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
     (v : HeightOneSpectrum (𝓞 K)) :
     let vK := NumberField.HeightOneSpectrum.adicAbv K v
     ∃ (w : ExtendingAbsoluteValue vK L)
-      (halg : Algebra vK.Completion w.1.Completion),
+      (halg : Algebra vK.Completion w.val.Completion),
       letI := halg
       ∃ (ι : (v.adicCompletion K)ˣ →* RayClassGroup D.modulus)
         (localArtin : (v.adicCompletion K)ˣ →*
-          (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion))
-        (transport : (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) →*
+          (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion))
+        (transport : (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) →*
           (L ≃ₐ[K] L)),
         Continuous localArtin ∧
         Function.Surjective localArtin ∧
         Function.Injective transport ∧
         (∀ γ : L ≃ₐ[K] L,
           (∃ σ, transport σ = γ) ↔
-            ∀ y : L, w.1 (γ y) < 1 ↔ w.1 y < 1) ∧
+            ∀ y : L, w.val (γ y) < 1 ↔ w.val y < 1) ∧
         localArtin.ker = finitePlaceTensorNormSubgroup K L v ∧
         (D.artin.comp ι).ker = finitePlaceTensorNormSubgroup K L v ∧
-        (∀ (σ : w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) (y : L),
-          algebraMap L w.1.Completion ((transport σ) y) =
-            σ (algebraMap L w.1.Completion y)) ∧
+        (∀ (σ : w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) (y : L),
+          algebraMap L w.val.Completion ((transport σ) y) =
+            σ (algebraMap L w.val.Completion y)) ∧
         ∀ x : (v.adicCompletion K)ˣ,
           D.artin (ι x) = (transport (localArtin x))⁻¹ := by
   intro vK
@@ -94,29 +94,29 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
   let hvK : vK.IsNontrivial := RayClass.adicAbv_isNontrivial v
   let w : ExtendingAbsoluteValue vK L :=
     _root_.chosenFinitePlaceExtension (L := L) v
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let halg : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
-  let : Algebra vK.Completion w.1.Completion := halg
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let halg : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
+  let : Algebra vK.Completion w.val.Completion := halg
   let E := AlgebraicNumberTheory.Valuations.LocalizedCompletion vK w
   let : Algebra vK.Completion E :=
     GlobalClassFieldTheory.Reciprocity.finitePlaceLocalArtinLocalizedAlgebra v w
-  let eC : E ≃ₐ[vK.Completion] w.1.Completion :=
+  let eC : E ≃ₐ[vK.Completion] w.val.Completion :=
     AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion vK hvK w
   let eAut : (E ≃ₐ[vK.Completion] E) ≃*
-      (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) :=
+      (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) :=
     AlgEquiv.autCongr eC
   let localE : (v.adicCompletion K)ˣ →* (E ≃ₐ[vK.Completion] E) :=
     GlobalClassFieldTheory.Reciprocity.finitePlaceLocalArtinMonoidHom v w
   let localArtin : (v.adicCompletion K)ˣ →*
-      (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) :=
+      (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) :=
     eAut.toMonoidHom.comp localE
-  let S := HilbertRamification.absoluteValueDecompositionGroup K w.1
+  let S := HilbertRamification.absoluteValueDecompositionGroup K w.val
   let eD : S ≃* (E ≃ₐ[vK.Completion] E) :=
     HilbertRamification.decompositionGroupEquivAlgebraicLocalizationAut
       vK hvK w
-  let transport : (w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) →*
+  let transport : (w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) →*
       (L ≃ₐ[K] L) :=
     S.subtype.comp (eD.symm.toMonoidHom.comp eAut.symm.toMonoidHom)
   let m := GlobalClassFieldComparison.rayClassModulusToOriginal K D.modulus
@@ -128,54 +128,30 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
   have hvalue (x : (v.adicCompletion K)ˣ) :
       D.artin (ι x) =
         GlobalClassFieldTheory.Reciprocity.arithmeticChosenFinitePlaceArtinMonoidHom
-          K L v x := by
-    calc
-      D.artin (ι x) =
-          GlobalClassFieldTheory.Reciprocity.arithmeticGlobalNormResidueMonoidHom
-            K L (IdeleGroup.finitePlaceIdeleClass v x) :=
-        D.ideleClassArtin_apply (IdeleGroup.finitePlaceIdeleClass v x)
-      _ = GlobalClassFieldTheory.Reciprocity.arithmeticChosenFinitePlaceArtinMonoidHom
-            K L v x := by
-        exact DFunLike.congr_fun
-          ((open GlobalClassFieldTheory.Reciprocity in
-            arithmeticGlobalNormResidueMonoidHom_comp_finitePlaceIdeleClass
-              (K := K) (L := L) v)) x
+          K L v x :=
+    (D.ideleClassArtin_apply (IdeleGroup.finitePlaceIdeleClass v x)).trans
+      (DFunLike.congr_fun (open GlobalClassFieldTheory.Reciprocity in
+        arithmeticGlobalNormResidueMonoidHom_comp_finitePlaceIdeleClass K L v) x)
+  have hTransportInj : Function.Injective transport :=
+    Subtype.coe_injective.comp (eD.symm.injective.comp eAut.symm.injective)
   have hfactor (x : (v.adicCompletion K)ˣ) :
       GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
-          (K := K) (L := L) v x = S.subtype (eD.symm (localE x)) := by
-    change GlobalClassFieldTheory.Reciprocity.finitePlaceArtinMonoidHomOfExtension
-      (K := K) (L := L) v w x = _
-    rw [GlobalClassFieldTheory.Reciprocity.finitePlaceArtinMonoidHomOfExtension_factor,
-      MonoidHom.comp_apply]
-    rfl
-  have hLocalESurj : Function.Surjective localE := by
-    intro τ
-    let δ := eD.symm τ
-    have hδ : (δ : L ≃ₐ[K] L) ∈
+        (K := K) (L := L) v x = transport (localArtin x) := by
+    change S.subtype (eD.symm (localE x)) =
+      S.subtype (eD.symm (eAut.symm (eAut (localE x))))
+    rw [eAut.symm_apply_apply]
+  have hLocalSurj : Function.Surjective localArtin := by
+    intro σ
+    have hσ : transport σ ∈
         (GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
           (K := K) (L := L) v).range := by
       rw [GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom_range]
-      exact δ.property
-    obtain ⟨x, hx⟩ := hδ
-    refine ⟨x, ?_⟩
-    have hxD : eD.symm (localE x) = δ := by
-      apply Subtype.coe_injective
-      calc
-        ((eD.symm (localE x) : S) : L ≃ₐ[K] L) =
-            GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
-              (K := K) (L := L) v x := (hfactor x).symm
-        _ = (δ : L ≃ₐ[K] L) := hx
-    change eD.symm (localE x) = eD.symm τ at hxD
-    exact eD.symm.injective hxD
-  have hTransportInj : Function.Injective transport := by
-    intro σ τ hστ
-    have hD : eD.symm (eAut.symm σ) = eD.symm (eAut.symm τ) := by
-      apply Subtype.coe_injective
-      exact hστ
-    exact eAut.symm.injective (eD.symm.injective hD)
+      exact (eD.symm (eAut.symm σ)).property
+    obtain ⟨x, hx⟩ := hσ
+    exact ⟨x, hTransportInj ((hfactor x).symm.trans hx)⟩
   have hTransportRange (γ : L ≃ₐ[K] L) :
       (∃ σ, transport σ = γ) ↔
-        ∀ y : L, w.1 (γ y) < 1 ↔ w.1 y < 1 := by
+        ∀ y : L, w.val (γ y) < 1 ↔ w.val y < 1 := by
     constructor
     · rintro ⟨σ, rfl⟩
       exact (eD.symm (eAut.symm σ)).property
@@ -186,28 +162,28 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
       rw [eAut.symm_apply_apply, eD.symm_apply_apply]
       change (δ : L ≃ₐ[K] L) = γ
       rfl
-  let j : L →+* E := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
-  have hemb (y : L) : eC (j y) = algebraMap L w.1.Completion y := by
+  let j : L →+* E := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
+  have hemb (y : L) : eC (j y) = algebraMap L w.val.Completion y := by
     calc
-      eC (j y) = ((j y : E) : w.1.Completion) :=
+      eC (j y) = ((j y : E) : w.val.Completion) :=
         AlgebraicNumberTheory.Valuations.localizedCompletionEquivCompletion_coe
           vK hvK w (j y)
-      _ = AbsoluteValue.toCompletion w.1 y :=
-        AbsoluteValue.toAlgebraicLocalization_apply vK w.1 w.2 y
-      _ = algebraMap L w.1.Completion y :=
-        AbsoluteValue.toCompletion_eq_algebraMap w.1 y
+      _ = AbsoluteValue.toCompletion w.val y :=
+        AbsoluteValue.toAlgebraicLocalization_apply vK w.val w.property y
+      _ = algebraMap L w.val.Completion y :=
+        AbsoluteValue.toCompletion_eq_algebraMap w.val y
   have hTransportEval
-      (σ : w.1.Completion ≃ₐ[vK.Completion] w.1.Completion) (y : L) :
-      algebraMap L w.1.Completion ((transport σ) y) =
-        σ (algebraMap L w.1.Completion y) := by
+      (σ : w.val.Completion ≃ₐ[vK.Completion] w.val.Completion) (y : L) :
+      algebraMap L w.val.Completion ((transport σ) y) =
+        σ (algebraMap L w.val.Completion y) := by
     let δ : S := eD.symm (eAut.symm σ)
     have hloc : eD δ (j y) = j ((δ : L ≃ₐ[K] L) y) :=
       HilbertRamification.localizationRamificationGroups_decompositionGroupEquiv_toLocalization
         vK hvK w δ y
     calc
-      algebraMap L w.1.Completion ((transport σ) y) =
+      algebraMap L w.val.Completion ((transport σ) y) =
           eC (j ((δ : L ≃ₐ[K] L) y)) := by
-        change algebraMap L w.1.Completion ((δ : L ≃ₐ[K] L) y) = _
+        change algebraMap L w.val.Completion ((δ : L ≃ₐ[K] L) y) = _
         exact (hemb _).symm
       _ = eC (eD δ (j y)) := congrArg eC hloc.symm
       _ = σ (eC (j y)) := by
@@ -216,19 +192,11 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
         rw [hδ]
         change eC (eC.symm (σ (eC (j y)))) = _
         exact eC.apply_symm_apply _
-      _ = σ (algebraMap L w.1.Completion y) := congrArg σ (hemb y)
+      _ = σ (algebraMap L w.val.Completion y) := congrArg σ (hemb y)
   have hDiagram (x : (v.adicCompletion K)ˣ) :
       D.artin (ι x) = (transport (localArtin x))⁻¹ := by
-    calc
-      D.artin (ι x) =
-          GlobalClassFieldTheory.Reciprocity.arithmeticChosenFinitePlaceArtinMonoidHom
-            K L v x := hvalue x
-      _ = (GlobalClassFieldTheory.Reciprocity.chosenFinitePlaceArtinMonoidHom
-            (K := K) (L := L) v x)⁻¹ :=
-        GlobalClassFieldTheory.Reciprocity.arithmeticChosenFinitePlaceArtinMonoidHom_apply
-          K L v x
-      _ = (transport (localArtin x))⁻¹ := by
-        congr 1
+    rw [hvalue, GlobalClassFieldTheory.Reciprocity.arithmeticChosenFinitePlaceArtinMonoidHom_apply,
+      hfactor]
   have hRayKer : (D.artin.comp ι).ker = finitePlaceTensorNormSubgroup K L v := by
     ext x
     change D.artin (ι x) = 1 ↔ x ∈ finitePlaceTensorNormSubgroup K L v
@@ -240,22 +208,10 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
         (K := K) (L := L) v]
     rfl
   have hLocalKer : localArtin.ker = finitePlaceTensorNormSubgroup K L v := by
+    rw [← hRayKer, ← MonoidHom.ker_comp_of_injective localArtin transport hTransportInj]
     ext x
-    change localArtin x = 1 ↔ x ∈ finitePlaceTensorNormSubgroup K L v
-    calc
-      localArtin x = 1 ↔ transport (localArtin x) = 1 := by
-        constructor
-        · intro hx
-          rw [hx, map_one]
-        · intro hx
-          apply hTransportInj
-          simpa only [map_one] using hx
-      _ ↔ D.artin (ι x) = 1 := by
-        rw [hDiagram x, inv_eq_one]
-      _ ↔ x ∈ finitePlaceTensorNormSubgroup K L v := by
-        change x ∈ (D.artin.comp ι).ker ↔
-          x ∈ finitePlaceTensorNormSubgroup K L v
-        rw [hRayKer]
+    change transport (localArtin x) = 1 ↔ D.artin (ι x) = 1
+    rw [hDiagram, inv_eq_one]
   have hLocalKerOpen : IsOpen (localArtin.ker : Set (v.adicCompletion K)ˣ) := by
     rw [hLocalKer]
     change IsOpen ((_root_.localTensorNorm (K := K) (L := L) v).range :
@@ -271,7 +227,7 @@ theorem exists_finitePlaceRayArtin_localValueDiagram
     change localArtin x = 1 at hx
     simpa only [map_one] using hx
   exact ⟨w, halg, ι, localArtin, transport,
-    hLocalContinuous, eAut.surjective.comp hLocalESurj, hTransportInj,
+    hLocalContinuous, hLocalSurj, hTransportInj,
     hTransportRange, hLocalKer, hRayKer, hTransportEval, hDiagram⟩
 
 end ClassFieldTheory

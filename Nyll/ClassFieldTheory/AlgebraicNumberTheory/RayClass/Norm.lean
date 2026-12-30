@@ -42,16 +42,16 @@ def Modulus.NormCompatible (n : Modulus L) (m : Modulus K) : Prop :=
   (∀ (v : HeightOneSpectrum (𝓞 K))
       (W : {W : HeightOneSpectrum (𝓞 L) //
         _root_.finitePlaceBelow (K := K) W = v}),
-    let : Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+    let : Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
       (_root_.finitePlaceAdicCompletionMap K L v W).toAlgebra
-    ClassFieldTheory.rayLocalHigherUnitGroup W.1 (n.finitePart W.1) ≤
+    ClassFieldTheory.rayLocalHigherUnitGroup W.val (n.finitePart W.val) ≤
       (ClassFieldTheory.rayLocalHigherUnitGroup v (m.finitePart v)).comap
         (LocalFieldTheory.normUnits (v.adicCompletion K)
-          (W.1.adicCompletion L))) ∧
+          (W.val.adicCompletion L))) ∧
   (∀ (v : RealPlace K), v ∈ m.infinitePart →
     ∀ (W : {W : InfinitePlace L //
-      _root_.infinitePlaceBelow (K := K) W = v.1}) (hW : W.1.IsReal),
-      (⟨W.1, hW⟩ : RealPlace L) ∈ n.infinitePart)
+      _root_.infinitePlaceBelow (K := K) W = v.val}) (hW : W.val.IsReal),
+      (⟨W.val, hW⟩ : RealPlace L) ∈ n.infinitePart)
 
 omit [NumberField K] [NumberField L] [Algebra K L] in
 /-- The image of an archimedean positive unit under any multiplicative map
@@ -91,14 +91,14 @@ theorem Modulus.NormCompatible.finite_norm_mem
     Fintype.ofEquiv (AbsoluteValueExtension vK L) eAbove
   let : ∀ W : {W : HeightOneSpectrum (𝓞 L) //
       _root_.finitePlaceBelow (K := K) W = v},
-      Algebra (v.adicCompletion K) (W.1.adicCompletion L) :=
+      Algebra (v.adicCompletion K) (W.val.adicCompletion L) :=
     fun W => (_root_.finitePlaceAdicCompletionMap K L v W).toAlgebra
   change IdeleGroup.finiteComponent v (IdeleGroup.norm K L a) ∈
     ClassFieldTheory.rayLocalHigherUnitGroup v (m.finitePart v)
   rw [IdeleGroup.finiteComponent_norm_eq_prod]
   apply Subgroup.prod_mem
   intro W _
-  exact h.1 v W (ha W.1)
+  exact h.1 v W (ha W.val)
 
 /-- The infinite part of the actual norm is positive at every selected real
 base place. Real factors use the imposed sign condition; complex factors
@@ -110,28 +110,28 @@ theorem Modulus.NormCompatible.infinite_norm_mem
   classical
   rw [Modulus.mem_infiniteCongruenceSubgroup_iff]
   intro v hv
-  let vK := v.1.1
-  let hvK : vK.IsNontrivial := v.1.isNontrivial
-  let eAbove := _root_.infinitePlaceAboveEquivExtension (K := K) (L := L) v.1
+  let vK := v.val.val
+  let hvK : vK.IsNontrivial := v.val.isNontrivial
+  let eAbove := _root_.infinitePlaceAboveEquivExtension (K := K) (L := L) v.val
   let := completionTensorDecomposition_extensionFintype
     (K := K) (L := L) vK hvK
   let : Fintype {W : InfinitePlace L //
-      _root_.infinitePlaceBelow (K := K) W = v.1} :=
+      _root_.infinitePlaceBelow (K := K) W = v.val} :=
     Fintype.ofEquiv (AbsoluteValueExtension vK L) eAbove.symm
   let : ∀ W : {W : InfinitePlace L //
-      _root_.infinitePlaceBelow (K := K) W = v.1}, W.1.1.LiesOver v.1.1 :=
-    fun W => ⟨congrArg (fun q : InfinitePlace K => q.1) W.2⟩
-  change IdeleGroup.infiniteComponent v.1 (IdeleGroup.norm K L a) ∈
-    infinitePositiveSubgroup v.1
+      _root_.infinitePlaceBelow (K := K) W = v.val}, W.val.val.LiesOver v.val.val :=
+    fun W => ⟨congrArg (fun q : InfinitePlace K => q.val) W.property⟩
+  change IdeleGroup.infiniteComponent v.val (IdeleGroup.norm K L a) ∈
+    infinitePositiveSubgroup v.val
   rw [IdeleGroup.infiniteComponent_norm_eq_prod]
   apply Subgroup.prod_mem
   intro W _
-  apply map_mem_infinitePositiveSubgroup v.1 W.1
-    (LocalFieldTheory.normUnits v.1.Completion W.1.Completion)
+  apply map_mem_infinitePositiveSubgroup v.val W.val
+    (LocalFieldTheory.normUnits v.val.Completion W.val.Completion)
   rw [mem_infinitePositiveSubgroup_iff]
   intro hW
   exact (Modulus.mem_infiniteCongruenceSubgroup_iff n (IdeleGroup.infinitePart a)).mp ha
-    ⟨W.1, hW⟩ (h.2 v hv W hW) hW
+    ⟨W.val, hW⟩ (h.2 v hv W hW) hW
 
 /-- Local finite and real conditions imply the actual idèle norm inclusion. -/
 theorem Modulus.NormCompatible.ideleCongruenceSubgroup_le

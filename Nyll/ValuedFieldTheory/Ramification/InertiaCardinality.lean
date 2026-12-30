@@ -41,10 +41,10 @@ theorem natCard_sup_le_mul_natCard (H J : Subgroup G) :
   let : Fintype H := Fintype.ofFinite H
   let : Fintype J := Fintype.ofFinite J
   let f : H × J → ↥(H ⊔ J : Subgroup G) := fun x ↦
-    ⟨x.1.1 * x.2.1, (H ⊔ J).mul_mem (show x.1.1 ∈ H ⊔ J from
-      (show H ≤ H ⊔ J from le_sup_left) x.1.2)
-      (show x.2.1 ∈ H ⊔ J from
-        (show J ≤ H ⊔ J from le_sup_right) x.2.2)⟩
+    ⟨x.1.val * x.2.val, (H ⊔ J).mul_mem (show x.1.val ∈ H ⊔ J from
+      (show H ≤ H ⊔ J from le_sup_left) x.1.property)
+      (show x.2.val ∈ H ⊔ J from
+        (show J ≤ H ⊔ J from le_sup_right) x.2.property)⟩
   have hf : Function.Surjective f := by
     rintro ⟨x, hx⟩
     rcases Subgroup.mem_sup.mp hx with ⟨h, hh, j, hj, rfl⟩

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -123,7 +123,7 @@ theorem invariantTupleTrace_equivariant {n : ℕ} (c : C(Fin n → G, X))
     (hc : ∀ h : I, translateTuple X (h : G) c = c) (g : G) (a : Fin n → G) :
     invariantTupleTrace X H c hc (fun i => g * a i) = X.ρ g (invariantTupleTrace X H c hc a) := by
   let f := invariantTupleTranslateOnCoset X H c hc
-  simp only [invariantTupleTrace, ContinuousMap.sum_apply, map_sum]
+  simp only [invariantTupleTrace, sum_apply, map_sum]
   calc
     ∑ q : Q, f q (fun i => g * a i) = ∑ q : Q, f (g • q) (fun i => g * a i) :=
       (Equiv.sum_comp (MulAction.toPerm g : Equiv.Perm Q) (fun q => f q (fun i => g * a i))).symm
@@ -159,7 +159,7 @@ theorem corestrictCochain_tuple (n : ℕ) (c : (homogeneousCochains Y).X n) (a :
   let hT := invariantTupleTrace_equivariant X H e he
   have ht := homogeneousCochainOfTuple_apply G X n T hT
   have hs : T a = ∑ q : Q, tupleTranslateOnCoset X H n c q a :=
-    ContinuousMap.sum_apply Finset.univ (tupleTranslateOnCoset X H n c) a
+    sum_apply Finset.univ (tupleTranslateOnCoset X H n c) a
   exact (congrArg (fun f : C(Fin (n + 1) → G, X) => f a) ht).trans hs
 
 /-- Evaluate a translated extended tuple using an original coset representative. -/
@@ -184,7 +184,7 @@ def corestrictCochainHom (n : ℕ) :
     change resolutionTupleHomeomorph G X (n + 1) (corestrictCochain X H n (c + d)).val a =
       resolutionTupleHomeomorph G X (n + 1)
         ((corestrictCochain X H n c).val + (corestrictCochain X H n d).val) a
-    rw [resolutionTupleHomeomorph_add, ContinuousMap.add_apply,
+    rw [resolutionTupleHomeomorph_add, add_apply,
       corestrictCochain_tuple, corestrictCochain_tuple, corestrictCochain_tuple,
       ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
@@ -196,7 +196,7 @@ def corestrictCochainHom (n : ℕ) :
       change X.ρ g (resolutionTupleHomeomorph I Y (n + 1) (c.val + d.val) t) =
         X.ρ g (resolutionTupleHomeomorph I Y (n + 1) c.val t) +
           X.ρ g (resolutionTupleHomeomorph I Y (n + 1) d.val t)
-      rw [resolutionTupleHomeomorph_add, ContinuousMap.add_apply, map_add]
+      rw [resolutionTupleHomeomorph_add, add_apply, map_add]
   let m : A →+ B := AddMonoidHom.mk' (corestrictCochain X H n) hadd
   letI : Module ℤ A := A.isModule
   letI : Module ℤ B := B.isModule
@@ -340,7 +340,7 @@ theorem corestrict_openRestriction_of_tuplePrism (n : ℕ) (z : cocycles X (n + 
     change resolutionTupleHomeomorph G X (n + 1) (homogeneousCochainOfTuple G X n
       (invariantTupleTrace X H P hP) (invariantTupleTrace_equivariant X H P hP)).val a = _
     rw [homogeneousCochainOfTuple_apply]
-    simp only [invariantTupleTrace, ContinuousMap.sum_apply]
+    simp only [invariantTupleTrace, sum_apply]
   have hZ (b : Fin (n + 2) → I) :
       resolutionTupleHomeomorph I Y (n + 2) (D.iCycles (n + 1) c).val b =
         Z (fun i => (b i : G)) := by
@@ -380,7 +380,7 @@ theorem corestrict_openRestriction_of_tuplePrism (n : ℕ) (z : cocycles X (n + 
     change H.toSubgroup.index • Z a -
       ∑ q : Q, tupleTranslateOnCoset X H (n + 1) (D.iCycles (n + 1) c) q a =
       (resolutionTupleContinuousLinearEquiv G X (n + 2)) (H.toSubgroup.index • z₀.val - e.val) a
-    rw [map_sub, map_nsmul, ContinuousMap.sub_apply, ContinuousMap.nsmul_apply]
+    rw [map_sub, map_nsmul, sub_apply, smul_apply]
     have hZ' : resolutionTupleContinuousLinearEquiv G X (n + 2) z₀.val a = Z a := rfl
     have he : resolutionTupleContinuousLinearEquiv G X (n + 2) e.val a =
         ∑ q : Q, tupleTranslateOnCoset X H (n + 1) (D.iCycles (n + 1) c) q a :=
@@ -420,7 +420,7 @@ theorem corestrict_openRestriction_two (x : continuousCohomology 2 X) :
     change X.ρ (h : G) (p₀ ((h : G)⁻¹ * a 0) ((h : G)⁻¹ * a 1)) = p₀ (a 0) (a 1)
     have he := openSubgroupPrimitiveExtension_equivariant X.ρ H Z
       (fun u a b c => degreeTwo_equivariant X z (u : G) a b c)
-      0 (by intro u a b; simp only [ContinuousMap.zero_apply, map_zero]) h
+      0 (by intro u a b; simp only [zero_apply, map_zero]) h
       ((h : G)⁻¹ * a 0) ((h : G)⁻¹ * a 1)
     simpa only [mul_inv_cancel_left] using he
   let p := homogeneousCochainOfTuple G X 1 (invariantTupleTrace X H P hp)
@@ -433,7 +433,7 @@ theorem corestrict_openRestriction_two (x : continuousCohomology 2 X) :
     change resolutionTupleHomeomorph G X 2 (homogeneousCochainOfTuple G X 1
       (invariantTupleTrace X H P hp) (invariantTupleTrace_equivariant X H P hp)).val ![a, b] = _
     rw [homogeneousCochainOfTuple_apply]
-    simp only [invariantTupleTrace, ContinuousMap.sum_apply]
+    simp only [invariantTupleTrace, sum_apply]
   have heval (a b c' : G) :
       e.val a b c' = ∑ q : Q, tupleTranslateOnCoset X H 2 (D.iCycles 2 c) q ![a, b, c'] :=
     corestrictCochain_tuple X H 2 (D.iCycles 2 c) ![a, b, c']
@@ -571,7 +571,7 @@ theorem corestrict_openRestriction_three (x : continuousCohomology 3 X) :
   let z₀ := (homogeneousCochains X).iCycles 3 z
   let Z := resolutionTupleHomeomorph G X 4 z₀.val
   let r (g : G) : G := (openSubgroupRetraction H g : G)
-  have hr : Continuous r := continuous_subtype_val.comp (openSubgroupRetraction H).continuous
+  have hr : Continuous r := continuous_subtypeVal.comp (openSubgroupRetraction H).continuous
   have hrh (h : I) (g : G) : r ((h : G) * g) = (h : G) * r g :=
     congrArg Subtype.val (openSubgroupRetraction_subgroup_mul H h g)
   let L (a : Fin 3 → G) : Fin 4 → G := ![a 0, r (a 0), r (a 1), r (a 2)]
@@ -660,7 +660,7 @@ theorem corestrict_openRestriction_three (x : continuousCohomology 3 X) :
     have h₀ := degreeThree_cocycle_differential X z
     have h := congrArg (fun q => (resolutionTupleContinuousLinearEquiv G X 5 q) ![a, b, c, d, e]) h₀
     change resolutionTupleHomeomorph G X 5 ((TopRep.d X 4).hom z₀.val) ![a, b, c, d, e] = _ at h
-    rw [resolutionTupleHomeomorph_d, tupleFour_signedFaces, map_zero, ContinuousMap.zero_apply] at h
+    rw [resolutionTupleHomeomorph_d, tupleFour_signedFaces, map_zero, zero_apply] at h
     exact h
   have hP (a b c : G) : P ![a, b, c] =
       -W a (r a) (r b) (r c) + W a b (r b) (r c) - W a b c (r c) := rfl
@@ -717,7 +717,7 @@ private theorem openSubgroupNorm_val' (b : TopRep.invariants Y) :
     (openSubgroupNorm X H b).val = ∑ q : Q, coefficientOnCoset X H b q := by
   change (∑ q : Q, invariantTupleTranslateOnCoset X H (ContinuousMap.const (Fin 0 → G) b.val)
     (translateConstantTuple_subgroup X H b) q) Fin.elim0 = _
-  exact ContinuousMap.sum_apply _ _ _
+  exact sum_apply _ _ _
 
 /-- The norm evaluates by any representatives of the actual quotient. -/
 theorem openSubgroupNorm_val (b : TopRep.invariants Y) (r : Q → G)
@@ -873,7 +873,7 @@ private theorem corestrict_invariantPairing_boundary
       let : Module ℤ A := A.hV2
       exact openSubgroupPrimitiveExtension_equivariant A.ρ H Z
         (fun u a₀ b₀ c₀ => degreeTwo_equivariant A z (u : G) a₀ b₀ c₀)
-        0 (by intro u a₀ b₀; simp only [ContinuousMap.zero_apply, map_zero]) h
+        0 (by intro u a₀ b₀; simp only [zero_apply, map_zero]) h
         ((h : G)⁻¹ * a 0) ((h : G)⁻¹ * a 1)
     have hb : B.ρ (h : G) b.val = b.val := b.property h
     rw [← he, hb, h₀, mul_inv_cancel_left, mul_inv_cancel_left]
@@ -886,7 +886,7 @@ private theorem corestrict_invariantPairing_boundary
     change resolutionTupleHomeomorph G X 2 (homogeneousCochainOfTuple G X 1
       (invariantTupleTrace X H P hP) (invariantTupleTrace_equivariant X H P hP)).val ![a₀, a₁] = _
     rw [homogeneousCochainOfTuple_apply]
-    simp only [invariantTupleTrace, ContinuousMap.sum_apply]
+    simp only [invariantTupleTrace, sum_apply]
   have heval (a₀ a₁ a₂ : G) :
       e.val a₀ a₁ a₂ = ∑ q : Q, tupleTranslateOnCoset X H 2 (D.iCycles 2 c) q ![a₀, a₁, a₂] :=
     corestrictCochain_tuple X H 2 (D.iCycles 2 c) ![a₀, a₁, a₂]

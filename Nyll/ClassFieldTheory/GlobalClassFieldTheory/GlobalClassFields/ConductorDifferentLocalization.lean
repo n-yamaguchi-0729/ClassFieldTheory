@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -109,13 +109,11 @@ private theorem ramificationIndex_eq_of_integer_maps
     (hP : P.asIdeal.map j = IsLocalRing.maximalIdeal B)
     (hPback : (IsLocalRing.maximalIdeal B).comap j = P.asIdeal)
     (hpow : (IsLocalRing.maximalIdeal A).map b = IsLocalRing.maximalIdeal B ^ r) :
-    r = v.asIdeal.ramificationIdx' P.asIdeal := by
+    r = multiplicity P.asIdeal (v.asIdeal.map (algebraMap R S)) := by
   let I := v.asIdeal.map (algebraMap R S)
   have hI : I ≠ ⊥ := Ideal.map_ne_bot_of_ne_bot v.ne_bot
-  have hmult : v.asIdeal.ramificationIdx' P.asIdeal = multiplicity P.asIdeal I :=
-    Ideal.IsDedekindDomain.ramificationIdx'_eq_multiplicity hI P.isPrime
   have hpowers : IsLocalRing.maximalIdeal B ^ r =
-      IsLocalRing.maximalIdeal B ^ v.asIdeal.ramificationIdx' P.asIdeal := calc
+      IsLocalRing.maximalIdeal B ^ multiplicity P.asIdeal I := calc
     _ = (IsLocalRing.maximalIdeal A).map b := hpow.symm
     _ = (v.asIdeal.map jA).map b := congrArg (Ideal.map b) hA.symm
     _ = v.asIdeal.map (b.comp jA) := Ideal.map_map jA b
@@ -123,7 +121,6 @@ private theorem ramificationIndex_eq_of_integer_maps
     _ = I.map j := (Ideal.map_map (algebraMap R S) j).symm
     _ = IsLocalRing.maximalIdeal B ^ multiplicity P.asIdeal I :=
       map_ideal_eq_maximalIdeal_pow_multiplicity j P I hI hP hPback
-    _ = _ := congrArg (IsLocalRing.maximalIdeal B ^ ·) hmult.symm
   exact le_antisymm
     ((RamificationTheory.DiscreteValuationRing.maximalIdeal_pow_le_iff B E _ _).mp hpowers.ge)
     ((RamificationTheory.DiscreteValuationRing.maximalIdeal_pow_le_iff B E _ _).mp hpowers.le)
@@ -283,7 +280,7 @@ local notation "Cw" => AbsoluteValue.Completion (Subtype.val w)
 local notation "Ow" => absoluteValueCompletionIntegers (Subtype.val w)
   (absoluteValueExtension_isNonarchimedean vK hvK w)
 
-noncomputable local instance : Algebra Fv Cw := AbsoluteValue.completionAlgebra vK w.1 w.2
+noncomputable local instance : Algebra Fv Cw := AbsoluteValue.completionAlgebra vK w.val w.property
 
 omit [IsAbelianGalois K L] in
 private theorem span_globalTraceDual_eq_localizedTraceDual
@@ -291,7 +288,7 @@ private theorem span_globalTraceDual_eq_localizedTraceDual
     (A : ValuationSubring Fv) (B : ValuationSubring E)
     [Algebra A B] [Algebra A E] [IsScalarTower A Fv E] [IsScalarTower A B E]
     (i : L →+* E) (e : E ≃ₐ[Fv] Cw)
-    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.1 x)
+    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.val x)
     (hbase : ∀ x : Fv, x ∈ A ↔ x ∈ absoluteValueCompletionIntegers vK hvK)
     (htop : ∀ x : E, x ∈ B ↔ e x ∈ Ow) :
     Submodule.span B
@@ -311,7 +308,7 @@ private theorem span_globalTraceDual_eq_localizedTraceDual
       exact a.property
     · intro hx
       exact ⟨⟨x, hx⟩, rfl⟩
-  have hImage : e '' (i '' (D : Set L)) = AbsoluteValue.toCompletion w.1 '' (D : Set L) := by
+  have hImage : e '' (i '' (D : Set L)) = AbsoluteValue.toCompletion w.val '' (D : Set L) := by
     rw [Set.image_image]
     exact congrArg (fun f : L → Cw => f '' (D : Set L)) (funext hi)
   have hLocal := finitePlace_span_globalTraceDual_eq_localTraceDual v w
@@ -333,13 +330,13 @@ private theorem ramificationIndex_eq_of_localizedIntegerMap
     (j : 𝓞 L →+* B) (b : base.valuationSubring →+* B)
     (hj : ∀ x : 𝓞 L, (j x : E) = i (x : L))
     (hb : ∀ x : base.valuationSubring, (b x : E) = algebraMap Fv E (x : Fv))
-    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.1 x)
+    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.val x)
     (hbase : ∀ x : Fv, x ∈ base.valuation.valuationSubring ↔
       x ∈ absoluteValueCompletionIntegers vK hvK)
     (hP : P.asIdeal.map j = IsLocalRing.maximalIdeal B)
     (hPback : (IsLocalRing.maximalIdeal B).comap j = P.asIdeal)
     (r : ℕ) (hpow : base.maximalIdeal.map b = IsLocalRing.maximalIdeal B ^ r) :
-    r = v.asIdeal.ramificationIdx' P.asIdeal := by
+    r = multiplicity P.asIdeal (v.asIdeal.map (algebraMap (𝓞 K) (𝓞 L))) := by
   obtain ⟨jA, hjA, hA⟩ := exists_lowerCompletionIntegerMap v base hbase
   have hsquare : b.comp jA = j.comp (algebraMap (𝓞 K) (𝓞 L)) := by
     apply RingHom.ext
@@ -350,7 +347,7 @@ private theorem ramificationIndex_eq_of_localizedIntegerMap
     rw [hb, hj]
     have hleft := e.commutes (jA x : Fv)
     have hLower := congrArg (algebraMap Fv Cw) (hjA x)
-    have hcoe := AbsoluteValue.completionMap_coe vK w.1 w.2 (x : K)
+    have hcoe := AbsoluteValue.completionMap_coe vK w.val w.property (x : K)
     have hright := hi (algebraMap K L (x : K))
     exact hleft.trans (hLower.trans (hcoe.trans hright.symm))
   exact ramificationIndex_eq_of_integer_maps
@@ -362,7 +359,7 @@ private theorem exists_map_comap_localizedPrime
     {E : Type*} [Field E] [Algebra Fv E]
     (B : ValuationSubring E) [IsDiscreteValuationRing B]
     (i : L →+* E) (e : E ≃ₐ[Fv] Cw)
-    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.1 x)
+    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.val x)
     (htop : ∀ x : E, x ∈ B ↔ e x ∈ Ow) :
     ∃ j : 𝓞 L →+* B, (∀ a : 𝓞 L, (j a : E) = i (a : L)) ∧
       (finitePlaceExtensionCentre v w).asIdeal.map j = IsLocalRing.maximalIdeal B ∧
@@ -372,7 +369,7 @@ private theorem exists_map_comap_localizedPrime
       (htop _).mpr (by
         change e (i (a : L)) ∈ _
         rw [hi]
-        exact (finitePlaceIntegralDiagonal v a w).2))
+        exact (finitePlaceIntegralDiagonal v a w).property))
   let P := finitePlaceExtensionCentre v w
   let eF : E ≃+* P.adicCompletion L :=
     e.toRingEquiv.trans (finitePlaceExtensionAdicCompletionRingEquiv v w)
@@ -405,7 +402,7 @@ private theorem map_globalDifferent_eq_localDifferent
     [Algebra A B] [Algebra A E] [IsScalarTower A Fv E] [IsScalarTower A B E]
     [IsIntegralClosure B A E] [Module.IsTorsionFree A B]
     (i : L →+* E) (e : E ≃ₐ[Fv] Cw) (j : 𝓞 L →+* B)
-    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.1 x)
+    (hi : ∀ x : L, e (i x) = AbsoluteValue.toCompletion w.val x)
     (hj : ∀ a : 𝓞 L, (j a : E) = i (a : L))
     (hbase : ∀ x : Fv, x ∈ A ↔ x ∈ absoluteValueCompletionIntegers vK hvK)
     (htop : ∀ x : E, x ∈ B ↔ e x ∈ Ow) :
@@ -442,11 +439,11 @@ theorem exists_map_differentIdeal_eq_completedDifferent
     let : IsScalarTower base.valuationSubring target.valuationSubring E :=
       IsScalarTower.of_algebraMap_eq' rfl
     ∃ j : 𝓞 L →+* target.valuationSubring,
-      (∀ a : 𝓞 L, (j a : E) = AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (a : L)) ∧
+      (∀ a : 𝓞 L, (j a : E) = AbsoluteValue.toAlgebraicLocalization vK w.val w.property (a : L)) ∧
       (finitePlaceExtensionCentre v w).asIdeal.map j = target.maximalIdeal ∧
       target.maximalIdeal.comap j = (finitePlaceExtensionCentre v w).asIdeal ∧
       ramificationIndex base.toDVF target.toDVF =
-        v.asIdeal.ramificationIdx' (finitePlaceExtensionCentre v w).asIdeal ∧
+        (finitePlaceExtensionCentre v w).asIdeal.ramificationIdx (𝓞 K) ∧
       (differentIdeal (𝓞 K) (𝓞 L)).map j =
         RamificationTheory.DiscreteValuationField.ValuedExtension.differentIdealOfFiniteSeparable
           base target := by
@@ -457,7 +454,7 @@ theorem exists_map_differentIdeal_eq_completedDifferent
   let : Algebra.IsSeparable F E := abelianOwner.toIsGalois.to_isSeparable
   let A := base.valuation.valuationSubring
   let B := target.valuation.valuationSubring
-  let C := w.1.Completion
+  let C := w.val.Completion
   let _ : Algebra B E := Algebra.ofSubsemiring B
   let : IsScalarTower A F E := IsScalarTower.of_algebraMap_eq' rfl
   let : IsFractionRing A F := base.toDVF.valuationSubring_isFractionRing
@@ -469,10 +466,10 @@ theorem exists_map_differentIdeal_eq_completedDifferent
     (base := base) (target := target)
   let hvK := HeightOneSpectrum.isNonarchimedean_adicAbv K v
   let hvK0 : vK.IsNontrivial := RayClass.adicAbv_isNontrivial v
-  let : Algebra F C := AbsoluteValue.completionAlgebra vK w.1 w.2
+  let : Algebra F C := AbsoluteValue.completionAlgebra vK w.val w.property
   let e : E ≃ₐ[F] C := localizedCompletionEquivCompletion vK hvK0 w
-  let i : L →+* E := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
-  have hi (x : L) : e (i x) = AbsoluteValue.toCompletion w.1 x := rfl
+  let i : L →+* E := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
+  have hi (x : L) : e (i x) = AbsoluteValue.toCompletion w.val x := rfl
   let : ValuativeRel E := localizedCompletionFinitePlaceValuativeRel vK w hvK
   let : base.valuation.HasExtension (ValuativeRel.valuation E) :=
     localizedCompletionValuationHasExtension vK w hvK
@@ -483,7 +480,7 @@ theorem exists_map_differentIdeal_eq_completedDifferent
   have hbase (x : F) : x ∈ A ↔ x ∈ absoluteValueCompletionIntegers vK hvK := by
     rw [mem_absoluteValueCompletionIntegers_iff]
     exact finitePlaceCompletion_mem_integers_iff_norm_le_one vK hvK x
-  have htop (x : E) : x ∈ B ↔ e x ∈ absoluteValueCompletionIntegers w.1
+  have htop (x : E) : x ∈ B ↔ e x ∈ absoluteValueCompletionIntegers w.val
       (absoluteValueExtension_isNonarchimedean vK hvK w) := by
     rw [hB, mem_absoluteValueCompletionIntegers_iff]
     exact localizedCompletion_mem_integers_iff_norm_le_one vK w hvK x
@@ -494,7 +491,10 @@ theorem exists_map_differentIdeal_eq_completedDifferent
   have hram := ramificationIndex_eq_of_localizedIntegerMap v w base B P i e j b
     hj (fun _ => rfl) hi hbase hP hPback
     (ramificationIndex base.toDVF target.toDVF) hpow
-  refine ⟨j, hj, hP, hPback, hram, ?_⟩
+  let : P.asIdeal.LiesOver v.asIdeal := finitePlaceExtensionCentre_liesOver v w
+  refine ⟨j, hj, hP, hPback, ?_, ?_⟩
+  · exact hram.trans (Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity v.asIdeal P.asIdeal
+      (Ideal.map_ne_bot_of_ne_bot v.ne_bot)).symm
   exact (map_globalDifferent_eq_localDifferent v w A B i e j hi hj hbase htop).trans
     (differentIdealOfFiniteSeparable_eq_differentIdeal base target).symm
 

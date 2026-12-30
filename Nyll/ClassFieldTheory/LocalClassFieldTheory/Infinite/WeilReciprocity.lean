@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -43,41 +43,41 @@ noncomputable def continuousMulEquivOfCompactDegreeKernel
   let S := dA.toMonoidHom.ker
   let T := dB.toMonoidHom.ker
   let r : S →* T :=
-    { toFun a := ⟨f a.1, (hd a.1).trans a.2⟩
+    { toFun a := ⟨f a.val, (hd a.val).trans a.property⟩
       map_one' := Subtype.ext (map_one f)
-      map_mul' a b := Subtype.ext (map_mul f a.1 b.1) }
+      map_mul' a b := Subtype.ext (map_mul f a.val b.val) }
   have hr : Function.Bijective r := by
     constructor
     · intro a b h
       apply Subtype.ext
       exact hf.1 (congrArg Subtype.val h)
     · intro b
-      obtain ⟨a, ha⟩ := hf.2 b.1
-      have ha' : dA a = 1 := (hd a).symm.trans (by rw [ha]; exact b.2)
+      obtain ⟨a, ha⟩ := hf.2 b.val
+      have ha' : dA a = 1 := (hd a).symm.trans (by rw [ha]; exact b.property)
       exact ⟨⟨a, ha'⟩, Subtype.ext ha⟩
   let : CompactSpace S := isCompact_iff_compactSpace.mp hcompact
   let er : S ≃ₜ* T :=
     { Continuous.homeoOfEquivCompactToT2
         (f := (MulEquiv.ofBijective r hr).toEquiv)
-        ((f.continuous.comp continuous_subtype_val).subtype_mk _) with
+        ((f.continuous.comp continuous_subtypeVal).subtype_mk _) with
       map_mul' := r.map_mul }
   have hTopen : IsOpen (T : Set B) := by
     change IsOpen (dB ⁻¹' ({1} : Set (Multiplicative ℤ)))
     exact (isOpen_discrete _).preimage dB.continuous
-  have hrestricted : Continuous (fun b : T => e.symm b.1) := by
-    apply (continuous_subtype_val.comp er.symm.continuous).congr
+  have hrestricted : Continuous (fun b : T => e.symm b.val) := by
+    apply (continuous_subtypeVal.comp er.symm.continuous).congr
     intro b
     apply e.injective
-    exact (congrArg Subtype.val (er.apply_symm_apply b)).trans (e.apply_symm_apply b.1).symm
+    exact (congrArg Subtype.val (er.apply_symm_apply b)).trans (e.apply_symm_apply b.val).symm
   refine { toMulEquiv := e, continuous_toFun := f.continuous, continuous_invFun := ?_ }
   apply continuous_of_continuousAt_one e.symm.toMonoidHom (continuousAt_def.mpr ?_)
   intro V hV
   have hV' : V ∈ 𝓝 (e.symm ((1 : T) : B)) := hV
-  have hAt : ContinuousAt (fun b : T => e.symm b.1) (1 : T) :=
+  have hAt : ContinuousAt (fun b : T => e.symm b.val) (1 : T) :=
     hrestricted.continuousAt
   obtain ⟨W, hWV, hWopen, hWone⟩ := mem_nhds_iff.mp (hAt hV')
   refine mem_nhds_iff.mpr
-    ⟨Subtype.val '' W, ?_, hTopen.isOpenMap_subtype_val _ hWopen, ⟨1, hWone, rfl⟩⟩
+    ⟨Subtype.val '' W, ?_, hTopen.isOpenMap_subtypeVal _ hWopen, ⟨1, hWone, rfl⟩⟩
   rintro _ ⟨b, hb, rfl⟩
   exact hWV hb
 
@@ -94,7 +94,7 @@ noncomputable def localAbsoluteAbelianWithIntegerDegree :
 noncomputable def integerDegreeOnAbsolute :
     localAbsoluteAbelianWithIntegerDegree K →ₜ* Multiplicative ℤ where
   toMonoidHom := (MonoidHom.snd _ _).comp (localAbsoluteAbelianWithIntegerDegree K).subtype
-  continuous_toFun := continuous_snd.comp continuous_subtype_val
+  continuous_toFun := continuous_snd.comp continuous_subtypeVal
 
 /-- Passing to the absolute quotient embeds the Weil degree into the profinite integers. -/
 theorem localWeilAbelianization_degree_comparison
@@ -122,15 +122,15 @@ theorem localWeilAbelianizationToIntegerDegree_bijective :
   constructor
   · intro x y h
     exact localWeilAbelianizationToAbsolute_injective K
-      (congrArg (fun a : localAbsoluteAbelianWithIntegerDegree K => a.1.1) h)
+      (congrArg (fun a : localAbsoluteAbelianWithIntegerDegree K => a.val.1) h)
   · intro a
-    have ha : a.1.1 ∈ (localWeilAbelianizationToAbsolute K).toMonoidHom.range :=
-      (mem_range_localWeilAbelianizationToAbsolute_iff K a.1.1).mpr ⟨a.1.2, a.2.symm⟩
+    have ha : a.val.1 ∈ (localWeilAbelianizationToAbsolute K).toMonoidHom.range :=
+      (mem_range_localWeilAbelianizationToAbsolute_iff K a.val.1).mpr ⟨a.val.2, a.property.symm⟩
     obtain ⟨x, hx⟩ := ha
     refine ⟨x, Subtype.ext (Prod.ext hx ?_)⟩
     apply localWeilIntegerInclusion_injective
     exact (localWeilAbelianization_degree_comparison K x).symm.trans
-      ((congrArg (localAbsoluteAbelianResidueDegree K) hx).trans a.2)
+      ((congrArg (localAbsoluteAbelianResidueDegree K) hx).trans a.property)
 
 /-- The kernel of Weil abelian degree is the compact image of Weil inertia. -/
 theorem localWeilAbelianizationDegree_isCompact_ker :
@@ -179,10 +179,10 @@ private theorem exists_of_dense_unit_uniformizer_image
   let S : ClosedSubgroup A := closedSubgroupGenerated (Set.range (fun _ : Unit => p))
   let gen : S.toSubgroup := closedSubgroupGeneratedMap (fun _ : Unit => p) ()
   let : CompactSpace S.toSubgroup := S.isClosed'.isClosedEmbedding_subtypeVal.compactSpace
-  let m : U × S.toSubgroup → A := fun x => u x.1 * x.2.1
+  let m : U × S.toSubgroup → A := fun x => u x.1 * x.2.val
   have hclosed : IsClosed (Set.range m) :=
     (isCompact_range ((hu.comp continuous_fst).mul
-      (continuous_subtype_val.comp continuous_snd))).isClosed
+      (continuous_subtypeVal.comp continuous_snd))).isClosed
   have hcontains (x : X) : art x ∈ Set.range m := by
     obtain ⟨z, n, hx⟩ := hdecomp x
     refine ⟨(z, gen ^ n), ?_⟩
@@ -200,14 +200,14 @@ private theorem exists_of_dense_unit_uniformizer_image
       exact Set.mem_singleton _
   let ds : S.toSubgroup →ₜ* ZHatMul :=
     { toMonoidHom := d.toMonoidHom.comp S.toSubgroup.subtype
-      continuous_toFun := d.continuous.comp continuous_subtype_val }
+      continuous_toFun := d.continuous.comp continuous_subtypeVal }
   have hinj := injective_of_topologicallyGenerates_zHat_one ds gen hgen
     (show ds gen = Multiplicative.ofAdd (1 : ZHat) from hp)
-  change u z * w.1 = a at hw
+  change u z * w.val = a at hw
   have hw₁ : w = 1 := by
     apply hinj
     rw [map_one]
-    change d w.1 = 1
+    change d w.val = 1
     rw [← hw, map_mul, hunit, one_mul] at ha
     exact ha
   refine ⟨z, ?_⟩
@@ -278,20 +278,20 @@ theorem localArtinWithIntegerDegree_bijective :
     apply (separableProfiniteLocalReciprocity K).injective
     rw [separableProfiniteLocalReciprocity_apply, separableProfiniteLocalReciprocity_apply,
       separableProfiniteLocalReciprocityHom_map, separableProfiniteLocalReciprocityHom_map]
-    exact congrArg (fun x : localAbsoluteAbelianWithIntegerDegree K => x.1.1) h
+    exact congrArg (fun x : localAbsoluteAbelianWithIntegerDegree K => x.val.1) h
   · intro a
     let art := separableAbsoluteLocalArtinMap K
     let d : localAbsoluteAbelianProfinite K →ₜ* ZHatMul := localAbsoluteAbelianResidueDegree K
     let pi := chosenLocalUniformizer K
-    let y := pi ^ a.1.2.toAdd
-    let a₀ : localAbsoluteAbelianProfinite K := a.1.1
-    have hy : valuationUnitsMulHom K y = a.1.2 := by
+    let y := pi ^ a.val.2.toAdd
+    let a₀ : localAbsoluteAbelianProfinite K := a.val.1
+    have hy : valuationUnitsMulHom K y = a.val.2 := by
       apply Multiplicative.ext
-      change valuationMap K (Additive.ofMul (pi ^ a.1.2.toAdd)) = a.1.2.toAdd
+      change valuationMap K (Additive.ofMul (pi ^ a.val.2.toAdd)) = a.val.2.toAdd
       rw [valuationMap_ofMul_zpow, chosenLocalUniformizer_spec K, mul_one]
     have hdy : d (art y) = d a₀ :=
       (localAbsoluteAbelianResidueDegree_separableAbsoluteLocalArtinMap K y).trans
-        ((congrArg localWeilIntegerInclusion hy).trans a.2.symm)
+        ((congrArg localWeilIntegerInclusion hy).trans a.property.symm)
     have hzero : d (a₀ / art y) = 1 :=
       (map_div d a₀ (art y)).trans
         ((congrArg (fun b => d a₀ / b) hdy).trans (div_self' _))
@@ -301,10 +301,10 @@ theorem localArtinWithIntegerDegree_bijective :
       (map_mul art (integerUnitsToFieldUnits K u) y).trans
         ((congrArg (fun b : localAbsoluteAbelianProfinite K => b * art y) hu).trans
           (div_mul_cancel _ _))
-    have hd : valuationUnitsMulHom K x = a.1.2 := by
+    have hd : valuationUnitsMulHom K x = a.val.2 := by
       apply localWeilIntegerInclusion_injective
       exact (localAbsoluteAbelianResidueDegree_separableAbsoluteLocalArtinMap K x).symm.trans
-        ((congrArg d hx).trans a.2)
+        ((congrArg d hx).trans a.property)
     exact ⟨x, Subtype.ext (Prod.ext hx hd)⟩
 
 /-- The kernel of the normalized valuation is compact, being the image of integer units. -/
@@ -335,7 +335,7 @@ theorem localWeilAbelianizationToAbsolute_localWeilReciprocity (x : Kˣ) :
       separableAbsoluteLocalArtinMap K x := by
   have h := (localWeilAbelianizationEquivIntegerDegree K).apply_symm_apply
     (localArtinWithIntegerDegree K x)
-  exact congrArg (fun a : localAbsoluteAbelianWithIntegerDegree K => a.1.1) h
+  exact congrArg (fun a : localAbsoluteAbelianWithIntegerDegree K => a.val.1) h
 
 /-- The degree of the Artin element is the existing normalized geometric
 valuation, which is minus one on a DVR uniformizer. -/
@@ -344,7 +344,7 @@ theorem localWeilAbelianizationDegree_localWeilReciprocity (x : Kˣ) :
       valuationUnitsMulHom K x := by
   have h := (localWeilAbelianizationEquivIntegerDegree K).apply_symm_apply
     (localArtinWithIntegerDegree K x)
-  exact congrArg (fun a : localAbsoluteAbelianWithIntegerDegree K => a.1.2) h
+  exact congrArg (fun a : localAbsoluteAbelianWithIntegerDegree K => a.val.2) h
 
 
 /-- A valuation-ring uniformizer has degree minus one under the geometric

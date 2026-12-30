@@ -30,19 +30,19 @@ theorem smallHilbertClassFields_eq
     (E F : FiniteAbelianExtension K)
     (hE : IsSmallHilbertClassField E)
     (hF : IsSmallHilbertClassField F) :
-    E.1 = F.1 := by
-  have hEF : E.1 ≤ F.1 := by
+    E.val = F.val := by
+  have hEF : E.val ≤ F.val := by
     obtain ⟨f⟩ := hF.2 E hE.1
-    let σ : E →ₐ[K] SeparableClosure K := F.1.val.comp f
-    have hσ : σ.fieldRange = E.1 := AlgHom.fieldRange_of_normal σ
+    let σ : E →ₐ[K] SeparableClosure K := F.val.val.comp f
+    have hσ : σ.fieldRange = E.val := AlgHom.fieldRange_of_normal σ
     rw [← hσ]
     intro x hx
     obtain ⟨y, rfl⟩ := AlgHom.mem_fieldRange.mp hx
     exact (f y).property
-  have hFE : F.1 ≤ E.1 := by
+  have hFE : F.val ≤ E.val := by
     obtain ⟨f⟩ := hE.2 F hF.1
-    let σ : F →ₐ[K] SeparableClosure K := E.1.val.comp f
-    have hσ : σ.fieldRange = F.1 := AlgHom.fieldRange_of_normal σ
+    let σ : F →ₐ[K] SeparableClosure K := E.val.val.comp f
+    have hσ : σ.fieldRange = F.val := AlgHom.fieldRange_of_normal σ
     rw [← hσ]
     intro x hx
     obtain ⟨y, rfl⟩ := AlgHom.mem_fieldRange.mp hx

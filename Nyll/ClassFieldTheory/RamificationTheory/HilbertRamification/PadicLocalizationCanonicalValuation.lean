@@ -51,10 +51,10 @@ with the transported `ℚ_p` structure kept internal. -/
 noncomputable def globalPadicLocalizationCanonicalAbsoluteValueProperty
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L) : Prop := by
   let vK := Rat.AbsoluteValue.padic p
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  letI : SMul ℚ w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  letI : SMul ℚ w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI hE : Field E := inferInstance
   letI hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -70,7 +70,7 @@ noncomputable def globalPadicLocalizationCanonicalAbsoluteValueProperty
     FiniteDimensional.of_surjective
       (Algebra.linearMap ℚ_[p] vK.Completion) e.symm.surjective
   letI : Module.Finite ℚ_[p] E := Module.Finite.trans vK.Completion E
-  exact AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 =
+  exact AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property =
     padicFiniteExtensionAbsoluteValue p E
 
 /-- The algebraic-localization absolute value is exactly the canonical
@@ -79,10 +79,10 @@ theorem globalPadicLocalizationAbsoluteValue_eq_canonical
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L) :
     globalPadicLocalizationCanonicalAbsoluteValueProperty p L w := by
   let vK := Rat.AbsoluteValue.padic p
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let hE : Field E := inferInstance
   let hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -98,9 +98,9 @@ theorem globalPadicLocalizationAbsoluteValue_eq_canonical
     FiniteDimensional.of_surjective
       (Algebra.linearMap ℚ_[p] vK.Completion) e.symm.surjective
   let : Module.Finite ℚ_[p] E := Module.Finite.trans vK.Completion E
-  change AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2 =
+  change AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property =
     padicFiniteExtensionAbsoluteValue p E
-  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
   have hQpExt : ∀ x : ℚ_[p],
       aE (algebraMap ℚ_[p] E x) =
         NormedField.toAbsoluteValue ℚ_[p] x := by
@@ -146,10 +146,10 @@ noncomputable def globalPadicLocalizationCanonicalValuationProperty
   let vK := Rat.AbsoluteValue.padic p
   let hv := rationalPadicAbsoluteValue_nonarchimedean p
   let hw := HilbertRamification.absoluteValueExtension_nonarchimedean_of_base vK w hv
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  letI : SMul ℚ w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  letI : SMul ℚ w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI hE : Field E := inferInstance
   letI hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -179,10 +179,10 @@ theorem globalPadicLocalizationValuationSubring_eq_canonical
   let vK := Rat.AbsoluteValue.padic p
   let hv := rationalPadicAbsoluteValue_nonarchimedean p
   let hw := HilbertRamification.absoluteValueExtension_nonarchimedean_of_base vK w hv
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let hE : Field E := inferInstance
   let hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -203,7 +203,7 @@ theorem globalPadicLocalizationValuationSubring_eq_canonical
       absoluteValueValuationSubring
         (padicFiniteExtensionAbsoluteValue p E)
         (padicFiniteExtensionAbsoluteValue_nonarchimedean p E)
-  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.1 w.2
+  let aE := AbsoluteValue.algebraicLocalizationAbsoluteValue vK w.val w.property
   have hQpExt : ∀ x : ℚ_[p],
       aE (algebraMap ℚ_[p] E x) =
         NormedField.toAbsoluteValue ℚ_[p] x := by

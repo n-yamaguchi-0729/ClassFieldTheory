@@ -72,8 +72,7 @@ private theorem mulEquiv_symm_apply_eq_one_iff
     e.symm x = 1 ↔ x = 1 := by
   constructor
   · intro hx
-    apply e.symm.injective
-    exact hx.trans (map_one e.symm).symm
+    exact (_root_.map_eq_one_iff e.symm e.symm.injective).mp hx
   · intro hx
     calc
       e.symm x = e.symm 1 := congrArg e.symm hx

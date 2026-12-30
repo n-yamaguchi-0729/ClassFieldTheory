@@ -77,35 +77,8 @@ section NonzeroOrder
 
 variable (m : ℕ) [NeZero m]
 
-local instance : NeZero (m : ℚ) :=
-  ⟨by exact_mod_cast (NeZero.ne m)⟩
-
-noncomputable local instance :
-    NumberField
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩) :=
-  KummerTheory.rationalCyclotomicLevel_numberField
-    ⟨m, NeZero.pos m⟩
-
-noncomputable local instance
-    rationalCyclotomicArithmeticLevelIsCyclotomicExtension :
-    IsCyclotomicExtension {m} ℚ
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩) := by
-  change
-    IsCyclotomicExtension
-      {((⟨m, NeZero.pos m⟩ : ℕ+) : ℕ)} ℚ
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩)
-  exact
-    KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension _
-
-noncomputable local instance
-    rationalCyclotomicArithmeticLevelIsAbelianGalois :
-    IsAbelianGalois ℚ
-      (KummerTheory.rationalCyclotomicLevel
-        ⟨m, NeZero.pos m⟩) :=
-  IsCyclotomicExtension.isAbelianGalois {m} ℚ _
+attribute [local instance] nonzeroOrderCastRat rationalCyclotomicLevelIsCyclotomicExtensionAtOrder
+  rationalCyclotomicLevelNumberFieldAtOrder KummerTheory.rationalCyclotomicLevelIsAbelianGalois
 
 /-- Arithmetic reciprocity on the ordinary uniformizer agrees
 literally with geometric reciprocity on its inverse.  This equality
@@ -151,7 +124,7 @@ theorem
 ordinary one-place uniformizer is arithmetic Frobenius `ζ ↦ ζ ^ q`. -/
 theorem
     rationalCyclotomicLevel_arithmeticGlobalNormResidue_at_unramifiedPrime
-    (q : Nat.Primes) (hq : ¬ q.1 ∣ m) :
+    (q : Nat.Primes) (hq : ¬ q.val ∣ m) :
     IsCyclotomicExtension.Rat.galEquivZMod
         m
         (KummerTheory.rationalCyclotomicLevel
@@ -163,8 +136,8 @@ theorem
           (IdeleGroup.finitePlaceIdeleClass
             (RayClass.rationalPrime q)
             (rationalPrimeUniformizerLocalInput q))) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   rw [
     arithmeticGlobalNormResidue_uniformizer_eq_globalNormResidue_inverseUniformizer
       m,
@@ -242,7 +215,7 @@ theorem
 uniformizer class at `q ∤ m` has direct cyclotomic exponent `q`. -/
 theorem
     rationalCyclotomicLevel_arithmeticRayReciprocity_at_unramifiedPrime
-    (q : Nat.Primes) (hq : ¬ q.1 ∣ m) :
+    (q : Nat.Primes) (hq : ¬ q.val ∣ m) :
     IsCyclotomicExtension.Rat.galEquivZMod
         m
         (KummerTheory.rationalCyclotomicLevel
@@ -255,8 +228,8 @@ theorem
             (IdeleGroup.finitePlaceIdeleClass
               (RayClass.rationalPrime q)
               (rationalPrimeUniformizerLocalInput q)))) =
-      ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq) := by
+      ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq) := by
   rw [
     rationalCyclotomicLevelArithmeticGaloisContinuousMulEquivRayClassGroup_symm_mk,
     rationalCyclotomicLevel_arithmeticGlobalNormResidue_at_unramifiedPrime

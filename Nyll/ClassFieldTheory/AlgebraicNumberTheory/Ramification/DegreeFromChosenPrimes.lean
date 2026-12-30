@@ -41,12 +41,12 @@ theorem finrank_le_totient_prod_primePowers_of_chosen_primes
           Algebra.IsUnramifiedAt ℤ Q)
     (hcard : ∀ p ∈ S,
       Nat.card
-          (inertiaGroup (chosen p).1 (M ≃ₐ[ℚ] M)) ≤
-        Nat.totient (p.1 ^ e p)) :
+          (inertiaGroup (chosen p).val (M ≃ₐ[ℚ] M)) ≤
+        Nat.totient (p.val ^ e p)) :
     Module.finrank ℚ M ≤
-      Nat.totient (∏ p ∈ S, p.1 ^ e p) := by
+      Nat.totient (∏ p ∈ S, p.val ^ e p) := by
   let I : Nat.Primes → Subgroup (M ≃ₐ[ℚ] M) :=
-    fun p ↦ inertiaGroup (chosen p).1 (M ≃ₐ[ℚ] M)
+    fun p ↦ inertiaGroup (chosen p).val (M ≃ₐ[ℚ] M)
   have hcoverage :
       ∀ (Q : Ideal (𝓞 M)) [Q.IsPrime] [Q.IsMaximal],
         inertiaGroup Q (M ≃ₐ[ℚ] M) ≤ S.sup I :=

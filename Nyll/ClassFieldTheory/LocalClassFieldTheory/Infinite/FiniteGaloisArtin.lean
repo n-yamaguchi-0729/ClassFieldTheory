@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -11,6 +11,7 @@ public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.AbsoluteNonab
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.AbsoluteFiltered
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Infinite.WeilFiniteExtension
 public import Nyll.ProCGroups.Topologies.QuotientMaps
+import Nyll.ProCGroups.Abelian.TopologicalAbelianizationKernel
 
 /-! # Norm quotients of finite Galois extensions of local fields -/
 
@@ -52,43 +53,13 @@ image of the subgroup fixing the embedded extension. -/
 theorem ker_abelianizedEmbeddedFiniteRestriction :
     (TopologicalAbelianization.map (embeddedFiniteRestrictionContinuous K L i)).ker =
       i.fieldRange.fixingSubgroup.map (TopologicalAbelianization.mk Gal(SeparableClosure K/K)) := by
-  let G := Gal(SeparableClosure K/K)
-  let r := embeddedFiniteRestriction K L i
-  let p := TopologicalAbelianization.map (embeddedFiniteRestrictionContinuous K L i)
-  ext z
-  obtain ⟨σ, rfl⟩ := TopologicalAbelianization.surjective_mk G z
-  change p (TopologicalAbelianization.mk G σ) = 1 ↔ _
-  rw [TopologicalAbelianization.map_apply_mk]
-  change TopologicalAbelianization.mk Gal(L/K) (r σ) = 1 ↔ _
-  have hk (τ : Gal(L/K)) :
-      TopologicalAbelianization.mk Gal(L/K) τ = 1 ↔ τ ∈ commutator Gal(L/K) := by
-    rw [TopologicalAbelianization.mk_eq_one_iff]
-    change τ ∈ (commutator Gal(L/K)).topologicalClosure ↔ _
-    rw [commutator_topologicalClosure_eq]
-  rw [hk]
-  constructor
-  · intro hσ
-    have heq : (commutator G).map r = commutator Gal(L/K) :=
-      map_commutator_of_surjective (embeddedFiniteRestriction_surjective K L i)
-    rw [← heq] at hσ
-    obtain ⟨τ, hτ, hrτ⟩ := hσ
-    have hτq : TopologicalAbelianization.mk G τ = 1 :=
-      TopologicalAbelianization.mk_eq_one_iff.mpr ((Subgroup.le_topologicalClosure _) hτ)
-    refine ⟨τ⁻¹ * σ, ?_, ?_⟩
-    · rw [← ker_embeddedFiniteRestriction K L i]
-      apply MonoidHom.mem_ker.mpr
-      change r (τ⁻¹ * σ) = 1
-      rw [map_mul, map_inv, hrτ, inv_mul_cancel]
-    · rw [map_mul, map_inv, hτq, inv_one, one_mul]
-  · rintro ⟨τ, hτ, heq⟩
-    have hrτ : r τ = 1 := MonoidHom.mem_ker.mp
-      ((ker_embeddedFiniteRestriction K L i).symm ▸ hτ)
-    have h := congrArg p heq
-    rw [TopologicalAbelianization.map_apply_mk, TopologicalAbelianization.map_apply_mk] at h
-    change TopologicalAbelianization.mk Gal(L/K) (r τ) =
-      TopologicalAbelianization.mk Gal(L/K) (r σ) at h
-    rw [hrτ, map_one] at h
-    exact (hk (r σ)).mp h.symm
+  let : T2Space Gal(L/K) := krullTopology_t2
+  change (TopologicalAbelianization.map
+    (embeddedFiniteRestrictionContinuous K L i)).toMonoidHom.ker = _
+  rw [TopologicalAbelianization.ker_map_of_surjective
+    (embeddedFiniteRestrictionContinuous K L i) (embeddedFiniteRestriction_surjective K L i)]
+  exact congrArg (fun N => N.map (TopologicalAbelianization.mk Gal(SeparableClosure K/K)))
+    (ker_embeddedFiniteRestriction K L i)
 
 variable [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
 

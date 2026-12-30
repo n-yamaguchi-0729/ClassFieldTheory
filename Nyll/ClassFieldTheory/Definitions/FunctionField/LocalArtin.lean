@@ -44,7 +44,7 @@ def localArtin (w : AlgebraicCurve.Place k L) :
     (finiteExtension_isCurveOver k K L).toHasPrincipalDivisors
   exact
     { toMonoidHom := _root_.FunctionField.localArtin (K := K) w
-      continuous_toFun := continuous_subtype_val.comp
+      continuous_toFun := continuous_subtypeVal.comp
         (_root_.FunctionField.localDecompositionArtin (K := K) w).continuous }
 
 end ClassFieldTheory.FunctionField

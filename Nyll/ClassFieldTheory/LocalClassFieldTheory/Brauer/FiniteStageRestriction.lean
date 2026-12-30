@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -61,14 +61,12 @@ theorem finiteInflation_restriction_via_same_stage
       _ = d (finiteGaloisRestriction T (q σ) a).val :=
         (congrArg d (finiteGaloisRestriction_commutes T (q σ) a)).symm
       _ = i (finiteGaloisRestriction T (q σ) a) := (hi _).symm
-  obtain ⟨z, rfl⟩ := π_surjective (galoisUnitsRep K N) 2 x
-  let f := galoisUnitsMap r (RingHom.id N) hr
-  have hπ : relativeBaseRestriction K F N (π (galoisUnitsRep K N) 2 z) =
-      π (galoisUnitsRep F N) 2 (cocyclesMap r f 2 z) :=
-    ConcreteCategory.congr_hom (π_map r f 2) z
-  have hfactor := restrictOfEmbedding_finiteInflation_eq_of_factor (A := F) (M := N)
-    T q d hq r (RingHom.id N) hr s i.toRingHom hs hgroups hi z
-  exact hfactor.trans (congrArg (relativeInflationOfEmbedding i) hπ.symm)
+  have hleft := transportCohomology_comp_apply (finiteGaloisRestriction T) q (r.comp s)
+    T.toIntermediateField.val.toRingHom d i.toRingHom (finiteGaloisRestriction_commutes T)
+    hq hs (fun σ => (hgroups σ).symm) (fun a => (hi a).symm) x
+  have hright := transportCohomology_comp_apply r s (r.comp s) (RingHom.id N)
+    i.toRingHom i.toRingHom hr hs hs (fun _ => rfl) (fun _ => rfl) x
+  exact hleft.trans hright.symm
 
 end RelativeBase
 
@@ -101,6 +99,7 @@ def nestedStageEmbedding (j : SeparableClosure K ≃ₐ[E] SeparableClosure E) :
     let : Algebra E (↥T.toIntermediateField) := nestedStageAlgebra E T h
     (↥T.toIntermediateField) →ₐ[E] SeparableClosure E := by
   intro algebraOwner
+  let : SMul E (SeparableClosure E) := (stageSeparableClosureAlgebra K E).toSMul
   exact {
     toRingHom := j.toRingEquiv.toRingHom.comp T.toIntermediateField.val.toRingHom
     commutes' := j.commutes }
@@ -141,6 +140,7 @@ theorem embeddedAbsoluteBrRestriction_finiteInflation
   let N := ↥T.toIntermediateField
   let : IsGalois E N := IsGalois.tower_top_of_isGalois K E N
   let i : N →ₐ[E] SeparableClosure E := nestedStageEmbedding E T h j
+  let : SMul E (SeparableClosure E) := (stageSeparableClosureAlgebra K E).toSMul
   exact finiteInflation_restriction_via_same_stage T (embeddedAbsoluteRestrictionHom K E j)
     j.toRingEquiv.toRingHom (embeddedAbsoluteRestrictionHom_commutes K E j) i (fun _ => rfl) x
 

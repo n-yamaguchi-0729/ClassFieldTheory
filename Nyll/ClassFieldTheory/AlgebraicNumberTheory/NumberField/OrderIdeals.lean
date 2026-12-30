@@ -175,21 +175,21 @@ def orderCoprimeIdealEquiv :
     {I : Ideal O //
       I ⊔ (orderConductor O).comap (orderToRingOfIntegers O).toRingHom = ⊤} ≃o
     {I : Ideal (𝓞 K) // I ⊔ orderConductor O = ⊤} where
-  toFun I := ⟨I.1.map (orderToRingOfIntegers O).toRingHom,
-    orderIdeal_map_sup_conductor_eq_top O I.1 I.2⟩
-  invFun I := ⟨I.1.comap (orderToRingOfIntegers O).toRingHom,
-    orderIdeal_comap_sup_conductor_eq_top O I.1 I.2⟩
-  left_inv I := Subtype.ext (orderIdeal_comap_map_of_coprime_conductor O I.1 I.2)
-  right_inv I := Subtype.ext (orderIdeal_map_comap_of_coprime_conductor O I.1 I.2)
+  toFun I := ⟨I.val.map (orderToRingOfIntegers O).toRingHom,
+    orderIdeal_map_sup_conductor_eq_top O I.val I.property⟩
+  invFun I := ⟨I.val.comap (orderToRingOfIntegers O).toRingHom,
+    orderIdeal_comap_sup_conductor_eq_top O I.val I.property⟩
+  left_inv I := Subtype.ext (orderIdeal_comap_map_of_coprime_conductor O I.val I.property)
+  right_inv I := Subtype.ext (orderIdeal_map_comap_of_coprime_conductor O I.val I.property)
   map_rel_iff' := by
     intro I J
     constructor
     · intro h
-      change I.1.map (orderToRingOfIntegers O).toRingHom ≤
-        J.1.map (orderToRingOfIntegers O).toRingHom at h
+      change I.val.map (orderToRingOfIntegers O).toRingHom ≤
+        J.val.map (orderToRingOfIntegers O).toRingHom at h
       have hc := Ideal.comap_mono (f := (orderToRingOfIntegers O).toRingHom) h
-      rw [orderIdeal_comap_map_of_coprime_conductor O I.1 I.2,
-        orderIdeal_comap_map_of_coprime_conductor O J.1 J.2] at hc
+      rw [orderIdeal_comap_map_of_coprime_conductor O I.val I.property,
+        orderIdeal_comap_map_of_coprime_conductor O J.val J.property] at hc
       exact hc
     · exact Ideal.map_mono
 

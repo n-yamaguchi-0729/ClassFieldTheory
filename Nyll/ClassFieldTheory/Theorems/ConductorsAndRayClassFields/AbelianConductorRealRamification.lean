@@ -35,12 +35,10 @@ theorem IsAbelianConductor.mem_infinitePart_iff_realRamified
     {c : RayClassModulus K}
     (hc : IsAbelianConductor K L c)
     (v : RayClass.RealPlace K) :
-    v ∈ c.infinitePart ↔ ¬ v.1.IsUnramifiedIn L := by
+    v ∈ c.infinitePart ↔ ¬ v.val.IsUnramifiedIn L := by
   let H := GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
     (K := K) (L := L)
-  have heq : c =
-      ({ finitePart := H.fullConductor.finitePart
-         infinitePart := H.fullConductor.infinitePart } : RayClassModulus K) :=
+  have heq :=
     hc.unique (normFullConductor_isAbelianConductor K L)
   rw [heq]
   change v ∈ H.fullConductor.infinitePart ↔ _

@@ -41,27 +41,8 @@ theorem kummerAlgebraNormSubgroup_index_eq_powerClassOrder
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) (a : Kˣ) :
     (kummerAlgebraNormSubgroup K n a).index =
       orderOf (powerClass K n a) := by
-  let : Small.{0} K := LocalFieldTheory.nonarchimedeanLocalField_small K
-  let S := Shrink.{0} K
-  let : ValuativeRel S := LocalFieldTheory.shrinkLocalFieldValuativeRel K
-  let : IsNonarchimedeanLocalField S :=
-    LocalFieldTheory.shrinkLocalField_isNonarchimedeanLocalField K
-  let e : S ≃+* K := Shrink.ringEquiv K
-  have hnS : ((n : ℕ) : S) ≠ 0 := by
-    intro hz
-    apply hnK
-    have hzK := congrArg e hz
-    simpa [e] using hzK
-  have hmuS : (primitiveRoots (n : ℕ) S).Nonempty := by
-    obtain ⟨ζ, hζ⟩ := hmu
-    refine ⟨e.symm ζ, ?_⟩
-    exact (mem_primitiveRoots n.pos).2
-      (((mem_primitiveRoots n.pos).1 hζ).map_of_injective e.symm.injective)
-  let B₀ : HilbertPairing S n := localHilbertPairing S n hnS hmuS
-  let B : HilbertPairing K n := hilbertPairingOfRingEquiv e n hmuS B₀
-  have hB : HilbertPairing.IsLocalHilbertPairing B :=
-    hilbertPairingOfRingEquiv_isLocalHilbertPairing e n hmuS B₀
-      (localHilbertPairing_isLocalHilbertPairing S n hnS hmuS)
+  let B := localHilbertPairing K n hnK hmu
+  have hB : B.IsLocalHilbertPairing := localHilbertPairing_isLocalHilbertPairing K n hnK hmu
   let : Finite (PowerClassGroup K n) := powerClassGroup_finite K n hnK
   have hBbij : Function.Bijective B := hB.2.2.1.bijective hmu
   let x : PowerClassGroup K n := powerClass K n a
@@ -87,8 +68,6 @@ theorem kummerAlgebraNormSubgroup_index_eq_powerClassOrder
       (QuotientGroup.mk'
         (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range)
     exact QuotientGroup.mk'_surjective _
-  have hψOrder : orderOf ψ = orderOf x := by
-    simpa [ψ] using orderOf_injective B hBbij.1 x
   have hcardRange : Nat.card ψ.range = orderOf ψ := by
     apply Nat.dvd_antisymm
     · obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ψ.range)
@@ -110,7 +89,7 @@ theorem kummerAlgebraNormSubgroup_index_eq_powerClassOrder
       change ψ y ^ Nat.card ψ.range = 1
       let z : ψ.range := ⟨ψ y, ⟨y, rfl⟩⟩
       have hz : z ^ Nat.card ψ.range = 1 := pow_card_eq_one'
-      simpa [z] using congrArg Subtype.val hz
+      exact congrArg Subtype.val hz
   calc
     (kummerAlgebraNormSubgroup K n a).index =
         (ψ.ker.comap (powerClass K n)).index :=
@@ -118,6 +97,6 @@ theorem kummerAlgebraNormSubgroup_index_eq_powerClassOrder
     _ = ψ.ker.index := ψ.ker.index_comap_of_surjective hpowerClass
     _ = Nat.card ψ.range := Subgroup.index_ker ψ
     _ = orderOf ψ := hcardRange
-    _ = orderOf (powerClass K n a) := by simpa [x] using hψOrder
+    _ = orderOf (powerClass K n a) := orderOf_injective B hBbij.1 x
 
 end ClassFieldTheory

@@ -48,10 +48,10 @@ theorem isNormAtInfinitePlace_iff_positive_of_real_complex
       0 < InfinitePlace.Completion.extensionEmbeddingOfIsReal hv
         (algebraMap K v.Completion (x : K)) := by
   let xv : v.Completionˣ := Units.map (algebraMap K v.Completion) x
-  let : w.1.LiesOver v.1 :=
-    ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let : w.val.LiesOver v.val :=
+    ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   let : Algebra v.Completion w.Completion :=
-    AbsoluteValue.Completion.algebraOfLiesOver v.1 w.1
+    AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
   constructor
   · rintro ⟨y, hy⟩
     have hnorm : xv ∈ infiniteTensorNormSubgroup (K := K) (L := L) v := by

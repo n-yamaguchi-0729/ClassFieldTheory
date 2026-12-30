@@ -137,7 +137,7 @@ theorem
       equalCharacteristicTransportedLubinTateNormSubgroup
           K p ϖ hϖ m =
         Subgroup.zpowers ϖ ⊔ LocalFieldTheory.fieldPrincipalUnits K (m + 1)
-    simpa [LocalFieldTheory.uniformizerPrincipalSubgroup] using
+    simpa only [LocalFieldTheory.uniformizerPrincipalSubgroup, pow_one] using
       equalCharacteristicTransportedLubinTateNormSubgroup_eq_uniformizerPrincipalSubgroup
         K p ϖ hϖ m
   have hZ : Subgroup.zpowers ϖ ≤ φ.ker := by
@@ -148,7 +148,7 @@ theorem
           K p ϖ hϖ n
     rw [
       equalCharacteristicTransportedLubinTateNormSubgroup_eq_uniformizerPrincipalSubgroup]
-    simp [LocalFieldTheory.uniformizerPrincipalSubgroup]
+    simp only [uniformizerPrincipalSubgroup, pow_one, le_sup_left]
   exact Subgroup.map_eq_ker_of_comp_ker_eq_sup_of_left_le_ker
     φ ψ (Subgroup.zpowers ϖ) (LocalFieldTheory.fieldPrincipalUnits K (m + 1))
     (abelianLocalArtinMonoidHom_surjective K L) hker hZ
@@ -191,7 +191,7 @@ theorem
   have hUpper :=
     equalCharacteristicTransportedLubinTateLocalUpperRamificationGroup_eq_restrictKer
       K p ϖ hϖ n k hk hkn
-  simpa [m, Nat.sub_add_cancel hk] using
+  simpa only [m, Nat.sub_add_cancel hk] using
     hArtin.trans hUpper.symm
 
 end LocalClassFieldTheory

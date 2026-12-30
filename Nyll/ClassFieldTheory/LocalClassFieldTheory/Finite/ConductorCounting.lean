@@ -42,7 +42,7 @@ theorem finsum_character_ramificationLayerWeight
     · intro h
       apply MonoidHom.ext
       intro x
-      exact h x.2
+      exact h x.property
   have hterm (χ : G →* Mˣ) : (if H ≤ χ.ker then 0 else Nat.card H) =
       if χ ∉ A then Nat.card H else 0 := by
     by_cases h : χ ∈ A

@@ -32,11 +32,11 @@ variable [hNF : NumberField L] [hLab : IsAbelianGalois ℚ L]
 `ℚ_p` and enlargement of the cyclotomic order. -/
 noncomputable def kroneckerWeberGlobalRightEmbeddingProperty
     (p : Nat.Primes) : Prop := by
-  letI : Fact p.1.Prime := ⟨p.2⟩
+  letI : Fact p.val.Prime := ⟨p.property⟩
   exact Nonempty
     (CyclotomicField (kroneckerWeberConductorCandidate (L := L)) ℚ →ₐ[ℚ]
       CyclotomicField (kroneckerWeberLocalCompositumOrder (L := L) p)
-        ℚ_[p.1])
+        ℚ_[p.val])
 
 /-- At a ramified prime, the global conductor cyclotomic field embeds into
 the common local cyclotomic target. -/
@@ -44,8 +44,8 @@ theorem kroneckerWeberGlobalRightEmbedding
     (p : Nat.Primes)
     (hp : p ∈ kroneckerWeberRamifiedPrimes (L := L)) :
     kroneckerWeberGlobalRightEmbeddingProperty (L := L) p := by
-  let : Fact p.1.Prime := ⟨p.2⟩
-  exact ⟨cyclotomicFieldEmbeddingOfBaseAndDvd ℚ ℚ_[p.1]
+  let : Fact p.val.Prime := ⟨p.property⟩
+  exact ⟨cyclotomicFieldEmbeddingOfBaseAndDvd ℚ ℚ_[p.val]
     (kroneckerWeberConductorCandidate (L := L))
     (kroneckerWeberLocalCompositumOrder (L := L) p)
     (kroneckerWeberConductorCandidate_pos (L := L))

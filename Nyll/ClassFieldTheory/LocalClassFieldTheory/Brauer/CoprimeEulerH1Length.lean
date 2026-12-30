@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -88,7 +88,8 @@ variable [IsMulCommutative Gal(E/K)]
       A.ρ (h : Gal(SeparableClosure K/K)) a = a)
     (j : SeparableClosure K ≃ₐ[E] SeparableClosure E)
 
-local notation "V" => ModuleCat.carrier (Functor.obj F (coprimeStageDualRep K E p ζ hζ A hfix))
+local notation "dualModule" => Functor.obj F (coprimeStageDualRep K E p ζ hζ A hfix)
+local notation "V" => ModuleCat.carrier (dualModule)
 
 include j
 
@@ -114,24 +115,23 @@ theorem exists_coprimeStageH1_projectorLength (hA : ∀ a : A, p • a = 0)
             MonoidAlgebra.primeProjectorLength Q e he (Fact.out : p.Prime)
               (ModuleCat.of ℤ[Q] (Qp[VL])) := by
   intro hUL hML hVL
-  let : Finite (Tp[UL]) := hUL
-  let : Finite (Qp[ML]) := hML
-  let : Finite (Qp[VL]) := hVL
   let hp : p.Prime := Fact.out
-  let : Finite (Qp[U]) := fieldUnitPowerQuotient_finite K E p hp.pos
+  let fU : Finite (Qp[U]) := fieldUnitPowerQuotient_finite K E p hp.pos
   let : Finite Mu := separableMuTopRep_finite K n (Nat.cast_ne_zero.mpr hp.ne_zero)
-  let : Finite V := discreteLinearDual_finite A Mu
-  have hV (l : V) : p • l = 0 := by
-    let l' : discreteLinearDual A Mu := l
-    exact separableMu_dual_nsmul_eq_zero K n A l'
+  let D := coprimeStageDualRep K E p ζ hζ A hfix
+  let fD : Finite D := discreteLinearDual_finite A Mu
+  have hD (l : D) : p • l = 0 := separableMu_dual_nsmul_eq_zero K n A l
   have hU (x : Qp[U]) : p • x = 0 := LinearMap.nsmul_powerQuotient_eq_zero p x
-  have hQ : ¬p ∣ Nat.card Q := fun h => hdeg ((IsGalois.card_aut_eq_finrank K E) ▸ h)
+  have hQ : ¬p ∣ Nat.card Q := by
+    rw [IsGalois.card_aut_eq_finrank K E]
+    exact hdeg
   let eH := coprimeStageH1GroupAlgebraReductionHomEquiv K E p ζ hζ A hfix j
     (Nat.cast_ne_zero.mpr hp.ne_zero) (Nat.cast_ne_zero.mpr hp.ne_zero) hA hdeg
-  exact exists_coprimeIntegralHomProjectorLength p
-    (ModuleCat.of ℤ[Q] V) (ModuleCat.of ℤ[Q] (Qp[U]))
+  have hc := Nat.card_congr eH
+  exact @exists_coprimeIntegralHomProjectorLength Q _ _ p _
+    (dualModule) (ModuleCat.of ℤ[Q] (Qp[U]))
     (ModuleCat.of ℤ[Q] (Qp[ML])) (ModuleCat.of ℤ[Q] (Tp[UL])) (ModuleCat.of ℤ[Q] (Qp[VL]))
-    hV hU hQ (Nat.card (continuousCohomology 1 A)) (Nat.card_congr eH)
+    fD fU hML hUL hVL hD hU hQ _ hc
     (fun _ e he => localFieldUnits_primeProjectorLength K E p hp e he)
 
 end ClassFieldTheory.Brauer

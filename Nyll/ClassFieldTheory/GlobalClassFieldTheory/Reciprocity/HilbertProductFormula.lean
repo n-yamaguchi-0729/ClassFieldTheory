@@ -152,17 +152,7 @@ theorem globalHilbertProduct_principal
             (v.adicCompletion K)ˣ) =
           Units.map (algebraMap K (v.adicCompletion K)).toMonoidHom a := by
       apply Units.ext
-      calc
-        ((IdeleGroup.finiteComponent v (IdeleGroup.principalIdele K a) :
-            (v.adicCompletion K)ˣ) : v.adicCompletion K) =
-            ((a : K) : v.adicCompletion K) :=
-          IdeleGroup.finiteComponent_principalIdele a v
-        _ = algebraMap K (v.adicCompletion K) (a : K) := by
-          symm
-          have hmap := congrFun
-            (IsDedekindDomain.HeightOneSpectrum.algebraMap_adicCompletion
-              (𝓞 K) K (S := K) v) (a : K)
-          simpa using hmap
+      exact IdeleGroup.finiteComponent_principalIdele a v
     rw [hcomponent]
     calc
       chi

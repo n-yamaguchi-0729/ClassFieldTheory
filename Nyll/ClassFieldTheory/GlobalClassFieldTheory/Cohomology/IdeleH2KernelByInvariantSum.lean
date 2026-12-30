@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -278,6 +278,37 @@ theorem fullIdeleClassRangeInvariant_apply (x : groupCohomology (C).X₂ 2) :
   rw [h]
   rfl
 
+omit [IsGalois K E] [FiniteDimensional K E] in
+private theorem upper_restrict_congr
+    (b : Br K) (w : InfinitePlace E) (v₁ v₂ : InfinitePlace K)
+    (h₁ : w.comap (algebraMap K E) = v₁) (h₂ : w.comap (algebraMap K E) = v₂)
+    (hz : restrict (infinitePlaceBrauerCompletionMap v₁ w h₁)
+      (infinitePlaceRestriction K v₁ b) = 0) :
+    restrict (infinitePlaceBrauerCompletionMap v₂ w h₂) (infinitePlaceRestriction K v₂ b) = 0 := by
+  subst v₁ v₂
+  exact hz
+
+omit [IsGalois K E] [FiniteDimensional K E] in
+private theorem infinite_restrict_eq_zero_of_split
+    (t : ⨁ w : Place K, Br (placeCompletion K w)) (b : Br K)
+    (hbi : ∀ v : InfinitePlace K, infinitePlaceRestriction K v b = t (Sum.inr v))
+    (hsplit : ∀ w : InfinitePlace E,
+      let v := infinitePlaceBelow (K := K) w
+      restrict (infinitePlaceBrauerCompletionMap v w rfl) (t (Sum.inr v)) = 0) :
+    ∀ w : InfinitePlace E,
+      let v := w.comap (algebraMap K E)
+      restrict (infinitePlaceBrauerCompletionMap v w rfl) (infinitePlaceRestriction K v b) = 0 := by
+  let P (f : ∀ v : InfinitePlace K, Br v.Completion) : Prop :=
+    ∀ w : InfinitePlace E,
+      let v := infinitePlaceBelow (K := K) w
+      restrict (infinitePlaceBrauerCompletionMap v w rfl) (f v) = 0
+  have he : (fun v : InfinitePlace K => infinitePlaceRestriction K v b) =
+      (fun v : InfinitePlace K => (t (Sum.inr v) : Br v.Completion)) := funext hbi
+  have h := (congrArg P he).mpr hsplit
+  intro w
+  exact upper_restrict_congr K E b w (infinitePlaceBelow (K := K) w)
+    (w.comap (algebraMap K E)) rfl rfl (h w)
+
 /-- A finitely supported tuple with zero sum that splits over the actual
 upper completions gives a principal diagonal for the original idèle class. -/
 theorem exists_relativeBrauerIdeleH2Map_eq_of_invariantSum_eq_zero
@@ -303,16 +334,9 @@ theorem exists_relativeBrauerIdeleH2Map_eq_of_invariantSum_eq_zero
     apply restrict_eq_zero_of_localCompletionRestrictions E b
     · intro w
       let v := finitePlaceBelow (K := K) w
-      change restrict (finitePlaceAdicCompletionMap K E v ⟨w, rfl⟩)
-        (finitePlaceRestriction K v b) = 0
-      rw [hbf]
-      exact hsplitFinite w
-    · intro w
-      let v := infinitePlaceBelow (K := K) w
-      change restrict (infinitePlaceBrauerCompletionMap v w rfl)
-        (infinitePlaceRestriction K v b) = 0
-      rw [hbi]
-      exact hsplitInfinite w
+      exact (congrArg (restrict (finitePlaceAdicCompletionMap K E v ⟨w, rfl⟩))
+        (hbf v)).trans (hsplitFinite w)
+    · exact infinite_restrict_eq_zero_of_split K E t b hbi hsplitInfinite
   let i : E →ₐ[K] SeparableClosure K := IsSepClosed.lift
   obtain ⟨a, ha⟩ := exists_relativeInflationOfEmbedding_eq_of_restrict_eq_zero i b hrestrict
   refine ⟨a, sub_eq_zero.mp ?_⟩

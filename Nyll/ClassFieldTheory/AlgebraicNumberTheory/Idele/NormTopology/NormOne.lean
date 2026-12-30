@@ -41,16 +41,16 @@ variable (K : Type u) (L : Type v)
 def normOneNorm : normOneSubgroup (K := L) →* normOneSubgroup (K := K) :=
   ((norm K L).comp (normOneSubgroup (K := L)).subtype).codRestrict
     (normOneSubgroup (K := K)) (fun a =>
-      show absoluteNorm (norm K L a.1) = 1 from (absoluteNorm_norm K L a.1).trans a.2)
+      show absoluteNorm (norm K L a.val) = 1 from (absoluteNorm_norm K L a.val).trans a.property)
 
 /-- The map on norm-one ideles is the ordinary norm on the underlying idele. -/
 @[simp]
 theorem normOneNorm_apply (a : normOneSubgroup (K := L)) :
-    (normOneNorm K L a : IdeleGroup (𝓞 K) K) = norm K L a.1 := rfl
+    (normOneNorm K L a : IdeleGroup (𝓞 K) K) = norm K L a.val := rfl
 
 /-- The restricted norm on standard ideles is continuous for the subgroup topology. -/
 theorem normOneNorm_continuous : Continuous (normOneNorm K L) :=
-  ((norm_continuous K L).comp continuous_subtype_val).subtype_mk _
+  ((norm_continuous K L).comp continuous_subtypeVal).subtype_mk _
 
 end NumberField.IdeleGroup
 
@@ -83,7 +83,7 @@ noncomputable abbrev normOneNorm : normOneSubgroup (K := L) →* normOneSubgroup
 theorem normOneNorm_apply
     (a : normOneSubgroup (K := L)) :
     (normOneNorm K L a : IdeleGroup K) =
-      norm K L a.1 :=
+      norm K L a.val :=
   rfl
 
 end IdeleGroup

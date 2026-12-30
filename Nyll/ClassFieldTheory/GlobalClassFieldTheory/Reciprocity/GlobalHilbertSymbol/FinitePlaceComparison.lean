@@ -95,7 +95,7 @@ noncomputable def finitePlaceKummerLocalizedRootUnit
     (finitePlaceKummerLocalizedCompletion K n hnK v b w)ˣ :=
   Units.map
     (AbsoluteValue.toAlgebraicLocalization
-      (NumberField.HeightOneSpectrum.adicAbv K v) w.1 w.2).toMonoidHom
+      (NumberField.HeightOneSpectrum.adicAbv K v) w.val w.property).toMonoidHom
     (chosenSimpleKummerRootUnit K n hnK b)
 
 /-- The localized global radical is an `n`-th root of the image of `b` in
@@ -123,10 +123,10 @@ theorem finitePlaceKummerLocalizedRootUnit_pow
     apply Subtype.ext
     exact chosenSimpleKummerRoot_pow K n hnK b
   let L := chosenSimpleKummerExtension K n hnK b
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   let : Algebra vK.Completion E :=
     finitePlaceKummerLocalizedAlgebra K n hnK v b w
@@ -134,19 +134,19 @@ theorem finitePlaceKummerLocalizedRootUnit_pow
   simp only [finitePlaceKummerLocalizedRootUnit,
     finitePlaceHilbert_completionUnit, Units.val_pow_eq_pow_val, Units.coe_map]
   calc
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
           (((chosenSimpleKummerRootUnit K n hnK b : Lˣ) : L)) ^ (n : ℕ) =
-        AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+        AbsoluteValue.toAlgebraicLocalization vK w.val w.property
           (((chosenSimpleKummerRootUnit K n hnK b : Lˣ) : L) ^ (n : ℕ)) := by
       exact (map_pow
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2)
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property)
         (((chosenSimpleKummerRootUnit K n hnK b : Lˣ) : L)) (n : ℕ)).symm
-    _ = AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    _ = AbsoluteValue.toAlgebraicLocalization vK w.val w.property
           (algebraMap K L (b : K)) := by rw [hroot_val]
     _ = algebraMap vK.Completion E
           (algebraMap K vK.Completion (b : K)) :=
       AbsoluteValue.toAlgebraicLocalization_algebraMap
-        vK w.1 w.2 (b : K)
+        vK w.val w.property (b : K)
 
 /-- The localized image of the global chosen radical generates the whole
 localized extension over the base completion. -/
@@ -165,10 +165,10 @@ theorem finitePlaceKummerLocalizedRoot_adjoin_eq_top
         finitePlaceKummerLocalizedCompletion K n hnK v b w)} = ⊤ := by
   let vK := NumberField.HeightOneSpectrum.adicAbv K v
   let L := chosenSimpleKummerExtension K n hnK b
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.1
-  let : SMul K w.1.Completion := hK.toSMul
-  let : Algebra vK.Completion w.1.Completion :=
-    AbsoluteValue.completionAlgebra vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := K) w.val
+  let : SMul K w.val.Completion := hK.toSMul
+  let : Algebra vK.Completion w.val.Completion :=
+    AbsoluteValue.completionAlgebra vK w.val w.property
   let E := LocalizedCompletion vK w
   let : Algebra vK.Completion E :=
     finitePlaceKummerLocalizedAlgebra K n hnK v b w

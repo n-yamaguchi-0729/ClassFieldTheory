@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -113,19 +113,19 @@ absolute lift of the arithmetic Frobenius. -/
 theorem exists_finiteImageAbsoluteGaloisCharacter_rankOneStage
     (ρ : Field.absoluteGaloisGroup K →ₜ* ℂˣ) (hρ : Finite ρ.toMonoidHom.range) :
     ∃ E : ClassFieldTheory.FiniteAbelianExtension K, ∃ ψ : Gal(E/K) →ₜ* ℂˣ,
-      (∀ σ, ρ σ = ψ (absoluteRestrictionOfEmbedding K E E.1.val
+      (∀ σ, ρ σ = ψ (absoluteRestrictionOfEmbedding K E E.val.val
         (QuotientGroup.mk (AlgEquiv.separableClosure σ)))) ∧
       Function.Injective ψ ∧
       finiteImageAbsoluteGaloisCharacterConductor K ρ hρ =
         (ideleClassNormConductorialSubgroup (K := K) (L := E)).fullConductor ∧
       (∀ v : RayClass.RealPlace K,
         v ∈ (finiteImageAbsoluteGaloisCharacterConductor K ρ hρ).infinitePart ↔
-          ψ (chosenInfinitePlaceArtinMonoidHom (K := K) (L := E) v.1
-            (-1 : v.1.Completionˣ)) ≠ 1) ∧
+          ψ (chosenInfinitePlaceArtinMonoidHom (K := K) (L := E) v.val
+            (-1 : v.val.Completionˣ)) ≠ 1) ∧
       (∀ (v : HeightOneSpectrum (𝓞 K))
         (hv : _root_.ChosenFinitePlaceIsUnramified (K := K) (L := E) v)
         (σ : Field.absoluteGaloisGroup K),
-        absoluteRestrictionOfEmbedding K E E.1.val
+        absoluteRestrictionOfEmbedding K E E.val.val
             (QuotientGroup.mk (AlgEquiv.separableClosure σ)) =
           chosenFinitePlaceArithmeticFrobenius v hv →
         rankOneEulerPolynomial ψ.toMonoidHom v = 1 - Polynomial.C (ρ σ).val * Polynomial.X) := by

@@ -95,9 +95,7 @@ theorem localHilbertSymbol_mul_left
   let e := KummerTheory.nthRootsSubgroupEquivRootsOfUnity K (n : ℕ)
   let h := LocalClassFieldTheory.Kummer.localHilbertSymbolHom K n hnK hmu c
   change e (h (a * b)) = e (h a) * e (h b)
-  calc
-    e (h (a * b)) = e (h a * h b) := congrArg e (map_mul h a b)
-    _ = e (h a) * e (h b) := map_mul e (h a) (h b)
+  exact map_mul (e.toMonoidHom.comp h) a b
 
 /-- The local Hilbert symbol is multiplicative in its second variable. -/
 theorem localHilbertSymbol_mul_right
@@ -169,28 +167,8 @@ theorem localHilbertSymbol_left_kernel
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) (a : Kˣ) :
     (∀ b : Kˣ, localHilbertSymbol K n hnK hmu a b = 1) ↔
       a ∈ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
-  let e := KummerTheory.nthRootsSubgroupEquivRootsOfUnity K (n : ℕ)
-  constructor
-  · intro h
-    apply (LocalClassFieldTheory.Kummer.localHilbertSymbol_left_kernel
-      K n hnK hmu a).1
-    intro b
-    apply e.injective
-    calc
-      e (LocalClassFieldTheory.Kummer.localHilbertSymbol K n hnK hmu a b) =
-          localHilbertSymbol K n hnK hmu a b := rfl
-      _ = 1 := h b
-      _ = e 1 := (map_one e).symm
-  · intro ha b
-    have hInternal :=
-      (LocalClassFieldTheory.Kummer.localHilbertSymbol_left_kernel
-        K n hnK hmu a).2 ha b
-    calc
-      localHilbertSymbol K n hnK hmu a b =
-          e (LocalClassFieldTheory.Kummer.localHilbertSymbol
-            K n hnK hmu a b) := rfl
-      _ = e 1 := congrArg e hInternal
-      _ = 1 := map_one e
+  simpa only [localHilbertSymbol, MulEquiv.map_eq_one_iff] using
+    (LocalClassFieldTheory.Kummer.localHilbertSymbol_left_kernel K n hnK hmu a)
 
 /-- The common right kernel of the local Hilbert symbol is the subgroup of
 `n`-th powers. -/
@@ -199,28 +177,8 @@ theorem localHilbertSymbol_right_kernel
     (hmu : (primitiveRoots (n : ℕ) K).Nonempty) (b : Kˣ) :
     (∀ a : Kˣ, localHilbertSymbol K n hnK hmu a b = 1) ↔
       b ∈ (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range := by
-  let e := KummerTheory.nthRootsSubgroupEquivRootsOfUnity K (n : ℕ)
-  constructor
-  · intro h
-    apply (LocalClassFieldTheory.Kummer.localHilbertSymbol_right_kernel
-      K n hnK hmu b).1
-    intro a
-    apply e.injective
-    calc
-      e (LocalClassFieldTheory.Kummer.localHilbertSymbol K n hnK hmu a b) =
-          localHilbertSymbol K n hnK hmu a b := rfl
-      _ = 1 := h a
-      _ = e 1 := (map_one e).symm
-  · intro hb a
-    have hInternal :=
-      (LocalClassFieldTheory.Kummer.localHilbertSymbol_right_kernel
-        K n hnK hmu b).2 hb a
-    calc
-      localHilbertSymbol K n hnK hmu a b =
-          e (LocalClassFieldTheory.Kummer.localHilbertSymbol
-            K n hnK hmu a b) := rfl
-      _ = e 1 := congrArg e hInternal
-      _ = 1 := map_one e
+  simpa only [localHilbertSymbol, MulEquiv.map_eq_one_iff] using
+    (LocalClassFieldTheory.Kummer.localHilbertSymbol_right_kernel K n hnK hmu b)
 
 /-- The local Hilbert pairing separates power classes in both variables. -/
 theorem localHilbertPairing_nondegenerate
@@ -344,7 +302,7 @@ theorem localHilbertPairing_artin_rootQuotient
     let E := KummerTheory.chosenSimpleKummerExtension K n hnK a
     Units.map (algebraMap K E).toMonoidHom
         (localHilbertPairing K n hnK hmu
-          (powerClass K n b) (powerClass K n a)).1 =
+          (powerClass K n b) (powerClass K n a)).val =
       KummerTheory.rootQuotient
         (K := K) (L := E)
         (KummerTheory.chosenSimpleKummerRootUnit K n hnK a)
@@ -358,7 +316,7 @@ theorem localHilbertPairing_artin_rootQuotient
   change
     Units.map
       (algebraMap K (KummerTheory.chosenSimpleKummerExtension K n hnK a)).toMonoidHom
-      (LocalClassFieldTheory.Kummer.localHilbertSymbol K n hnK hmu b a).1 =
+      (LocalClassFieldTheory.Kummer.localHilbertSymbol K n hnK hmu b a).val =
       KummerTheory.rootQuotient
         (K := K) (L := KummerTheory.chosenSimpleKummerExtension K n hnK a)
         (KummerTheory.chosenSimpleKummerRootUnit K n hnK a)
@@ -383,7 +341,7 @@ theorem localHilbertPairing_artin_rootQuotient_of_same_pow
     Units.map
         (algebraMap K (KummerTheory.chosenSimpleKummerExtension K n hnK a)).toMonoidHom
         (localHilbertPairing K n hnK hmu
-          (powerClass K n b) (powerClass K n a)).1 =
+          (powerClass K n b) (powerClass K n a)).val =
       KummerTheory.rootQuotient
         (K := K) (L := KummerTheory.chosenSimpleKummerExtension K n hnK a)
         u
@@ -414,7 +372,7 @@ theorem localHilbertPairing_artin_rootQuotient_of_same_pow
   have hchosen :
       Units.map (algebraMap K E).toMonoidHom
           (localHilbertPairing K n hnK hmu
-            (powerClass K n b) (powerClass K n a)).1 =
+            (powerClass K n b) (powerClass K n a)).val =
         KummerTheory.rootQuotient (K := K) (L := E) beta sigma := by
     simpa only [E, beta, sigma] using
       (localHilbertPairing_artin_rootQuotient K n hnK hmu a b)

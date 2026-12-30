@@ -90,7 +90,7 @@ theorem
   calc
     equalCharacteristicLubinTateRealUpperRamificationGroup F n 0 =
         equalCharacteristicLubinTateRealLowerRamificationGroup F n 0 := by
-      simpa using
+      simpa only [Nat.cast_zero, pow_zero, Nat.sub_self] using
         equalCharacteristicLubinTateRealUpperRamificationGroup_nat_eq_lower_pow_sub_one
           F n 0 (by omega)
     _ = ⊤ :=
@@ -154,7 +154,7 @@ theorem
       equalCharacteristicLubinTateNormSubgroup F n
     rw [
       equalCharacteristicLubinTateNormSubgroup_eq_uniformizerPrincipalSubgroup]
-    simp [B, pi, LocalFieldTheory.uniformizerPrincipalSubgroup]
+    simp only [Subgroup.zpowers_inv, uniformizerPrincipalSubgroup, pow_one, le_sup_left, B, pi]
   apply top_unique
   intro sigma _
   obtain ⟨x, hx⟩ :=
@@ -205,7 +205,7 @@ theorem
       Nat.card
           (equalCharacteristicLubinTateRealUpperRamificationGroup
             F n ((n + 1 : ℕ) : ℝ)) = 1 := by
-    simpa using
+    simpa only [Nat.sub_self, pow_zero] using
       equalCharacteristicLubinTateRealUpperRamificationGroup_natCard
         F n (n + 1) (by omega) (by omega)
   exact Subgroup.eq_bot_of_card_le _ (by omega)
@@ -348,8 +348,8 @@ theorem
     subst t
     calc
       artinPrincipalUnitStepGroup B L (0 : ℝ) = ⊤ := by
-        simpa [artinPrincipalUnitStepGroup,
-          RamificationTheory.natCeilStepFiltration] using
+        rw [artinPrincipalUnitStepGroup, RamificationTheory.natCeilStepFiltration, Nat.ceil_zero]
+        exact
           equalCharacteristicLubinTateArtinPrincipalUnitGroup_zero_eq_top
             F n
       _ = localUpperRamificationGroup B L 0 :=

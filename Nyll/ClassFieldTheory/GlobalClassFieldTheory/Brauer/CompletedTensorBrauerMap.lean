@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -24,14 +24,13 @@ open scoped NumberField TensorProduct
 noncomputable section
 namespace ClassFieldTheory.Brauer
 
+attribute [local instance] scalarTensorUnitsAction
+
 section CompletedBase
 
 variable {K L F : Type} [Field K] [Field L] [Field F] [Algebra K L] [Algebra K F]
   [FiniteDimensional K L] [IsGalois K L]
   (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) (w : AbsoluteValueExtension vK L)
-
-local instance : MulDistribMulAction Gal(L/K) (F ⊗[K] L)ˣ :=
-  scalarTensorUnitsAction (K := K) (L := L) (A := F)
 
 /-- Local tensor H² maps into the usual Brauer group of the completed base
 by base transport, Shapiro, and actual local inflation. -/
@@ -58,15 +57,62 @@ theorem tensorH2ToCompletedBrauer_injective (e : vK.Completion ≃ₐ[K] F) :
   exact (embeddedRelativeToAbsolute_injective (M := M) e).comp
     ((localTensorRelativeH2Equiv vK hvK w).injective.comp t.toLinearEquiv.injective)
 
+/-- The class obtained by applying the tensor diagonal to a field-unit class. -/
+abbrev tensorDiagonalH2Class (F : Type) [Field F] [Algebra K F]
+    (x : continuousCohomology 2 (galoisUnitsRep K L)) :=
+  groupCohomology.map (MonoidHom.id (Gal(L/K)))
+    (tensorDiagonalRepHom (K := K) (L := L) F) 2
+      (discreteOriginalH2Equiv (galoisUnitsRep K L) x)
+
+private theorem tensorDiagonalRestriction
+    (x : continuousCohomology 2 (galoisUnitsRep K L)) :
+    let : Algebra vK.Completion (LocalizedCompletion vK w) := localizedCompletionBaseAlgebra vK w
+    localTensorRelativeH2Equiv vK hvK w
+      (groupCohomology.map (MonoidHom.id (Gal(L/K))) (localTensorDiagonalRepHom (L := L) vK) 2
+        (discreteOriginalH2Equiv (galoisUnitsRep K L) x)) =
+      localizedFieldRelativeRestriction vK w x := by
+  intro alg
+  obtain ⟨z, rfl⟩ := π_surjective (galoisUnitsRep K L) 2 x
+  let d (a : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2) :=
+    groupCohomology.map (MonoidHom.id (Gal(L/K))) (localTensorDiagonalRepHom vK) 2 a
+  have hz : discreteOriginalH2Equiv (galoisUnitsRep K L) (π (galoisUnitsRep K L) 2 z) =
+      groupCohomology.H2π (Rep.ofAlgebraAutOnUnits K L)
+        (dehomogenizeTwoOriginal (galoisUnitsRep K L) z) :=
+    discreteOriginalH2Equiv_π _ z
+  exact (congrArg (localTensorRelativeH2Equiv vK hvK w) (congrArg d hz)).trans
+    (localTensorRelativeH2Equiv_diagonal vK hvK w z)
+
+-- Use one algebra structure for both restriction and inflation.
+private def restrictAndInflate {A M : Type} [Field A] [Field M] [Algebra K A]
+    [Algebra K M] [Algebra A M] [IsScalarTower K A M] [IsGalois A M]
+    (e : A ≃ₐ[K] F) (j : L →ₐ[K] M) (x : continuousCohomology 2 (galoisUnitsRep K L)) : Br F :=
+  embeddedRelativeToAbsolute e (embeddedUnitsRestriction (A := A) j x)
+
+private theorem completedTensorDiagonal (e : vK.Completion ≃ₐ[K] F)
+    (x : continuousCohomology 2 (galoisUnitsRep K L)) :
+    let M := LocalizedCompletion vK w
+    let : Algebra vK.Completion M := localizedCompletionBaseAlgebra vK w
+    let : FiniteDimensional vK.Completion M := localizedCompletionFiniteDimensional vK hvK w
+    let : IsGalois vK.Completion M := localizedCompletionIsGalois vK w
+    let : Algebra K M := localizedCompletionGlobalAlgebra vK w
+    let : IsScalarTower K vK.Completion M := localizedCompletionIsScalarTower vK w
+    tensorH2ToCompletedBrauer vK hvK w e
+      (tensorDiagonalH2Class (K := K) (L := L) F x) =
+      restrictAndInflate e (localizedCompletionToAlgHom vK w) x := by
+  intro M alg fin gal algK tower
+  let a : groupCohomology (Rep.ofAlgebraAutOnUnits K L) 2 :=
+    discreteOriginalH2Equiv (galoisUnitsRep K L) x
+  have h := tensorUnitsH2BaseAlgEquiv_diagonal (L := L) e.symm a
+  exact congrArg (embeddedRelativeToAbsolute (M := M) e)
+    ((congrArg (localTensorRelativeH2Equiv vK hvK w) h).trans
+      (tensorDiagonalRestriction vK hvK w x))
+
 end CompletedBase
 
 section NumberFieldExtension
 
 variable {K : Type} [Field K] [NumberField K]
   (L : Type) [Field L] [NumberField L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
-
-local instance (F : Type) [Field F] [Algebra K F] :
-    MulDistribMulAction Gal(L/K) (F ⊗[K] L)ˣ := scalarTensorUnitsAction
 
 /-- Degree-two cohomology of units in the actual adic tensor product. -/
 abbrev finiteTensorH2OfExtension (v : HeightOneSpectrum (𝓞 K)) :=
@@ -87,7 +133,7 @@ theorem finiteTensorH2ToBrauerOfExtension_injective (v : HeightOneSpectrum (𝓞
 def infiniteTensorH2ToBrauerOfExtension (v : InfinitePlace K) :
     groupCohomology (Rep.ofMulDistribMulAction Gal(L/K) (v.Completion ⊗[K] L)ˣ) 2 →+
       Br v.Completion :=
-  tensorH2ToCompletedBrauer v.1 v.isNontrivial
+  tensorH2ToCompletedBrauer v.val v.isNontrivial
     (infinitePlaceAbsoluteValueExtension v (chosenInfinitePlaceAbove (L := L) v)
       (chosenInfinitePlaceAbove_comap (L := L) v))
     (infinitePlaceCompletionAlgEquiv v).symm
@@ -99,53 +145,30 @@ theorem infiniteTensorH2ToBrauerOfExtension_injective (v : InfinitePlace K) :
 
 end NumberFieldExtension
 
-variable {K : Type} [Field K] [NumberField K]
-  (E : FiniteGaloisIntermediateField K (SeparableClosure K)) [NumberField E]
+variable {K : Type} [Field K]
+  (E : FiniteGaloisIntermediateField K (SeparableClosure K))
   {F : Type} [Field F] [Algebra K F]
 
-local instance : MulDistribMulAction Gal(E/K) (F ⊗[K] E)ˣ :=
-  scalarTensorUnitsAction (K := K) (L := E) (A := F)
+private theorem completedRestriction {A M : Type} [Field A] [Field M]
+    [Algebra K A] [Algebra K M] [Algebra A M] [IsScalarTower K A M] [IsGalois A M]
+    (e : A ≃ₐ[K] F) (j : E →ₐ[K] M) (x : relativeBr E) :
+    restrictAndInflate e j x =
+      restrict (algebraMap K F) (finiteInflation E x) :=
+  (restrict_finiteInflation_eq_embeddedRelativeRestriction E e j x).symm
 
-omit [NumberField K] [NumberField E] in
 /-- The tensor diagonal, followed by local inflation, is the canonical
 restriction of the original inflated global Brauer class. -/
 theorem tensorH2ToCompletedBrauer_diagonal
     (vK : AbsoluteValue K ℝ) (hvK : vK.IsNontrivial) (w : AbsoluteValueExtension vK E)
     (e : vK.Completion ≃ₐ[K] F) (x : relativeBr E) :
     tensorH2ToCompletedBrauer vK hvK w e
-      (groupCohomology.map (MonoidHom.id (Gal(E/K)))
-        (tensorDiagonalRepHom (K := K) (L := E) F) 2
-          (discreteOriginalH2Equiv (galoisUnitsRep K E) x)) =
+      (tensorDiagonalH2Class (K := K) (L := E) F x) =
       restrict (algebraMap K F) (finiteInflation E x) := by
-  obtain ⟨z, rfl⟩ := π_surjective (galoisUnitsRep K E) 2 x
-  rw [discreteOriginalH2Equiv_π]
-  let M := LocalizedCompletion vK w
-  let : Algebra vK.Completion M := localizedCompletionBaseAlgebra vK w
-  let : FiniteDimensional vK.Completion M := localizedCompletionFiniteDimensional vK hvK w
-  let : IsGalois vK.Completion M := localizedCompletionIsGalois vK w
-  let : Algebra K M := localizedCompletionGlobalAlgebra vK w
-  let : IsScalarTower K vK.Completion M := localizedCompletionIsScalarTower vK w
-  let t := (groupCohomology.functor ℤ (Gal(E/K)) 2).mapIso
-    (tensorUnitsRepBaseAlgEquiv (L := E) e.symm)
-  let a : groupCohomology (Rep.ofAlgebraAutOnUnits K E) 2 :=
-    groupCohomology.H2π (Rep.ofAlgebraAutOnUnits K E)
-      (dehomogenizeTwoOriginal (galoisUnitsRep K E) z)
-  let dF := groupCohomology.map (MonoidHom.id (Gal(E/K)))
-    (tensorDiagonalRepHom (K := K) (L := E) F) 2 a
-  let dV := groupCohomology.map (MonoidHom.id (Gal(E/K)))
-    (tensorDiagonalRepHom (K := K) (L := E) vK.Completion) 2 a
-  let b := localizedFieldRelativeRestriction vK w (π (galoisUnitsRep K E) 2 z)
-  let f := (embeddedRelativeToAbsolute (M := M) e).comp
-    (localTensorRelativeH2Equiv vK hvK w).toAddMonoidHom
-  have ht : t.hom dF = dV := tensorUnitsH2BaseAlgEquiv_diagonal e.symm a
-  have hb : localTensorRelativeH2Equiv vK hvK w dV = b :=
-    localTensorRelativeH2Equiv_diagonal vK hvK w z
-  change f (t.hom dF) = _
-  calc
-    _ = f dV := congrArg f ht
-    _ = embeddedRelativeToAbsolute (M := M) e b :=
-      congrArg (embeddedRelativeToAbsolute (M := M) e) hb
-    _ = _ := (restrict_finiteInflation_eq_embeddedRelativeRestriction E e
-      (localizedCompletionToAlgHom vK w) (π (galoisUnitsRep K E) 2 z)).symm
+  have hd := completedTensorDiagonal vK hvK w e x
+  have hr := @completedRestriction K _ E F _ _ vK.Completion (LocalizedCompletion vK w) _ _ _
+      (localizedCompletionGlobalAlgebra vK w) (localizedCompletionBaseAlgebra vK w)
+      (localizedCompletionIsScalarTower vK w) (localizedCompletionIsGalois vK w)
+      e (localizedCompletionToAlgHom vK w) x
+  exact hd.trans hr
 
 end ClassFieldTheory.Brauer

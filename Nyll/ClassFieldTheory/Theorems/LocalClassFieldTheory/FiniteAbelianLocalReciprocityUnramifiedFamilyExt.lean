@@ -40,67 +40,67 @@ theorem finiteAbelianLocalReciprocity_unramified_family_ext
     (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K]
     (f g : (E : FiniteAbelianLocalExtension K) →
-      Kˣ →ₜ* (E.1 ≃ₐ[K] E.1))
+      Kˣ →ₜ* (E.val ≃ₐ[K] E.val))
     (hfker : ∀ E : FiniteAbelianLocalExtension K,
       (f E).toMonoidHom.ker = E.normSubgroup)
     (hgker : ∀ E : FiniteAbelianLocalExtension K,
       (g E).toMonoidHom.ker = E.normSubgroup)
     (hfrob : ∀ (E : FiniteAbelianLocalExtension K)
-      [ValuativeRel E.1] [UniformSpace E.1] [IsUniformAddGroup E.1]
-      [IsNonarchimedeanLocalField E.1]
+      [ValuativeRel E.val] [UniformSpace E.val] [IsUniformAddGroup E.val]
+      [IsNonarchimedeanLocalField E.val]
       [Valuation.HasExtension (ValuativeRel.valuation K)
-        (ValuativeRel.valuation E.1)],
-      (𝓂[E.1] : Ideal 𝒪[E.1]).ramificationIdx 𝒪[K] = 1 →
+        (ValuativeRel.valuation E.val)],
+      (𝓂[E.val] : Ideal 𝒪[E.val]).ramificationIdx 𝒪[K] = 1 →
       ∀ (π : 𝒪[K])
         (hπ : (ValuativeRel.valuation K).IsUniformizer (π : K))
-        (x : 𝒪[E.1]),
-        ∃ z : 𝒪[E.1],
-          (z : E.1) =
-            (f E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.1) ∧
-          IsLocalRing.residue 𝒪[E.1] z =
-            (IsLocalRing.residue 𝒪[E.1] x) ^ Nat.card 𝓀[K])
+        (x : 𝒪[E.val]),
+        ∃ z : 𝒪[E.val],
+          (z : E.val) =
+            (f E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.val) ∧
+          IsLocalRing.residue 𝒪[E.val] z =
+            (IsLocalRing.residue 𝒪[E.val] x) ^ Nat.card 𝓀[K])
     (hgrob : ∀ (E : FiniteAbelianLocalExtension K)
-      [ValuativeRel E.1] [UniformSpace E.1] [IsUniformAddGroup E.1]
-      [IsNonarchimedeanLocalField E.1]
+      [ValuativeRel E.val] [UniformSpace E.val] [IsUniformAddGroup E.val]
+      [IsNonarchimedeanLocalField E.val]
       [Valuation.HasExtension (ValuativeRel.valuation K)
-        (ValuativeRel.valuation E.1)],
-      (𝓂[E.1] : Ideal 𝒪[E.1]).ramificationIdx 𝒪[K] = 1 →
+        (ValuativeRel.valuation E.val)],
+      (𝓂[E.val] : Ideal 𝒪[E.val]).ramificationIdx 𝒪[K] = 1 →
       ∀ (π : 𝒪[K])
         (hπ : (ValuativeRel.valuation K).IsUniformizer (π : K))
-        (x : 𝒪[E.1]),
-        ∃ z : 𝒪[E.1],
-          (z : E.1) =
-            (g E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.1) ∧
-          IsLocalRing.residue 𝒪[E.1] z =
-            (IsLocalRing.residue 𝒪[E.1] x) ^ Nat.card 𝓀[K])
+        (x : 𝒪[E.val]),
+        ∃ z : 𝒪[E.val],
+          (z : E.val) =
+            (g E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.val) ∧
+          IsLocalRing.residue 𝒪[E.val] z =
+            (IsLocalRing.residue 𝒪[E.val] x) ^ Nat.card 𝓀[K])
     (E : FiniteAbelianLocalExtension K)
-    [ValuativeRel E.1] [UniformSpace E.1] [IsUniformAddGroup E.1]
-    [IsNonarchimedeanLocalField E.1]
+    [ValuativeRel E.val] [UniformSpace E.val] [IsUniformAddGroup E.val]
+    [IsNonarchimedeanLocalField E.val]
     [Valuation.HasExtension (ValuativeRel.valuation K)
-      (ValuativeRel.valuation E.1)]
-    (hUnram : (𝓂[E.1] : Ideal 𝒪[E.1]).ramificationIdx 𝒪[K] = 1)
+      (ValuativeRel.valuation E.val)]
+    (hUnram : (𝓂[E.val] : Ideal 𝒪[E.val]).ramificationIdx 𝒪[K] = 1)
     (π : 𝒪[K])
     (hπ : (ValuativeRel.valuation K).IsUniformizer (π : K)) :
     f E = g E := by
   let : LocalFieldTheory.IsNonarchimedeanLocalField.IsUnramifiedValuedExtension
-      K E.1 := ⟨hUnram⟩
+      K E.val := ⟨hUnram⟩
   have hfϖ :
       f E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹) =
-        LocalClassFieldTheory.abelianLocalArtinMap K E.1
+        LocalClassFieldTheory.abelianLocalArtinMap K E.val
           ((Units.mk0 (π : K) hπ.ne_zero)⁻¹) :=
     (LocalClassFieldTheory.Universe.abelianLocalArtinMap_inverseUniformizer_residue_pow_iff
-      K E.1 π hπ _).mp (hfrob E hUnram π hπ)
+      K E.val π hπ _).mp (hfrob E hUnram π hπ)
   have hgϖ :
       g E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹) =
-        LocalClassFieldTheory.abelianLocalArtinMap K E.1
+        LocalClassFieldTheory.abelianLocalArtinMap K E.val
           ((Units.mk0 (π : K) hπ.ne_zero)⁻¹) :=
     (LocalClassFieldTheory.Universe.abelianLocalArtinMap_inverseUniformizer_residue_pow_iff
-      K E.1 π hπ _).mp (hgrob E hUnram π hπ)
+      K E.val π hπ _).mp (hgrob E hUnram π hπ)
   have hfker' := hfker E
   have hgker' := hgker E
-  change (f E).toMonoidHom.ker = localNormSubgroup K E.1 at hfker'
-  change (g E).toMonoidHom.ker = localNormSubgroup K E.1 at hgker'
+  change (f E).toMonoidHom.ker = localNormSubgroup K E.val at hfker'
+  change (g E).toMonoidHom.ker = localNormSubgroup K E.val at hgker'
   exact finiteAbelianLocalReciprocity_unramified_hom_ext
-    K E.1 hUnram π hπ (f E) (g E) hfker' hgker' (hfϖ.trans hgϖ.symm)
+    K E.val hUnram π hπ (f E) (g E) hfker' hgker' (hfϖ.trans hgϖ.symm)
 
 end ClassFieldTheory

@@ -50,88 +50,88 @@ theorem finiteAbelianLocalReciprocity_family_ext
     (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K]
     (f g : (E : FiniteAbelianLocalExtension K) →
-      Kˣ →ₜ* (E.1 ≃ₐ[K] E.1))
+      Kˣ →ₜ* (E.val ≃ₐ[K] E.val))
     (hfker : ∀ E : FiniteAbelianLocalExtension K,
       (f E).toMonoidHom.ker = E.normSubgroup)
     (hgker : ∀ E : FiniteAbelianLocalExtension K,
       (g E).toMonoidHom.ker = E.normSubgroup)
     (hfcoh : ∀ (E F : FiniteAbelianLocalExtension K)
-      (hEF : E.1 ≤ F.1) (x : Kˣ) (y : E.1),
+      (hEF : E.val ≤ F.val) (x : Kˣ) (y : E.val),
       IntermediateField.inclusion hEF ((f E x) y) =
         (f F x) (IntermediateField.inclusion hEF y))
     (hgcoh : ∀ (E F : FiniteAbelianLocalExtension K)
-      (hEF : E.1 ≤ F.1) (x : Kˣ) (y : E.1),
+      (hEF : E.val ≤ F.val) (x : Kˣ) (y : E.val),
       IntermediateField.inclusion hEF ((g E x) y) =
         (g F x) (IntermediateField.inclusion hEF y))
     (hfrob : ∀ (E : FiniteAbelianLocalExtension K)
-      [ValuativeRel E.1] [UniformSpace E.1] [IsUniformAddGroup E.1]
-      [IsNonarchimedeanLocalField E.1]
+      [ValuativeRel E.val] [UniformSpace E.val] [IsUniformAddGroup E.val]
+      [IsNonarchimedeanLocalField E.val]
       [Valuation.HasExtension (ValuativeRel.valuation K)
-        (ValuativeRel.valuation E.1)],
-      (𝓂[E.1] : Ideal 𝒪[E.1]).ramificationIdx 𝒪[K] = 1 →
+        (ValuativeRel.valuation E.val)],
+      (𝓂[E.val] : Ideal 𝒪[E.val]).ramificationIdx 𝒪[K] = 1 →
       ∀ (π : 𝒪[K])
         (hπ : (ValuativeRel.valuation K).IsUniformizer (π : K))
-        (x : 𝒪[E.1]),
-        ∃ z : 𝒪[E.1],
-          (z : E.1) =
-            (f E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.1) ∧
-          IsLocalRing.residue 𝒪[E.1] z =
-            (IsLocalRing.residue 𝒪[E.1] x) ^ Nat.card 𝓀[K])
+        (x : 𝒪[E.val]),
+        ∃ z : 𝒪[E.val],
+          (z : E.val) =
+            (f E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.val) ∧
+          IsLocalRing.residue 𝒪[E.val] z =
+            (IsLocalRing.residue 𝒪[E.val] x) ^ Nat.card 𝓀[K])
     (hgrob : ∀ (E : FiniteAbelianLocalExtension K)
-      [ValuativeRel E.1] [UniformSpace E.1] [IsUniformAddGroup E.1]
-      [IsNonarchimedeanLocalField E.1]
+      [ValuativeRel E.val] [UniformSpace E.val] [IsUniformAddGroup E.val]
+      [IsNonarchimedeanLocalField E.val]
       [Valuation.HasExtension (ValuativeRel.valuation K)
-        (ValuativeRel.valuation E.1)],
-      (𝓂[E.1] : Ideal 𝒪[E.1]).ramificationIdx 𝒪[K] = 1 →
+        (ValuativeRel.valuation E.val)],
+      (𝓂[E.val] : Ideal 𝒪[E.val]).ramificationIdx 𝒪[K] = 1 →
       ∀ (π : 𝒪[K])
         (hπ : (ValuativeRel.valuation K).IsUniformizer (π : K))
-        (x : 𝒪[E.1]),
-        ∃ z : 𝒪[E.1],
-          (z : E.1) =
-            (g E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.1) ∧
-          IsLocalRing.residue 𝒪[E.1] z =
-            (IsLocalRing.residue 𝒪[E.1] x) ^ Nat.card 𝓀[K])
+        (x : 𝒪[E.val]),
+        ∃ z : 𝒪[E.val],
+          (z : E.val) =
+            (g E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹)) (x : E.val) ∧
+          IsLocalRing.residue 𝒪[E.val] z =
+            (IsLocalRing.residue 𝒪[E.val] x) ^ Nat.card 𝓀[K])
     : f = g := by
   obtain ⟨π, hπ⟩ := (LocalFieldTheory.localCompleteDVF K).exists_uniformizer
   have hrestrict
       (a : (E : FiniteAbelianLocalExtension K) →
-        Kˣ →ₜ* (E.1 ≃ₐ[K] E.1))
+        Kˣ →ₜ* (E.val ≃ₐ[K] E.val))
       (hcoh : ∀ (E F : FiniteAbelianLocalExtension K)
-        (hEF : E.1 ≤ F.1) (x : Kˣ) (y : E.1),
+        (hEF : E.val ≤ F.val) (x : Kˣ) (y : E.val),
         IntermediateField.inclusion hEF ((a E x) y) =
           (a F x) (IntermediateField.inclusion hEF y))
       (E F : FiniteAbelianLocalExtension K)
-      (hEF : E.1 ≤ F.1) (x : Kˣ) :
-      RamificationTheory.intermediateFieldRestrictNormalHom E.1 F.1 hEF
+      (hEF : E.val ≤ F.val) (x : Kˣ) :
+      RamificationTheory.intermediateFieldRestrictNormalHom E.val F.val hEF
           (a F x) = a E x := by
     apply AlgEquiv.ext
     intro y
     apply Subtype.ext
     change
-      E.1.val ((RamificationTheory.intermediateFieldRestrictNormalHom
-        E.1 F.1 hEF (a F x)) y) = E.1.val ((a E x) y)
+      E.val.val ((RamificationTheory.intermediateFieldRestrictNormalHom
+        E.val F.val hEF (a F x)) y) = E.val.val ((a E x) y)
     calc
-      E.1.val ((RamificationTheory.intermediateFieldRestrictNormalHom
-          E.1 F.1 hEF (a F x)) y) =
-          F.1.val ((a F x) (IntermediateField.inclusion hEF y)) :=
+      E.val.val ((RamificationTheory.intermediateFieldRestrictNormalHom
+          E.val F.val hEF (a F x)) y) =
+          F.val.val ((a F x) (IntermediateField.inclusion hEF y)) :=
             RamificationTheory.intermediateFieldRestrictNormalHom_apply_val
-              E.1 F.1 hEF (a F x) y
-      _ = F.1.val (IntermediateField.inclusion hEF ((a E x) y)) := by
+              E.val F.val hEF (a F x) y
+      _ = F.val.val (IntermediateField.inclusion hEF ((a E x) y)) := by
         rw [hcoh E F hEF x y]
-      _ = E.1.val ((a E x) y) := rfl
+      _ = E.val.val ((a E x) y) := rfl
   funext E
-  let d : ℕ := Nat.card (E.1 ≃ₐ[K] E.1)
+  let d : ℕ := Nat.card (E.val ≃ₐ[K] E.val)
   have hd : 0 < d := Nat.card_pos
   let U := LocalClassFieldTheory.localFiniteUnramifiedField K d hd
   let Upack : FiniteAbelianLocalExtension K :=
     ⟨U, inferInstance, inferInstance⟩
-  let Ffield := E.1 ⊔ U
+  let Ffield := E.val ⊔ U
   let Fpack : FiniteAbelianLocalExtension K :=
     ⟨Ffield, inferInstance, inferInstance⟩
   let rU := RamificationTheory.intermediateFieldRestrictNormalHom
     U Ffield le_sup_right
   let rE := RamificationTheory.intermediateFieldRestrictNormalHom
-    E.1 Ffield le_sup_left
+    E.val Ffield le_sup_left
   let u : Kˣ := (Units.mk0 (π : K) hπ.ne_zero)⁻¹
   have huval : LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap K
       (Additive.ofMul u) = 1 := by
@@ -187,7 +187,7 @@ theorem finiteAbelianLocalReciprocity_family_ext
       change σ ^ orderOf (rU (f Fpack u)) = 1
       rw [horder]
       exact LocalClassFieldTheory.finiteAbelianUnramifiedCompositum_pow_eq_one
-        K E.1 d hd (dvd_refl d) σ
+        K E.val d hd (dvd_refl d) σ
     · intro S x hx
       exact LocalClassFieldTheory.finiteAbelianArtinFamilies_subgroup_preimage_le
         K f g hfker hgker hfcoh hgcoh Fpack S x hx

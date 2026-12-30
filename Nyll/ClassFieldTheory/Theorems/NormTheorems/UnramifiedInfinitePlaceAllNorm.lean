@@ -43,9 +43,9 @@ theorem isNormAtInfinitePlace_of_unramified
     have h : v.IsUnramifiedIn L ↔ w.IsUnramified K := by
       rw [← hw, InfinitePlace.isUnramifiedIn_comap]
     exact h.mp hv
-  let : w.1.LiesOver v.1 := ⟨congrArg (fun q : InfinitePlace K => q.1) hw⟩
+  let : w.val.LiesOver v.val := ⟨congrArg (fun q : InfinitePlace K => q.val) hw⟩
   let : Algebra v.Completion w.Completion :=
-    AbsoluteValue.Completion.algebraOfLiesOver v.1 w.1
+    AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
   have htop : infiniteTensorNormSubgroup (K := K) (L := L) v = ⊤ := by
     rw [infiniteTensorNormSubgroup_eq_localNormSubgroup (K := K) (L := L) v w hw]
     apply top_unique

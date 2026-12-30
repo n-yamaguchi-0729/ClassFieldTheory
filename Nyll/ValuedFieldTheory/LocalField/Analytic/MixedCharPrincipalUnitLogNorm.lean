@@ -52,7 +52,7 @@ private def principalUnitValue
     (v : _root_.Valuation K (WithZero (Multiplicative ℤ)))
     [ValuationTheory.DiscreteValuationField.Valuation.IsCompleteDiscrete v] :
     CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation v) 1 →* K where
-  toFun a := (a.1.val : K)
+  toFun a := (a.val.val : K)
   map_one' := rfl
   map_mul' _ _ := rfl
 

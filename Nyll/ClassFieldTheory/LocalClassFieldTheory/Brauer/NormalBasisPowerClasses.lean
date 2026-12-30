@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -130,7 +130,7 @@ theorem exists_normalBasisLattice_integerRing_open_range :
       exact ⟨x, Subtype.ext (congrArg (fun t : T => (t : L)) hx)⟩
   have hopen : IsOpen (W : Set 𝒪[L]) := by
     rw [hW]
-    exact hTopen.preimage continuous_subtype_val
+    exact hTopen.preimage continuous_subtypeVal
   refine ⟨f, hf, hopen, ?_⟩
   intro σ x
   apply Subtype.ext

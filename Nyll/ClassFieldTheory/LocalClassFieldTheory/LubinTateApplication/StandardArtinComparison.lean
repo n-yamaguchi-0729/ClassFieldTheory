@@ -129,7 +129,7 @@ theorem
     rw [abelianLocalArtinMonoidHom_ker]
     change equalCharacteristicLubinTateNormSubgroup F m =
       Subgroup.zpowers pi ⊔ LocalFieldTheory.fieldPrincipalUnits B (m + 1)
-    simpa [B, pi, LocalFieldTheory.uniformizerPrincipalSubgroup] using
+    simpa only [LocalFieldTheory.uniformizerPrincipalSubgroup, pow_one] using
       equalCharacteristicLubinTateNormSubgroup_eq_uniformizerPrincipalSubgroup
         F m
   have hZ : Subgroup.zpowers pi ≤ φ.ker := by
@@ -138,7 +138,7 @@ theorem
       equalCharacteristicLubinTateNormSubgroup F n
     rw [
       equalCharacteristicLubinTateNormSubgroup_eq_uniformizerPrincipalSubgroup]
-    simp [B, pi, LocalFieldTheory.uniformizerPrincipalSubgroup]
+    simp only [Subgroup.zpowers_inv, uniformizerPrincipalSubgroup, pow_one, le_sup_left, B, pi]
   exact Subgroup.map_eq_ker_of_comp_ker_eq_sup_of_left_le_ker
     φ ψ (Subgroup.zpowers pi) (LocalFieldTheory.fieldPrincipalUnits B (m + 1))
     (abelianLocalArtinMonoidHom_surjective B L) hker hZ
@@ -277,25 +277,13 @@ theorem
         (Universe.abelianLocalArtinMonoidHom_restrict B E L hEL) a).trans ha
   let q := Nat.card F.residueField
   have hcardGalE :
-      Nat.card (Gal(E / B)) = (q - 1) * q ^ m := by
-    calc
-      Nat.card (Gal(E / B)) =
-          Module.finrank B E := by
-            simpa [B, E] using
-              equalCharacteristicLubinTateLevelField_natCard_gal F m
-      _ = (q - 1) * q ^ m := by
-            simpa [B, E, q] using
-              equalCharacteristicLubinTateLevelField_finrank F m
+      Nat.card (Gal(E / B)) = (q - 1) * q ^ m :=
+    (equalCharacteristicLubinTateLevelField_natCard_gal F m).trans
+      (equalCharacteristicLubinTateLevelField_finrank F m)
   have hcardGalL :
-      Nat.card (Gal(L / B)) = (q - 1) * q ^ n := by
-    calc
-      Nat.card (Gal(L / B)) =
-          Module.finrank B L := by
-            simpa [B, L] using
-              equalCharacteristicLubinTateLevelField_natCard_gal F n
-      _ = (q - 1) * q ^ n := by
-            simpa [B, L, q] using
-              equalCharacteristicLubinTateLevelField_finrank F n
+      Nat.card (Gal(L / B)) = (q - 1) * q ^ n :=
+    (equalCharacteristicLubinTateLevelField_natCard_gal F n).trans
+      (equalCharacteristicLubinTateLevelField_finrank F n)
   have hcardKer :
       Nat.card ψ.ker = q ^ (n - m) := by
     exact
@@ -311,9 +299,7 @@ theorem
           (equalCharacteristicLubinTateRealUpperRamificationGroup
             F n (k : ℝ)) =
         q ^ (n + 1 - k) := by
-    simpa [q] using
-      equalCharacteristicLubinTateRealUpperRamificationGroup_natCard
-        F n k hk hkn
+    exact equalCharacteristicLubinTateRealUpperRamificationGroup_natCard F n k hk hkn
   apply Subgroup.eq_of_le_of_card_ge hUpperLeKer
   rw [hcardKer, hexponent, hcardUpper]
 
@@ -347,7 +333,7 @@ theorem
   have hChoice :=
     equalCharacteristicLubinTateRealUpperRamificationGroup_eq_localUpperRamificationGroup
       F n (k : ℝ)
-  simpa [m, Nat.sub_add_cancel hk] using
+  simpa only [m, Nat.sub_add_cancel hk] using
     hArtin.trans (hUpper.symm.trans hChoice)
 
 end LocalClassFieldTheory

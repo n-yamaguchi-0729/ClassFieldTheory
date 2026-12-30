@@ -60,9 +60,8 @@ theorem exists_equalCharacteristicFiniteAbelianDominatingStandardCompositum
       K p ϖ hϖ d n hd
   have hP :
       finiteAbelianNormSubgroup K P ≤ localNormSubgroup K L := by
-    simpa [P] using
-      (equalCharacteristicStandardFiniteAbelianCompositum_nativeNormSubgroup_le
-        K p (localNormSubgroup K L) ϖ d n hϖ hd hn hstandard)
+    exact equalCharacteristicStandardFiniteAbelianCompositum_nativeNormSubgroup_le
+      K p (localNormSubgroup K L) ϖ d n hϖ hd hn hstandard
   refine ⟨ϖ, d, n, hϖ, hd, hn, ?_⟩
   let E := abstractFixedField K (SeparableClosure K) P.field
   let : Finite
@@ -77,7 +76,7 @@ theorem exists_equalCharacteristicFiniteAbelianDominatingStandardCompositum
   let : IsAbelianGalois K E :=
     finiteAbelianSubextension_fixedField_isAbelianGalois K P
   apply nonempty_algHom_of_normSubgroup_le K L E
-  simpa [E, P, finiteAbelianNormSubgroup] using hP
+  exact hP
 
 /-- A finite abelian extension of an equal-characteristic local field embeds
 into a finite abelian fixed field whose norm subgroup is obtained from the

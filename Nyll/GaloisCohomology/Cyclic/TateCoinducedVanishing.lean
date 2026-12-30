@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -64,7 +64,7 @@ def coindPoint : A →ₗ[R] coind S.subtype A := by
 
 /-- Evaluation of the point function uses the original coefficient. -/
 theorem coindPoint_apply (a : A) (g : G) :
-    (coindPoint A a).1 g = if g = 1 then a else 0 := by
+    (coindPoint A a).val g = if g = 1 then a else 0 := by
   classical
   rfl
 
@@ -73,8 +73,8 @@ variable [Fintype G]
 omit [Subsingleton S] in
 /-- The norm on the original coinduced representation is the finite translated sum. -/
 theorem coind_norm_apply (f : coind S.subtype A) (h : G) :
-    ((coind S.subtype A).norm.asHom.hom f).1 h = ∑ g : G, f.1 (h * g) := by
-  change ((∑ g : G, (coind S.subtype A).ρ g) f).1 h = _
+    ((coind S.subtype A).norm.asHom.hom f).val h = ∑ g : G, f.val (h * g) := by
+  change ((∑ g : G, (coind S.subtype A).ρ g) f).val h = _
   simp only [LinearMap.sum_apply, Submodule.coe_sum, Finset.sum_apply]
   exact Finset.sum_congr rfl (fun _ _ => rfl)
 
@@ -99,16 +99,16 @@ theorem isZero_coind_subsingleton_zero :
       have h := congrFun hx g
       change C.ρ g x - x = 0 at h
       exact sub_eq_zero.mp h
-    have hconst (g : G) : x.1 g = x.1 1 := by
-      have h := congrArg (fun f : C => f.1 1) (hfix g)
-      change x.1 (1 * g) = x.1 1 at h
+    have hconst (g : G) : x.val g = x.val 1 := by
+      have h := congrArg (fun f : C => f.val 1) (hfix g)
+      change x.val (1 * g) = x.val 1 at h
       simpa only [one_mul] using h
-    refine ⟨Rep.coindPoint A (x.1 1), ?_⟩
+    refine ⟨Rep.coindPoint A (x.val 1), ?_⟩
     apply Subtype.ext
     funext h
-    change (C.norm.asHom.hom (Rep.coindPoint A (x.1 1))).1 h = x.1 h
+    change (C.norm.asHom.hom (Rep.coindPoint A (x.val 1))).val h = x.val h
     rw [Rep.coind_norm_apply]
-    change (∑ g : G, if h * g = 1 then x.1 1 else 0) = x.1 h
+    change (∑ g : G, if h * g = 1 then x.val 1 else 0) = x.val h
     rw [Finset.sum_eq_single h⁻¹
       (fun g _ hg => ite_eq_right (fun hprod => hg (mul_eq_one_iff_inv_eq.mp hprod).symm))
       (fun hmissing => (hmissing (Finset.mem_univ _)).elim)]
@@ -126,26 +126,26 @@ theorem isZero_coind_subsingleton_negOne :
   have hT : T.Exact := by
     apply (ShortComplex.moduleCat_exact_iff T).mpr
     intro x hx
-    have hsum : ∑ g : G, x.1 g = 0 := by
-      have h := congrArg (fun f : C => f.1 1) hx
-      change (C.norm.asHom.hom x).1 1 = 0 at h
+    have hsum : ∑ g : G, x.val g = 0 := by
+      have h := congrArg (fun f : C => f.val 1) hx
+      change (C.norm.asHom.hom x).val 1 = 0 at h
       rw [Rep.coind_norm_apply] at h
       simpa only [one_mul] using h
-    refine ⟨∑ g : G, Finsupp.single g (Rep.coindPoint A (x.1 g)), ?_⟩
+    refine ⟨∑ g : G, Finsupp.single g (Rep.coindPoint A (x.val g)), ?_⟩
     change groupHomology.d₁₀ C
-      (∑ g : G, Finsupp.single g (Rep.coindPoint A (x.1 g))) = x
+      (∑ g : G, Finsupp.single g (Rep.coindPoint A (x.val g))) = x
     rw [map_sum]
-    have hdiff : (∑ g : G, groupHomology.d₁₀ C (Finsupp.single g (Rep.coindPoint A (x.1 g)))) =
-        ∑ g : G, (C.ρ g⁻¹ (Rep.coindPoint A (x.1 g)) - Rep.coindPoint A (x.1 g)) :=
+    have hdiff : (∑ g : G, groupHomology.d₁₀ C (Finsupp.single g (Rep.coindPoint A (x.val g)))) =
+        ∑ g : G, (C.ρ g⁻¹ (Rep.coindPoint A (x.val g)) - Rep.coindPoint A (x.val g)) :=
       Finset.sum_congr rfl (fun g _ => groupHomology.d₁₀_single C g _)
     rw [hdiff]
     rw [Finset.sum_sub_distrib, ← map_sum, hsum, map_zero, sub_zero]
     apply Subtype.ext
     funext h
     let eval : C →ₗ[R] A := (LinearMap.proj h).comp (Representation.coindV S.subtype A.ρ).subtype
-    change eval (∑ g : G, C.ρ g⁻¹ (Rep.coindPoint A (x.1 g))) = x.1 h
+    change eval (∑ g : G, C.ρ g⁻¹ (Rep.coindPoint A (x.val g))) = x.val h
     rw [map_sum]
-    change (∑ g : G, if h * g⁻¹ = 1 then x.1 g else 0) = x.1 h
+    change (∑ g : G, if h * g⁻¹ = 1 then x.val g else 0) = x.val h
     rw [Finset.sum_eq_single h
       (fun g _ hg => ite_eq_right (fun hprod => hg (mul_inv_eq_one.mp hprod).symm))
       (fun hmissing => (hmissing (Finset.mem_univ _)).elim)]

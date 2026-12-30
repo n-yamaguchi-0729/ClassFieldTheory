@@ -35,9 +35,9 @@ def rayPrincipalCongruenceUnits (m : RayClass.Modulus K) : Subgroup Kˣ :=
 /-- The principal embedding restricted to the full congruence condition. -/
 noncomputable def rayPrincipalCongruenceHom (m : RayClass.Modulus K) :
     rayPrincipalCongruenceUnits K m →* m.ideleCongruenceSubgroup where
-  toFun x := ⟨IdeleGroup.principalIdele K x.1, x.2⟩
+  toFun x := ⟨IdeleGroup.principalIdele K x.val, x.property⟩
   map_one' := Subtype.ext (map_one (IdeleGroup.principalIdele K))
-  map_mul' x y := Subtype.ext (map_mul (IdeleGroup.principalIdele K) x.1 y.1)
+  map_mul' x y := Subtype.ext (map_mul (IdeleGroup.principalIdele K) x.val y.val)
 
 /-- Principal congruences map to the relative idele congruence quotient. -/
 noncomputable def principalToRelativeRayCongruence (m n : RayClass.Modulus K) :
@@ -138,7 +138,7 @@ theorem principalRelativeRayCongruenceMap_range_eq_ker
   constructor
   · rintro ⟨x, rfl⟩
     change QuotientGroup.mk' n.congruenceSubgroup
-      (IdeleGroup.toStandardClass K (IdeleGroup.principalIdele K x.1)) = 1
+      (IdeleGroup.toStandardClass K (IdeleGroup.principalIdele K x.val)) = 1
     rw [IdeleGroup.toStandardClass_principalIdele, map_one]
   · intro hq
     obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective

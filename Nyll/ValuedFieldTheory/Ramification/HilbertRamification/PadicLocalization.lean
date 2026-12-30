@@ -59,18 +59,18 @@ completed base field. -/
 theorem globalPadicLocalizationModuleFinite
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L) :
     let vK := Rat.AbsoluteValue.padic p
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-    letI : SMul ℚ w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+    letI : SMul ℚ w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     Module.Finite vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) := by
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) := by
   intro vK
   let hvK := padicAbsoluteValue_isNontrivial p
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
-  let : Module.Finite vK.Completion w.1.Completion :=
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
+  let : Module.Finite vK.Completion w.val.Completion :=
     completionModuleFinite vK hvK w
   exact FiniteDimensional.of_injective E.val.toLinearMap E.val.injective
 
@@ -80,17 +80,17 @@ over the completed base. -/
 theorem globalPadicLocalization_isAbelianGalois
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L) :
     let vK := Rat.AbsoluteValue.padic p
-    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-    letI : SMul ℚ w.1.Completion := hK.toSMul
-    letI := AbsoluteValue.completionAlgebra vK w.1 w.2
+    letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+    letI : SMul ℚ w.val.Completion := hK.toSMul
+    letI := AbsoluteValue.completionAlgebra vK w.val w.property
     IsAbelianGalois vK.Completion
-      (AbsoluteValue.algebraicLocalization vK w.1 w.2) := by
+      (AbsoluteValue.algebraicLocalization vK w.val w.property) := by
   intro vK
   let hvK := padicAbsoluteValue_isNontrivial p
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let : IsGalois vK.Completion E :=
     algebraicLocalization_isGalois vK w
   let e := decompositionGroupEquivAlgebraicLocalizationAut vK hvK w

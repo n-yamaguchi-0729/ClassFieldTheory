@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -129,9 +129,7 @@ theorem exists_characterEigenspace_of_cyclic
     refine ⟨ev ^ m, fun y hy => ?_⟩
     rw [← hval]
     exact tameAction_pow_of_eigen ρ i₀.val y ev (Module.End.mem_eigenspace_iff.mp hy) m
-  let χ₀ : I → k := fun i => Classical.choose (hall i)
-  have hχ (i : I) (y : V) (hy : y ∈ E) : ρ i.val y = χ₀ i • y :=
-    Classical.choose_spec (hall i) y hy
+  obtain ⟨χ₀, hχ⟩ := Classical.axiomOfChoice hall
   let χ : I →* k := {
     toFun := χ₀
     map_one' := tame_eq_of_smul_eq hx ((hχ 1 x hxE).symm.trans
@@ -287,8 +285,7 @@ theorem exists_tameMonomialBasis_of_splits [Finite G] [IsCyclic I] [IsCyclic (G 
   obtain ⟨v, hvχ, hv₀, hvH⟩ := exists_stabilizer_eigenline ρ I hsplit χ hχ
   let w : G → k := fun g => χ (inverseConjugationOnSubgroup I g i₀)
   let S := Set.range w
-  let a : S → G := fun j => Classical.choose j.property
-  have ha (j : S) : w (a j) = j.val := Classical.choose_spec j.property
+  obtain ⟨a, ha⟩ := Classical.axiomOfChoice (fun j : S => j.property)
   let b₀ : S → V := fun j => ρ (a j) v
   have hvOrbit (g : G) : ρ g v ≠ 0 := fun h =>
     hv₀ (tameAction_injective ρ g (h.trans (map_zero (ρ g)).symm))

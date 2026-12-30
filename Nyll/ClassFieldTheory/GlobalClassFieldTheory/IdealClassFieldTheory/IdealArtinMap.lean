@@ -254,50 +254,50 @@ theorem ideleNorm_mem_idelePrimeToModulusSubgroup
         (IdeleGroup.infinitePart (IdeleGroup.norm K L (a : IdeleGroup L)))).2
     intro v _hv
     let : ∀ W : {W : InfinitePlace L //
-        _root_.infinitePlaceBelow (K := K) W = v.1},
-        W.1.1.LiesOver v.1.1 :=
+        _root_.infinitePlaceBelow (K := K) W = v.val},
+        W.val.val.LiesOver v.val.val :=
       fun W =>
-        ⟨congrArg (fun q : InfinitePlace K => q.1) W.2⟩
+        ⟨congrArg (fun q : InfinitePlace K => q.val) W.property⟩
     have hNormComponent :
-        IdeleGroup.infiniteComponent v.1
+        IdeleGroup.infiniteComponent v.val
             (IdeleGroup.norm K L (a : IdeleGroup L)) ∈
-          RayClass.infinitePositiveSubgroup v.1 := by
+          RayClass.infinitePositiveSubgroup v.val := by
       rw [IdeleGroup.infiniteComponent_norm_eq_prod]
       apply Subgroup.prod_mem
       intro W _hW
       apply
-        (RayClass.mem_infinitePositiveSubgroup_iff v.1
+        (RayClass.mem_infinitePositiveSubgroup_iff v.val
           (LocalFieldTheory.normUnits
-            v.1.Completion W.1.Completion
-            (IdeleGroup.infiniteComponent W.1
+            v.val.Completion W.val.Completion
+            (IdeleGroup.infiniteComponent W.val
               (a : IdeleGroup L)))).2
       intro hvReal
       have hbelow :
-          W.1.comap (algebraMap K L) = v.1 := by
-        simpa only [_root_.infinitePlaceBelow] using W.2
-      rcases W.1.isReal_or_isComplex with hWReal | hWComplex
+          W.val.comap (algebraMap K L) = v.val := by
+        simpa only [_root_.infinitePlaceBelow] using W.property
+      rcases W.val.isReal_or_isComplex with hWReal | hWComplex
       · have hUpstairs :
             0 <
               InfinitePlace.Completion.ringEquivRealOfIsReal
                 hWReal
-              (IdeleGroup.infiniteComponent W.1
+              (IdeleGroup.infiniteComponent W.val
                   (a : IdeleGroup L) :
-                  W.1.Completion) := by
+                  W.val.Completion) := by
           have hPositive :=
             (RayClass.Modulus.mem_infiniteCongruenceSubgroup_iff
               (normIdeleLiftedModulus
                 (K := K) (L := L) m)
               (IdeleGroup.infinitePart (a : IdeleGroup L))).1 a.property.1
-                ⟨W.1, hWReal⟩ (by exact Finset.mem_univ _)
+                ⟨W.val, hWReal⟩ (by exact Finset.mem_univ _)
           exact
-            (RayClass.mem_infinitePositiveSubgroup_iff W.1
-              (IdeleGroup.infiniteComponent W.1
+            (RayClass.mem_infinitePositiveSubgroup_iff W.val
+              (IdeleGroup.infiniteComponent W.val
                 (a : IdeleGroup L))).1 hPositive hWReal
         have hNorm :=
           Reciprocity.infinitePlace_normUnits_real_real
-            (K := K) (K' := L) v.1 W.1 hbelow
+            (K := K) (K' := L) v.val W.val hbelow
               hvReal hWReal
-              (IdeleGroup.infiniteComponent W.1
+              (IdeleGroup.infiniteComponent W.val
                 (a : IdeleGroup L))
         have hNormVal := congrArg Units.val hNorm
         change
@@ -306,23 +306,23 @@ theorem ideleNorm_mem_idelePrimeToModulusSubgroup
               (InfinitePlace.Completion.ringEquivRealOfIsReal
                 hvReal).toMulEquiv)
               (LocalFieldTheory.normUnits
-                v.1.Completion W.1.Completion
-                (IdeleGroup.infiniteComponent W.1
+                v.val.Completion W.val.Completion
+                (IdeleGroup.infiniteComponent W.val
                   (a : IdeleGroup L))) : ℝ)
         rw [hNormVal]
         change
           0 <
             InfinitePlace.Completion.ringEquivRealOfIsReal
               hWReal
-              (IdeleGroup.infiniteComponent W.1
-                (a : IdeleGroup L) : W.1.Completion)
+              (IdeleGroup.infiniteComponent W.val
+                (a : IdeleGroup L) : W.val.Completion)
         exact hUpstairs
       · simpa only [
             InfinitePlace.Completion.ringEquivRealOfIsReal_apply] using
           Reciprocity.infinitePlace_normUnits_real_complex_pos
-            (K := K) (K' := L) v.1 W.1 hbelow
+            (K := K) (K' := L) v.val W.val hbelow
               hvReal hWComplex
-              (IdeleGroup.infiniteComponent W.1
+              (IdeleGroup.infiniteComponent W.val
                 (a : IdeleGroup L))
     simpa only [IdeleGroup.infiniteComponent_apply] using hNormComponent
   · exact ideleNorm_mem_finitePrimeToModulusSubgroup_aux m a

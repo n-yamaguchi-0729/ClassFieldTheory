@@ -1,11 +1,10 @@
-/-
-Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Tau Ceti contributors
-Adapted from TauCeti/FieldTheory/Galois/Minpoly.lean at ca32605ff53921fa0689dd312618b7cfaafa7e43.
--/
-
 module
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
 
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.Minpoly.ConjRootClass
@@ -20,33 +19,37 @@ namespace RamificationTheory
 
 variable {K L : Type*} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
 
-private theorem minpoly_map_eq_prod_galois_linearFactors {x : L} (hx : K⟮x⟯ = ⊤) :
-    (minpoly K x).map (algebraMap K L) = ∏ σ : L ≃ₐ[K] L, (X - C (σ x)) := by
-  classical
-  have hinj : Function.Injective fun σ : L ≃ₐ[K] L => σ x := fun σ τ h =>
-    AlgEquiv.coe_toAlgHom_injective (AlgHom.ext_of_adjoin_eq_top
-      ((adjoin_eq_top_iff_of_isAlgebraic fun y _ => IsAlgebraic.of_finite K y).mp hx)
-      (Set.eqOn_singleton.mpr h))
-  have hcarrier : (ConjRootClass.mk K x).carrier.toFinset =
-      Finset.univ.image fun σ : L ≃ₐ[K] L => σ x := by
-    ext y
-    simp only [Set.mem_toFinset, ConjRootClass.mem_carrier, ConjRootClass.mk_eq_mk,
-      isConjRoot_iff_exists_algEquiv, Finset.mem_image, Finset.mem_univ, true_and]
-  rw [← ConjRootClass.minpoly_mk, ConjRootClass.minpoly.map_eq_prod, hcarrier,
-    Finset.prod_image hinj.injOn]
-
 /-- The derivative evaluated at a primitive element is the product of its differences
 from the other Galois conjugates. -/
 theorem aeval_derivative_minpoly_eq_prod_galois_displacements [DecidableEq (L ≃ₐ[K] L)]
     {x : L} (hx : K⟮x⟯ = ⊤) :
     aeval x (derivative (minpoly K x)) = ∏ σ ∈ Finset.univ.erase (1 : L ≃ₐ[K] L), (x - σ x) := by
-  rw [← eval_map_algebraMap, ← derivative_map,
-    minpoly_map_eq_prod_galois_linearFactors hx, derivative_prod_finset, eval_finsetSum,
-    Fintype.sum_eq_single 1]
-  · simp only [derivative_X_sub_C, mul_one, eval_prod, eval_sub, eval_X, eval_C]
-  · intro σ hσ
-    simp only [derivative_X_sub_C, mul_one, eval_prod, eval_sub, eval_X, eval_C]
-    exact Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨Ne.symm hσ, Finset.mem_univ 1⟩)
-      (sub_self x)
+  classical
+  let factor : (L ≃ₐ[K] L) → L[X] := fun σ => X - C (σ x)
+  let rest := ∏ σ ∈ Finset.univ.erase (1 : L ≃ₐ[K] L), factor σ
+  have split : (minpoly K x).map (algebraMap K L) = (X - C x) * rest := by
+    have identity : factor 1 = X - C x := rfl
+    unfold rest
+    rw [← identity, Finset.mul_prod_erase _ factor (Finset.mem_univ 1),
+      ← ConjRootClass.minpoly_mk, ConjRootClass.minpoly.map_eq_prod]
+    symm
+    refine Finset.prod_bij (fun σ _ => σ x) ?_ ?_ ?_ (fun _ _ => rfl)
+    · intro σ _
+      simp only [Set.mem_toFinset, ConjRootClass.mem_carrier, ConjRootClass.mk_eq_mk,
+        isConjRoot_iff_exists_algEquiv]
+      exact ⟨σ, rfl⟩
+    · intro σ _ τ _ equal
+      apply AlgEquiv.coe_toAlgHom_injective
+      apply AlgHom.ext_of_adjoin_eq_top
+        ((adjoin_eq_top_iff_of_isAlgebraic fun z _ => IsAlgebraic.of_finite K z).mp hx)
+      exact Set.eqOn_singleton.mpr equal
+    · intro y hy
+      simp only [Set.mem_toFinset, ConjRootClass.mem_carrier, ConjRootClass.mk_eq_mk,
+        isConjRoot_iff_exists_algEquiv] at hy
+      obtain ⟨σ, eq⟩ := hy
+      exact ⟨σ, Finset.mem_univ _, eq⟩
+  rw [← eval_map_algebraMap, ← derivative_map, split, derivative_mul, derivative_X_sub_C]
+  simp only [eval_add, eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul,
+    one_mul, add_zero, rest, eval_prod, factor]
 
 end RamificationTheory

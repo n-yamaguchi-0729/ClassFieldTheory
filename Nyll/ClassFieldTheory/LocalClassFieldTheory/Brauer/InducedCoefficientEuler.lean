@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -146,6 +146,8 @@ private theorem finiteStageScalarEuler_overFixedField
   let : IsNonarchimedeanLocalField E := finiteExtensionSpectralIsNonarchimedeanLocalField K E
   let : Valuation.HasExtension (ValuativeRel.valuation K) (ValuativeRel.valuation E) :=
     finiteExtensionSpectralValuation_hasExtension K E
+  let alg : Algebra E (SeparableClosure E) := stageSeparableClosureAlgebra K E
+  let : SMul E (SeparableClosure E) := alg.toSMul
   let GE := Gal(SeparableClosure E/E)
   let e := fixedFieldAbsoluteEquiv K (U) E hfix
   let s := finiteStageSubgroupMap (r) (O)

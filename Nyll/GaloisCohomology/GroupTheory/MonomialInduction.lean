@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -97,8 +97,7 @@ theorem exists_induced_of_simple_monomial [IsIrreducible ρ] {J : Type*}
         ρ g⁻¹ x₀ = a⁻¹ • (a • ρ g⁻¹ x₀) := by
           rw [smul_smul, inv_mul_cancel₀ ha₀, one_smul]
         _ = a⁻¹ • x₀ := congrArg (fun x => a⁻¹ • x) hi.symm }
-  let χ₀ : H → k := fun s => Classical.choose s.property
-  have hχ₀ (s : H) : ρ s.val x₀ = χ₀ s • x₀ := Classical.choose_spec s.property
+  obtain ⟨χ₀, hχ₀⟩ := Classical.axiomOfChoice (fun s : H => s.property)
   let χ : H →* k := {
     toFun := χ₀
     map_one' := monomial_scalar_eq hx₀ (by
@@ -141,11 +140,9 @@ theorem exists_induced_of_simple_monomial [IsIrreducible ρ] {J : Type*}
   let F : IndV H.subtype τ →ₗ[k] V := Coinvariants.lift R F₀ hR
   have hF (g : G) (a : k) : F (IndV.mk H.subtype τ g a) = ρ g⁻¹ (a • x₀) :=
     hF₀ g a
-  let ge (j : J) : G := Classical.choose (monomial_basis_orbit ρ b j₀ hmonomial j)
-  let c (j : J) : k := Classical.choose
-    (Classical.choose_spec (monomial_basis_orbit ρ b j₀ hmonomial j))
-  have hge (j : J) : c j ≠ 0 ∧ ρ (ge j) x₀ = c j • b j :=
-    Classical.choose_spec (Classical.choose_spec (monomial_basis_orbit ρ b j₀ hmonomial j))
+  obtain ⟨ge, hgeExists⟩ := Classical.axiomOfChoice (fun j : J =>
+    monomial_basis_orbit ρ b j₀ hmonomial j)
+  obtain ⟨c, hge⟩ := Classical.axiomOfChoice hgeExists
   let I : V →ₗ[k] IndV H.subtype τ := b.constr k
     (fun j => IndV.mk H.subtype τ (ge j)⁻¹ (c j)⁻¹)
   have hI (j : J) : I (b j) = IndV.mk H.subtype τ (ge j)⁻¹ (c j)⁻¹ :=

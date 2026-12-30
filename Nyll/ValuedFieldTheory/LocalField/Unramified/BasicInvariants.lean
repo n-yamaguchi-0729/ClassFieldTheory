@@ -50,7 +50,7 @@ theorem exponentialValueCoset_units_surjective
   unfold exponentialValueCoset
   apply congrArg QuotientAddGroup.mk
   apply Subtype.ext
-  simp [hvalue]
+  simp only [Units.val_mk0, hvalue, WithTop.untop₀_coe]
 
 /-- For a finite-dimensional valued extension, the actual quotient
 `w(Lˣ) / v(Kˣ)` is finite.
@@ -70,13 +70,10 @@ theorem exponentialValueGroupQuotient_finite_of_finiteDimensional
   have hsur : Function.Surjective
       (fun x : Lˣ ↦ exponentialValueCoset v w (x : L) x.ne_zero) :=
     exponentialValueCoset_units_surjective v w
-  let sigma : Q → Lˣ := fun q ↦ Classical.choose (hsur q)
-  let pi : Q → L := fun q ↦ (sigma q : L)
-  have hpi0 : ∀ q, pi q ≠ 0 := fun q ↦ (sigma q).ne_zero
-  have hpiClass : ∀ q,
-      exponentialValueCoset v w (pi q) (hpi0 q) = q := by
-    intro q
-    exact Classical.choose_spec (hsur q)
+  obtain ⟨σ, hσ⟩ := hsur.hasRightInverse
+  let pi : Q → L := fun q ↦ (σ q : L)
+  have hpi0 : ∀ q, pi q ≠ 0 := fun q ↦ (σ q).ne_zero
+  have hpiClass : ∀ q, exponentialValueCoset v w (pi q) (hpi0 q) = q := hσ
   have hpiInjective : Function.Injective
       (fun q ↦ exponentialValueCoset v w (pi q) (hpi0 q)) := by
     intro q r hqr
@@ -167,7 +164,7 @@ theorem residueBasisLifts_linearIndependent
     exact beta.linearIndependent
   let piOne : Unit → L := fun _ ↦ 1
   have hpiOne : DistinctExponentialValueCosetRepresentatives v w piOne := by
-    refine ⟨by intro; simp [piOne], ?_⟩
+    refine ⟨by intro; simp only [ne_eq, one_ne_zero, not_false_eq_true, piOne], ?_⟩
     intro a b hab
     exact (hab (Subsingleton.elim a b)).elim
   have hprod : LinearIndependent K
@@ -205,11 +202,8 @@ theorem residueExtension_finiteDimensional_of_finiteDimensional
   let : Algebra k ell := (IsLocalRing.ResidueField.map i).toAlgebra
   let J := Module.Free.ChooseBasisIndex k ell
   let beta : Basis J k ell := Module.Free.chooseBasis k ell
-  let omega : J → W := fun j ↦
-    Classical.choose (IsLocalRing.residue_surjective (beta j))
-  have homega : ∀ j, IsLocalRing.residue W (omega j) = beta j := by
-    intro j
-    exact Classical.choose_spec (IsLocalRing.residue_surjective (beta j))
+  obtain ⟨omega, homega⟩ := Classical.axiomOfChoice (fun j : J =>
+    IsLocalRing.residue_surjective (beta j))
   have hli : LinearIndependent K (fun j ↦ (omega j : L)) :=
     residueBasisLifts_linearIndependent v w hExt beta omega homega
   have hfiniteJ : Finite J := hli.finite

@@ -92,7 +92,7 @@ local instance : Fintype (Gal(L/K) →* Mˣ) := Fintype.ofFinite _
 actual global reciprocity, namely the original idele-class norm range. -/
 theorem ideleClassNorm_range_eq_iInf_characterKernels :
     (_root_.ideleClassNorm K L).range =
-      ⨅ χ : Gal(L/K) →* Mˣ, (abelianCharacterConductorialSubgroup K L χ).1 := by
+      ⨅ χ : Gal(L/K) →* Mˣ, (abelianCharacterConductorialSubgroup K L χ).val := by
   ext c
   constructor
   · intro hc
@@ -158,7 +158,7 @@ theorem abelianFullConductor_mem_infinitePart_iff_exists_character
 in the conductor of some one-dimensional character. -/
 theorem realRamified_iff_exists_characterConductor
     (v : RayClass.RealPlace K) :
-    ¬ v.1.IsUnramifiedIn L ↔
+    ¬ v.val.IsUnramifiedIn L ↔
       ∃ χ : Gal(L/K) →* Mˣ, v ∈ (abelianCharacterConductor K L χ).infinitePart :=
   (ClassFieldTheory.abelianFullConductor_mem_infinitePart_iff_realRamified
     (K := K) (L := L) v).symm.trans

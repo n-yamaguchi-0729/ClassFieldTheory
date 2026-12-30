@@ -73,7 +73,8 @@ theorem mem_kroneckerWeberRamifiedPrimes_iff
     Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨v, hv, rfl⟩
-    simpa using hv
+    rw [Equiv.symm_apply_apply]
+    exact hv
   · intro hp
     exact ⟨Rat.HeightOneSpectrum.primesEquiv.symm p, hp,
       Rat.HeightOneSpectrum.primesEquiv.apply_symm_apply p⟩
@@ -98,22 +99,22 @@ instances while retaining the actual embedding needed for the ramification
 estimate in the global argument. -/
 noncomputable def kroneckerWeberLocalCyclotomicEmbeddingProperty
     (p : Nat.Primes) (f n : ℕ) : Prop := by
-  letI : Fact p.1.Prime := ⟨p.2⟩
-  let w := kroneckerWeberPadicExtension (L := L) p.1
-  let vK := Rat.AbsoluteValue.padic p.1
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  letI : SMul ℚ w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  letI : Fact p.val.Prime := ⟨p.property⟩
+  let w := kroneckerWeberPadicExtension (L := L) p.val
+  let vK := Rat.AbsoluteValue.padic p.val
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  letI : SMul ℚ w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI hE : Field E := inferInstance
   letI hBaseE : Algebra vK.Completion E := inferInstance
-  let e := padicAbsoluteValueCompletionRingEquiv p.1
-  letI hQpE : Algebra ℚ_[p.1] E :=
-    @transportedAlgebraAlongRingEquiv vK.Completion ℚ_[p.1] E _ _
+  let e := padicAbsoluteValueCompletionRingEquiv p.val
+  letI hQpE : Algebra ℚ_[p.val] E :=
+    @transportedAlgebraAlongRingEquiv vK.Completion ℚ_[p.val] E _ _
       (@CommRing.toCommSemiring E hE.toCommRing) hBaseE e
   exact Nonempty
-    (E →ₐ[ℚ_[p.1]]
-      CyclotomicField ((p.1 ^ f - 1) * p.1 ^ n) ℚ_[p.1])
+    (E →ₐ[ℚ_[p.val]]
+      CyclotomicField ((p.val ^ f - 1) * p.val ^ n) ℚ_[p.val])
 
 /-- The synchronized local data chosen from structured local
 Kronecker--Weber.  In particular, the ramification exponent below and the
@@ -136,9 +137,9 @@ include L hNF hLab in
 noncomputable def kroneckerWeberLocalCyclotomicData
     (p : Nat.Primes) :
     KroneckerWeberLocalCyclotomicData (L := L) p := by
-  letI : Fact p.1.Prime := ⟨p.2⟩
-  let w := kroneckerWeberPadicExtension (L := L) p.1
-  have h := globalPadicLocalization_structuredCyclotomicEmbedding p.1 L w
+  letI : Fact p.val.Prime := ⟨p.property⟩
+  let w := kroneckerWeberPadicExtension (L := L) p.val
+  have h := globalPadicLocalization_structuredCyclotomicEmbedding p.val L w
   dsimp only
     [globalPadicLocalizationStructuredCyclotomicEmbeddingProperty] at h
   let f := Classical.choose h
@@ -186,14 +187,14 @@ include L hNF hLab in
 support. -/
 noncomputable def kroneckerWeberConductorCandidate : ℕ :=
   ∏ p ∈ kroneckerWeberRamifiedPrimes (L := L),
-    p.1 ^ kroneckerWeberLocalRamificationExponent (L := L) p
+    p.val ^ kroneckerWeberLocalRamificationExponent (L := L) p
 
 include L hNF hLab in
 /-- The part of the conductor candidate supported away from `p`. -/
 noncomputable def kroneckerWeberConductorCoprimePart
     (p : Nat.Primes) : ℕ :=
   ∏ q ∈ (kroneckerWeberRamifiedPrimes (L := L)).erase p,
-    q.1 ^ kroneckerWeberLocalRamificationExponent (L := L) q
+    q.val ^ kroneckerWeberLocalRamificationExponent (L := L) q
 
 include L hNF in
 /-- At a ramified prime `p`, the conductor candidate splits into its chosen
@@ -202,7 +203,7 @@ theorem kroneckerWeberConductorCandidate_eq_primePower_mul_coprimePart
     (p : Nat.Primes)
     (hp : p ∈ kroneckerWeberRamifiedPrimes (L := L)) :
     kroneckerWeberConductorCandidate (L := L) =
-      p.1 ^ kroneckerWeberLocalRamificationExponent (L := L) p *
+      p.val ^ kroneckerWeberLocalRamificationExponent (L := L) p *
         kroneckerWeberConductorCoprimePart (L := L) p := by
   classical
   rw [kroneckerWeberConductorCandidate,
@@ -215,14 +216,14 @@ input which makes it part of the unramified factor in the local cyclotomic
 field used in the global construction. -/
 theorem kroneckerWeberConductorCoprimePart_coprime
     (p : Nat.Primes) :
-    Nat.Coprime p.1
+    Nat.Coprime p.val
       (kroneckerWeberConductorCoprimePart (L := L) p) := by
   classical
   rw [kroneckerWeberConductorCoprimePart,
     Nat.coprime_prod_right_iff]
   intro q hq
   apply Nat.Coprime.pow_right
-  exact (Nat.coprime_primes p.2 q.2).2
+  exact (Nat.coprime_primes p.property q.property).2
     (Subtype.coe_ne_coe.mpr
       (Ne.symm (Finset.ne_of_mem_erase hq)))
 
@@ -233,7 +234,7 @@ theorem kroneckerWeberConductorCandidate_pos :
   classical
   apply Finset.prod_pos
   intro p hp
-  exact pow_pos p.2.pos
+  exact pow_pos p.property.pos
     (kroneckerWeberLocalRamificationExponent (L := L) p)
 
 end GlobalConductorCandidate

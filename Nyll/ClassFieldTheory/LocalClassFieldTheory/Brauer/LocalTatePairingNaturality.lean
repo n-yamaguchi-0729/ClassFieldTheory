@@ -267,28 +267,28 @@ private theorem cup_connectingZero
     intro s
     apply ContinuousMap.ext
     intro t'
-    have hb₀ := congrArg (fun z : (homogeneousCochains C).X 0 => z.1 r) hb
-    change S.g (b.1 r) = ((homogeneousCochains C).iCycles 0 x₀).1 r at hb₀
-    have hw₁ := congrArg (fun z : (homogeneousCochains B).X 1 => z.1 r s) hw
-    change S.f (((homogeneousCochains A).iCycles 1 w).1 r s) =
-      ((homogeneousCochains B).d 0 1 b).1 r s at hw₁
-    have hd₁ := congrArg (fun z : (homogeneousCochains DA).X 1 => z.1 s t') hd
-    change discreteLinearDualPullback Y S.f (d.1 s t') =
-      ((homogeneousCochains DA).iCycles 1 y₀).1 s t' at hd₁
-    have ht₂ := congrArg (fun z : (homogeneousCochains DB).X 2 => z.1 r s t') ht
-    change discreteLinearDualPullback Y S.g (((homogeneousCochains DC).iCycles 2 t).1 r s t') =
-      ((homogeneousCochains DB).d 1 2 d).1 r s t' at ht₂
+    have hb₀ := congrArg (fun z : (homogeneousCochains C).X 0 => z.val r) hb
+    change S.g (b.val r) = ((homogeneousCochains C).iCycles 0 x₀).val r at hb₀
+    have hw₁ := congrArg (fun z : (homogeneousCochains B).X 1 => z.val r s) hw
+    change S.f (((homogeneousCochains A).iCycles 1 w).val r s) =
+      ((homogeneousCochains B).d 0 1 b).val r s at hw₁
+    have hd₁ := congrArg (fun z : (homogeneousCochains DA).X 1 => z.val s t') hd
+    change discreteLinearDualPullback Y S.f (d.val s t') =
+      ((homogeneousCochains DA).iCycles 1 y₀).val s t' at hd₁
+    have ht₂ := congrArg (fun z : (homogeneousCochains DB).X 2 => z.val r s t') ht
+    change discreteLinearDualPullback Y S.g (((homogeneousCochains DC).iCycles 2 t).val r s t') =
+      ((homogeneousCochains DB).d 1 2 d).val r s t' at ht₂
     have hq := d_cupZeroOneCochain_apply (discreteLinearDualIntEvaluation B Y)
       (discreteLinearDualIntEvaluation_continuous B Y)
       (discreteLinearDualIntEvaluation_equivariant B Y) b d r s t'
     change ((homogeneousCochains Y).d 1 2
       (cupZeroOneCochain (discreteLinearDualIntEvaluation B Y)
         (discreteLinearDualIntEvaluation_continuous B Y)
-        (discreteLinearDualIntEvaluation_equivariant B Y) b d)).1 r s t' = _
+        (discreteLinearDualIntEvaluation_equivariant B Y) b d)).val r s t' = _
     rw [hq, ← hw₁, ← ht₂]
     let j := ((homogeneousCochains Y).iCycles 2).hom
-    have hsum : (j (u + v)).1 r s t' = (j u).1 r s t' + (j v).1 r s t' :=
-      congrArg (fun z : (homogeneousCochains Y).X 2 => z.1 r s t') (map_add j u v)
+    have hsum : (j (u + v)).val r s t' = (j u).val r s t' + (j v).val r s t' :=
+      congrArg (fun z : (homogeneousCochains Y).X 2 => z.val r s t') (map_add j u v)
     rw [hsum]
     rw [show u = cupOneOneCocycle (discreteLinearDualIntEvaluation A Y)
       (discreteLinearDualIntEvaluation_continuous A Y)
@@ -355,28 +355,28 @@ private theorem cup_connectingOne
     intro s
     apply ContinuousMap.ext
     intro t'
-    have hb₁ := congrArg (fun z : (homogeneousCochains C).X 1 => z.1 r s) hb
-    change S.g (b.1 r s) = ((homogeneousCochains C).iCycles 1 x₀).1 r s at hb₁
-    have hw₂ := congrArg (fun z : (homogeneousCochains B).X 2 => z.1 r s t') hw
-    change S.f (((homogeneousCochains A).iCycles 2 w).1 r s t') =
-      ((homogeneousCochains B).d 1 2 b).1 r s t' at hw₂
-    have hd₀ := congrArg (fun z : (homogeneousCochains DA).X 0 => z.1 t') hd
-    change discreteLinearDualPullback Y S.f (d.1 t') =
-      ((homogeneousCochains DA).iCycles 0 y₀).1 t' at hd₀
-    have ht₁ := congrArg (fun z : (homogeneousCochains DB).X 1 => z.1 s t') ht
-    change discreteLinearDualPullback Y S.g (((homogeneousCochains DC).iCycles 1 t).1 s t') =
-      ((homogeneousCochains DB).d 0 1 d).1 s t' at ht₁
+    have hb₁ := congrArg (fun z : (homogeneousCochains C).X 1 => z.val r s) hb
+    change S.g (b.val r s) = ((homogeneousCochains C).iCycles 1 x₀).val r s at hb₁
+    have hw₂ := congrArg (fun z : (homogeneousCochains B).X 2 => z.val r s t') hw
+    change S.f (((homogeneousCochains A).iCycles 2 w).val r s t') =
+      ((homogeneousCochains B).d 1 2 b).val r s t' at hw₂
+    have hd₀ := congrArg (fun z : (homogeneousCochains DA).X 0 => z.val t') hd
+    change discreteLinearDualPullback Y S.f (d.val t') =
+      ((homogeneousCochains DA).iCycles 0 y₀).val t' at hd₀
+    have ht₁ := congrArg (fun z : (homogeneousCochains DB).X 1 => z.val s t') ht
+    change discreteLinearDualPullback Y S.g (((homogeneousCochains DC).iCycles 1 t).val s t') =
+      ((homogeneousCochains DB).d 0 1 d).val s t' at ht₁
     have hq := d_cupOneZeroCochain_apply (discreteLinearDualIntEvaluation B Y)
       (discreteLinearDualIntEvaluation_continuous B Y)
       (discreteLinearDualIntEvaluation_equivariant B Y) b d r s t'
     change ((homogeneousCochains Y).d 1 2
       (cupOneZeroCochain (discreteLinearDualIntEvaluation B Y)
         (discreteLinearDualIntEvaluation_continuous B Y)
-        (discreteLinearDualIntEvaluation_equivariant B Y) b d)).1 r s t' = _
+        (discreteLinearDualIntEvaluation_equivariant B Y) b d)).val r s t' = _
     rw [hq, ← hw₂, ← ht₁]
     let j := ((homogeneousCochains Y).iCycles 2).hom
-    have hsum : (j (u - v)).1 r s t' = (j u).1 r s t' - (j v).1 r s t' :=
-      congrArg (fun z : (homogeneousCochains Y).X 2 => z.1 r s t') (map_sub j u v)
+    have hsum : (j (u - v)).val r s t' = (j u).val r s t' - (j v).val r s t' :=
+      congrArg (fun z : (homogeneousCochains Y).X 2 => z.val r s t') (map_sub j u v)
     rw [hsum]
     rw [show v = cupOneOneCocycle (discreteLinearDualIntEvaluation C Y)
       (discreteLinearDualIntEvaluation_continuous C Y)

@@ -2,15 +2,6 @@
 Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
-
-The separating-parameter scalar transfer is supplied by
-Nyll/AlgebraicCurves/FunctionFields/Rational/SeparatingRationalPresentation.lean,
-extracted from the following source, originally Copyright 2026 Anthropic, PBC, Apache 2.0:
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/P2M/Sol/S_AlgebraicCurve_stichtenothGenusExists_of_isCurveOver.lean
-Upstream NOTICE:
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/NOTICE
-Upstream per-file ATTRIBUTION:
-https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b34692b16c70f699536de0d8e75b9a3e9ef/ATTRIBUTION.md
 -/
 
 module
@@ -93,7 +84,7 @@ theorem exists_sub_le_away (a : AdeleRing k K) (D : Divisor k K) (v₀ : Place k
     D.support.eventually_cofinite_notMem.mono fun v hv => Finsupp.notMem_support_iff.mp hv
   have hgood : ∀ᶠ v : Place k K in Filter.cofinite,
       v.adicValuation (α v) ≤ WithZero.exp (D v) := by
-    apply (a.2.and hD).mono
+    apply (a.property.and hD).mono
     intro v hv
     have hav : Valued.v (a v) ≤ 1 := hv.1
     have herror : Valued.v (a v - algebraMap K v.adicCompletion (α v)) ≤ 1 := by
@@ -145,7 +136,7 @@ theorem exists_approx_integral_away (S : Finset (Place k K))
   have ha_apply (v : Place k K) : a v = if v ∈ S then x v else 0 := rfl
   have hD : ∀ v : Place k K, D v = if v ∈ S then n v else 0 := by
     intro v
-    simp only [D, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
+    simp only [D, sum_apply, Finsupp.single_apply, Finset.sum_ite_eq]
   obtain ⟨f, hf⟩ := exists_sub_le_away a D v₀
   refine ⟨f, ?_, ?_⟩
   · intro v hv

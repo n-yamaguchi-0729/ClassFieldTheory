@@ -37,17 +37,17 @@ variable {k K E : Type*} [Field k] [Field K] [Field E]
 upper place is fixed by the entire Galois group. -/
 theorem decompositionGroup_cyclicFixedField_eq_top (W : Place k E)
     (τ : decompositionGroup (K := K) W) :
-    let _ : IsScalarTower k (IntermediateField.fixedField (Subgroup.zpowers τ.1)) E :=
-      IsScalarTower.to₁₃₄ k K (IntermediateField.fixedField (Subgroup.zpowers τ.1)) E
-    decompositionGroup (K := IntermediateField.fixedField (Subgroup.zpowers τ.1)) W = ⊤ := by
+    let _ : IsScalarTower k (IntermediateField.fixedField (Subgroup.zpowers τ.val)) E :=
+      IsScalarTower.to₁₃₄ k K (IntermediateField.fixedField (Subgroup.zpowers τ.val)) E
+    decompositionGroup (K := IntermediateField.fixedField (Subgroup.zpowers τ.val)) W = ⊤ := by
   intro hkFE
-  let H : Subgroup Gal(E/K) := Subgroup.zpowers τ.1
+  let H : Subgroup Gal(E/K) := Subgroup.zpowers τ.val
   let F : IntermediateField K E := IntermediateField.fixedField H
-  have hH : H ≤ decompositionGroup (K := K) W := Subgroup.zpowers_le.mpr τ.2
+  have hH : H ≤ decompositionGroup (K := K) W := Subgroup.zpowers_le.mpr τ.property
   apply top_unique
   intro ρ _
   have hρ : ρ.restrictScalars K ∈ F.fixingSubgroup :=
-    ((IntermediateField.fixingSubgroupEquiv F).symm ρ).2
+    ((IntermediateField.fixingSubgroupEquiv F).symm ρ).property
   rw [IntermediateField.fixingSubgroup_fixedField] at hρ
   exact hH hρ
 

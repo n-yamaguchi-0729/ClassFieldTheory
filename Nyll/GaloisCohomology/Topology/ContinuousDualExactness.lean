@@ -88,7 +88,7 @@ theorem exists_addHom_zmod_extension {A B : Type u} [AddCommGroup A] [AddCommGro
     (hn : ∀ b : B, n • b = 0) (l : A →+ ZMod n) :
     ∃ m : B →+ ZMod n, m.comp f = l := by
   let j : ZMod n →+ UnitAddCircle := ZMod.toAddCircle
-  obtain ⟨β, hβ⟩ := (Module.Baer.of_divisible UnitAddCircle).extension_property_addMonoidHom
+  obtain ⟨β, hβ⟩ := (Module.Baer.of_isDivisibleBy UnitAddCircle).extension_property_addMonoidHom
     f hf (j.comp l)
   have hβn (b : B) : n • β b = 0 := by
     rw [← map_nsmul, hn, map_zero]

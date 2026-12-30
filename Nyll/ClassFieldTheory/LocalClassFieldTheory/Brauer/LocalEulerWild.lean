@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -134,7 +134,7 @@ private theorem restrictedCoefficientPerm_locallyConstant
   have hc : Continuous (fun g : N => fun x : A => A.ρ g.val x) := by
     apply continuous_pi
     intro x
-    exact hA.comp (continuous_subtype_val.prodMk continuous_const)
+    exact hA.comp (continuous_subtypeVal.prodMk continuous_const)
   have hl := (IsLocallyConstant.iff_continuous _).mpr hc
   apply (IsLocallyConstant.iff_exists_open _).mpr
   intro g

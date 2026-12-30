@@ -41,7 +41,7 @@ theorem finiteAbelianLocalExistence_orderIso
   ∃ e : FiniteAbelianLocalExtension K ≃o
         (OpenFiniteIndexSubgroup K)ᵒᵈ,
       ∀ E : FiniteAbelianLocalExtension K,
-        (OrderDual.ofDual (e E)).1.toSubgroup = E.normSubgroup := by
+        (OrderDual.ofDual (e E)).val.toSubgroup = E.normSubgroup := by
   exact ⟨LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso K,
     LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply K⟩
 
@@ -51,10 +51,10 @@ theorem finiteAbelianLocalExistence_orderIso_artinKernel
     (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K] (E : FiniteAbelianLocalExtension K) :
     (OrderDual.ofDual
-      (LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso K E)).1 =
-        (LocalClassFieldTheory.abelianLocalArtinMap K E.1).toMonoidHom.ker :=
+      (LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso K E)).val =
+        (LocalClassFieldTheory.abelianLocalArtinMap K E.val).toMonoidHom.ker :=
   (LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso_apply K E).trans
-    (LocalClassFieldTheory.abelianLocalArtinMap_ker K E.1).symm
+    (LocalClassFieldTheory.abelianLocalArtinMap_ker K E.val).symm
 
 /-- The field selected by the same order isomorphism has Artin kernel
 exactly the original open finite-index subgroup. -/
@@ -63,10 +63,10 @@ theorem finiteAbelianLocalExistence_orderIso_symm_artinKernel
     [IsNonarchimedeanLocalField K] (H : OpenFiniteIndexSubgroup K) :
     let E := (LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso K).symm
       (OrderDual.toDual H)
-    (LocalClassFieldTheory.abelianLocalArtinMap K E.1).toMonoidHom.ker = H.1 := by
+    (LocalClassFieldTheory.abelianLocalArtinMap K E.val).toMonoidHom.ker = H.val := by
   intro E
   rw [← finiteAbelianLocalExistence_orderIso_artinKernel K E]
-  exact congrArg (fun J : (OpenFiniteIndexSubgroup K)ᵒᵈ => (OrderDual.ofDual J).1.toSubgroup)
+  exact congrArg (fun J : (OpenFiniteIndexSubgroup K)ᵒᵈ => (OrderDual.ofDual J).val.toSubgroup)
     ((LocalFieldTheory.shrinkFiniteAbelianFieldNormSubgroupOrderIso K).apply_symm_apply
       (OrderDual.toDual H))
 

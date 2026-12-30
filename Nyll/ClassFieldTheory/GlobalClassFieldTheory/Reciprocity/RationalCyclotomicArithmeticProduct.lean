@@ -36,8 +36,7 @@ noncomputable section
 namespace GlobalClassFieldTheory
 namespace Reciprocity
 
-local instance (q : Nat.Primes) : Fact q.1.Prime :=
-  ⟨q.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 local instance (m : ℕ+) : NeZero (m : ℕ) :=
   ⟨m.ne_zero⟩
@@ -92,7 +91,7 @@ uniformizer, whose logarithmic value is `-1`, maps to `q`. -/
 theorem
     galEquivZMod_arithmeticChosenFinitePlaceArtinMonoidHom_of_not_dvd
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ))
+    (hq : ¬ q.val ∣ (m : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ) :
     IsCyclotomicExtension.Rat.galEquivZMod
         (m : ℕ)
@@ -100,8 +99,8 @@ theorem
         (arithmeticChosenFinitePlaceArtinMonoidHom
           ℚ (KummerTheory.rationalCyclotomicLevel m)
           (RayClass.rationalPrime q) x) =
-      (ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq)) ^
+      (ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq)) ^
         (-
           LocalFieldTheory.IsNonarchimedeanLocalField.valuationMap
             (HeightOneSpectrum.adicAbv ℚ
@@ -121,7 +120,7 @@ of arithmetic Frobenius. -/
 theorem
     galEquivZMod_arithmeticChosenFinitePlaceArtinMonoidHom_principal_of_not_dvd
     (m : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (m : ℕ)) (x : ℚˣ) :
+    (hq : ¬ q.val ∣ (m : ℕ)) (x : ℚˣ) :
     IsCyclotomicExtension.Rat.galEquivZMod
         (m : ℕ)
         (KummerTheory.rationalCyclotomicLevel m)
@@ -131,9 +130,9 @@ theorem
           (IdeleGroup.finiteComponent
             (RayClass.rationalPrime q)
             (IdeleGroup.principalIdele ℚ x))) =
-      (ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr hq)) ^
-          padicValRat q.1 (x : ℚ) := by
+      (ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr hq)) ^
+          padicValRat q.val (x : ℚ) := by
   rw [arithmeticChosenFinitePlaceArtinMonoidHom_apply,
     map_inv,
     galEquivZMod_chosenFinitePlaceArtinMonoidHom_principal_of_not_dvd
@@ -147,7 +146,7 @@ principal idèle at the prime `q`. -/
 noncomputable def
     rationalCyclotomicArithmeticPrincipalFinitePlaceCharacter
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) (q : Nat.Primes) :
-    (ZMod (p.1 ^ k))ˣ :=
+    (ZMod (p.val ^ k))ˣ :=
   (rationalCyclotomicPrincipalFinitePlaceCharacter p k x q)⁻¹
 
 /-- Arithmetic and geometric finite-place characters differ exactly
@@ -204,10 +203,10 @@ theorem
     (k : ℕ) (x : ℚˣ) :
     rationalCyclotomicArithmeticPrincipalFinitePlaceCharacter
         p k x q =
-      (ZMod.unitOfCoprime q.1
-        (q.2.coprime_iff_not_dvd.mpr
+      (ZMod.unitOfCoprime q.val
+        (q.property.coprime_iff_not_dvd.mpr
           (rationalPrime_not_dvd_pow_of_ne q p hqp k))) ^
-        padicValRat q.1 (x : ℚ) := by
+        padicValRat q.val (x : ℚ) := by
   rw [
     rationalCyclotomicArithmeticPrincipalFinitePlaceCharacter_eq_inv,
     rationalCyclotomicPrincipalFinitePlaceCharacter_of_ne p q hqp k x,
@@ -243,64 +242,64 @@ private theorem
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) :
     (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (arithmeticChosenFinitePlaceArtinMonoidHom
             ℚ
             (KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x)))) =
       (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (chosenFinitePlaceArtinMonoidHom
             (K := ℚ)
             (L :=
               KummerTheory.rationalCyclotomicLevel
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x))))⁻¹ := by
   calc
     (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (arithmeticChosenFinitePlaceArtinMonoidHom
             ℚ
             (KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x)))) =
         ∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
           (IsCyclotomicExtension.Rat.galEquivZMod
-            (p.1 ^ k)
+            (p.val ^ k)
             (KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             (hK :=
               KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             (chosenFinitePlaceArtinMonoidHom
               (K := ℚ)
               (L :=
                 KummerTheory.rationalCyclotomicLevel
-                  ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                  ⟨p.val ^ k, pow_pos p.property.pos k⟩)
               v
               (IdeleGroup.finiteComponent v
                 (IdeleGroup.principalIdele ℚ x))))⁻¹ := by
@@ -308,23 +307,23 @@ private theorem
       intro v
       exact
         galEquivZMod_arithmeticChosenFinitePlaceArtinMonoidHom_eq_inv
-          ⟨p.1 ^ k, pow_pos p.2.pos k⟩ v
+          ⟨p.val ^ k, pow_pos p.property.pos k⟩ v
           (IdeleGroup.finiteComponent v
             (IdeleGroup.principalIdele ℚ x))
     _ =
         (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
           IsCyclotomicExtension.Rat.galEquivZMod
-            (p.1 ^ k)
+            (p.val ^ k)
             (KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             (hK :=
               KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-                ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             (chosenFinitePlaceArtinMonoidHom
               (K := ℚ)
               (L :=
                 KummerTheory.rationalCyclotomicLevel
-                  ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+                  ⟨p.val ^ k, pow_pos p.property.pos k⟩)
               v
               (IdeleGroup.finiteComponent v
                 (IdeleGroup.principalIdele ℚ x))))⁻¹ := by
@@ -378,16 +377,16 @@ theorem
     (p : Nat.Primes) (k : ℕ) (x : ℚˣ) :
     (∏ᶠ v : HeightOneSpectrum (𝓞 ℚ),
         IsCyclotomicExtension.Rat.galEquivZMod
-          (p.1 ^ k)
+          (p.val ^ k)
           (KummerTheory.rationalCyclotomicLevel
-            ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+            ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (hK :=
             KummerTheory.rationalCyclotomicLevel_isCyclotomicExtension
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
           (arithmeticChosenFinitePlaceArtinMonoidHom
             ℚ
             (KummerTheory.rationalCyclotomicLevel
-              ⟨p.1 ^ k, pow_pos p.2.pos k⟩)
+              ⟨p.val ^ k, pow_pos p.property.pos k⟩)
             v
             (IdeleGroup.finiteComponent v
               (IdeleGroup.principalIdele ℚ x)))) =

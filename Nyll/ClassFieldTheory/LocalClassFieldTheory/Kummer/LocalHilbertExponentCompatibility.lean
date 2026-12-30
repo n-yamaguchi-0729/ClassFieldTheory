@@ -42,8 +42,8 @@ theorem localHilbertSymbol_exponentCompatibility
     (hmuM : (primitiveRoots (m : ℕ) K).Nonempty)
     (hmuN : (primitiveRoots (n : ℕ) K).Nonempty)
     (hmn : (m : ℕ) ∣ (n : ℕ)) (a b : Kˣ) :
-    (localHilbertSymbol K m hmK hmuM a b).1 =
-      (localHilbertSymbol K n hnK hmuN a b).1 ^ ((n : ℕ) / (m : ℕ)) := by
+    (localHilbertSymbol K m hmK hmuM a b).val =
+      (localHilbertSymbol K n hnK hmuN a b).val ^ ((n : ℕ) / (m : ℕ)) := by
   obtain ⟨q, hq⟩ := hmn
   have hqm : q * (m : ℕ) = (n : ℕ) := by
     rw [mul_comm, ← hq]
@@ -108,28 +108,28 @@ theorem localHilbertSymbol_exponentCompatibility
     rw [map_pow, div_pow]
   have hmval :
       Units.map (algebraMap K Em).toMonoidHom
-          (localHilbertSymbol K m hmK hmuM a b).1 =
+          (localHilbertSymbol K m hmK hmuM a b).val =
         KummerTheory.rootQuotient (K := K) (L := Em) βm σm := by
     have h := congrArg Subtype.val
       (localHilbertSymbol_map_eq_rootQuotient K m hmK hmuM a b)
     change Units.map (algebraMap K Em).toMonoidHom
-        (localHilbertSymbol K m hmK hmuM a b).1 =
+        (localHilbertSymbol K m hmK hmuM a b).val =
       KummerTheory.rootQuotient (K := K) (L := Em) βm σm at h
     exact h
   have hnval :
       Units.map (algebraMap K En).toMonoidHom
-          (localHilbertSymbol K n hnK hmuN a b).1 =
+          (localHilbertSymbol K n hnK hmuN a b).val =
         KummerTheory.rootQuotient (K := K) (L := En) βn σn := by
     have h := congrArg Subtype.val
       (localHilbertSymbol_map_eq_rootQuotient K n hnK hmuN a b)
     change Units.map (algebraMap K En).toMonoidHom
-        (localHilbertSymbol K n hnK hmuN a b).1 =
+        (localHilbertSymbol K n hnK hmuN a b).val =
       KummerTheory.rootQuotient (K := K) (L := En) βn σn at h
     exact h
   apply Units.map_injective (algebraMap K En).injective
   calc
     Units.map (algebraMap K En).toMonoidHom
-        (localHilbertSymbol K m hmK hmuM a b).1 =
+        (localHilbertSymbol K m hmK hmuM a b).val =
       Units.map (IntermediateField.inclusion hEF).toMonoidHom
         (KummerTheory.rootQuotient (K := K) (L := Em) βm σm) := by
           rw [← hmval]
@@ -142,7 +142,7 @@ theorem localHilbertSymbol_exponentCompatibility
     _ = KummerTheory.rootQuotient (K := K) (L := En) (βn ^ q) σn := hrootEq
     _ = (KummerTheory.rootQuotient (K := K) (L := En) βn σn) ^ q := hrootPow
     _ = Units.map (algebraMap K En).toMonoidHom
-          ((localHilbertSymbol K n hnK hmuN a b).1 ^ q) := by
+          ((localHilbertSymbol K n hnK hmuN a b).val ^ q) := by
       rw [← hnval, ← map_pow]
 
 end LocalClassFieldTheory.Kummer

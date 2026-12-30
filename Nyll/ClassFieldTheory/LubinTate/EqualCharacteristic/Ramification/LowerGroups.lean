@@ -234,7 +234,7 @@ theorem mem_equalCharacteristicLubinTateRealLowerRamificationGroup_nat_iff_param
   · constructor
     · exact fun _ => Or.inl hsigma
     · intro _
-      simp [sigma, hsigma]
+      simp only [hsigma, one_mem, sigma]
   · rw [
       mem_equalCharacteristicLubinTateRealLowerRamificationGroup_nat_iff_parameterPower_of_ne_one
         F n i sigma a ha hsigma]
@@ -252,20 +252,9 @@ private theorem equalCharacteristicLubinTateOneUnitParameterSeries
     equalCharacteristicLubinTateUnitParameterSeries F n
         (equalCharacteristicLubinTateOneUnitParameter F n) = 1 := by
   ext i
-  cases i with
-  | zero =>
-      simp [equalCharacteristicLubinTateOneUnitParameter,
-        equalCharacteristicLubinTateUnitParameterOfCoefficients]
-  | succ i =>
-      by_cases hi : i < n
-      · let j : Fin n := ⟨i, hi⟩
-        simpa [j, equalCharacteristicLubinTateOneUnitParameter,
-            equalCharacteristicLubinTateUnitParameterOfCoefficients] using
-          equalCharacteristicLubinTateUnitParameterSeries_coeff_succ
-            F n (equalCharacteristicLubinTateOneUnitParameter F n) j
-      · simp [equalCharacteristicLubinTateUnitParameterSeries,
-          equalCharacteristicLubinTateOneUnitParameter,
-          equalCharacteristicLubinTateUnitParameterOfCoefficients]
+  rw [equalCharacteristicLubinTateUnitParameterSeries, PowerSeries.coeff_mk,
+    PowerSeries.coeff_one]
+  split_ifs <;> rfl
 
 @[simp]
 private theorem equalCharacteristicLubinTateOneUnitParameterToGal
@@ -294,7 +283,7 @@ private theorem equalCharacteristicLubinTateOneUnitParameterToGal
     equalCharacteristicLubinTateUnitParameterSeries_sub_one_ne_zero_of_sigma_ne_one
       F n sigma a ha hsigma
   apply hne
-  simp [a, equalCharacteristicLubinTateOneUnitParameterSeries]
+  simp only [equalCharacteristicLubinTateOneUnitParameterSeries, sub_self, a]
 
 private theorem equalCharacteristicLubinTateUnitParameterToGal_eq_one_iff
     (F : LocalField.{u, v} K₀)
@@ -362,7 +351,8 @@ theorem mem_equalCharacteristicLubinTateRealLowerRamificationGroup_pow_sub_one_i
         (equalCharacteristicLubinTateUnitParameterToGal_eq_one_iff
           F n a).mp hsigma
       subst a
-      simp [u, equalCharacteristicLubinTateOneUnitParameterSeries]
+      simp only [equalCharacteristicLubinTateOneUnitParameterSeries, sub_self, map_zero,
+        implies_true, u]
     · intro j hj
       have hpowNat : q ^ k ≤ q ^ u.order.toNat := by
         exact_mod_cast hpow
@@ -472,8 +462,7 @@ private theorem equalCharacteristicLubinTateTailIndex_offset
     equalCharacteristicLubinTateTailIndex n k hk hkn
         (equalCharacteristicLubinTateTailOffset n k hk hkn i hi) = i := by
   apply Fin.ext
-  simp [equalCharacteristicLubinTateTailIndex,
-    equalCharacteristicLubinTateTailOffset]
+  simp only [equalCharacteristicLubinTateTailIndex, equalCharacteristicLubinTateTailOffset]
   omega
 
 private theorem equalCharacteristicLubinTateTailOffset_index
@@ -482,11 +471,10 @@ private theorem equalCharacteristicLubinTateTailOffset_index
     equalCharacteristicLubinTateTailOffset n k hk hkn
         (equalCharacteristicLubinTateTailIndex n k hk hkn j)
         (by
-          simp [equalCharacteristicLubinTateTailIndex]
+          simp only [equalCharacteristicLubinTateTailIndex]
           omega) = j := by
   apply Fin.ext
-  simp [equalCharacteristicLubinTateTailIndex,
-    equalCharacteristicLubinTateTailOffset]
+  simp only [equalCharacteristicLubinTateTailOffset, equalCharacteristicLubinTateTailIndex]
   omega
 
 private def equalCharacteristicLubinTateUnitParameterVanishesBeforeEquiv
@@ -497,7 +485,7 @@ private def equalCharacteristicLubinTateUnitParameterVanishesBeforeEquiv
         F n k a} ≃
       (Fin (n + 1 - k) → F.residueField) where
   toFun a j :=
-    a.1.higherCoeff
+    a.val.higherCoeff
       (equalCharacteristicLubinTateTailIndex n k hk hkn j)
   invFun g :=
     ⟨equalCharacteristicLubinTateUnitParameterOfCoefficients F n 1
@@ -510,36 +498,36 @@ private def equalCharacteristicLubinTateUnitParameterVanishesBeforeEquiv
         constructor
         · rfl
         · intro i hi
-          simp [equalCharacteristicLubinTateUnitParameterOfCoefficients,
-            not_le.mpr hi]⟩
+          simp only [equalCharacteristicLubinTateUnitParameterOfCoefficients, not_le.mpr hi,
+            ↓reduceDIte]⟩
   left_inv a := by
     apply Subtype.ext
     apply equalCharacteristicLubinTateUnitParameter_ext F n
-    · change 1 = a.1.constantUnit
-      exact a.2.1.symm
+    · change 1 = a.val.constantUnit
+      exact a.property.1.symm
     · funext i
       by_cases hi : k ≤ i.val + 1
       · change
           (if h : k ≤ i.val + 1 then
-              a.1.higherCoeff
+              a.val.higherCoeff
                 (equalCharacteristicLubinTateTailIndex n k hk hkn
                   (equalCharacteristicLubinTateTailOffset
                     n k hk hkn i h))
             else 0) =
-            a.1.higherCoeff i
+            a.val.higherCoeff i
         rw [dite_eq_left hi,
           equalCharacteristicLubinTateTailIndex_offset
             n k hk hkn i]
       · change
           (if h : k ≤ i.val + 1 then
-              a.1.higherCoeff
+              a.val.higherCoeff
                 (equalCharacteristicLubinTateTailIndex n k hk hkn
                   (equalCharacteristicLubinTateTailOffset
                     n k hk hkn i h))
             else 0) =
-            a.1.higherCoeff i
+            a.val.higherCoeff i
         rw [dite_eq_right hi]
-        exact (a.2.2 i (Nat.lt_of_not_ge hi)).symm
+        exact (a.property.2 i (Nat.lt_of_not_ge hi)).symm
   right_inv g := by
     funext j
     change
@@ -555,7 +543,7 @@ private def equalCharacteristicLubinTateUnitParameterVanishesBeforeEquiv
         k ≤
           (equalCharacteristicLubinTateTailIndex
             n k hk hkn j).val + 1 := by
-      simp [equalCharacteristicLubinTateTailIndex]
+      simp only [equalCharacteristicLubinTateTailIndex]
       omega
     rw [dite_eq_left hi,
       equalCharacteristicLubinTateTailOffset_index n k hk hkn j]
@@ -585,7 +573,7 @@ private noncomputable def
           F n k a} where
   toFun sigma := by
     let e := equalCharacteristicLubinTateUnitParameterEquivGal F n
-    let a := e.symm sigma.1
+    let a := e.symm sigma.val
     refine ⟨a, ?_⟩
     apply
       (equalCharacteristicLubinTateUnitParameter_coeff_zero_iff_vanishesBefore
@@ -593,32 +581,32 @@ private noncomputable def
     apply
       (mem_equalCharacteristicLubinTateRealLowerRamificationGroup_pow_sub_one_iff_coeff_zero
         F n k a).mp
-    change e (e.symm sigma.1) ∈
+    change e (e.symm sigma.val) ∈
       equalCharacteristicLubinTateRealLowerRamificationGroup F n
         ((Nat.card F.residueField ^ k - 1 : ℕ) : ℝ)
-    simpa using sigma.2
+    simpa using sigma.property
   invFun a := by
     let e := equalCharacteristicLubinTateUnitParameterEquivGal F n
-    refine ⟨e a.1, ?_⟩
-    change equalCharacteristicLubinTateUnitParameterToGal F n a.1 ∈
+    refine ⟨e a.val, ?_⟩
+    change equalCharacteristicLubinTateUnitParameterToGal F n a.val ∈
       equalCharacteristicLubinTateRealLowerRamificationGroup F n
         ((Nat.card F.residueField ^ k - 1 : ℕ) : ℝ)
     apply
       (mem_equalCharacteristicLubinTateRealLowerRamificationGroup_pow_sub_one_iff_coeff_zero
-        F n k a.1).mpr
+        F n k a.val).mpr
     exact
       (equalCharacteristicLubinTateUnitParameter_coeff_zero_iff_vanishesBefore
-        F n k hk hkn a.1).mpr a.2
+        F n k hk hkn a.val).mpr a.property
   left_inv sigma := by
     apply Subtype.ext
     exact
       (equalCharacteristicLubinTateUnitParameterEquivGal F n).apply_symm_apply
-        sigma.1
+        sigma.val
   right_inv a := by
     apply Subtype.ext
     exact
       (equalCharacteristicLubinTateUnitParameterEquivGal F n).symm_apply_apply
-        a.1
+        a.val
 
 /-- For `1 ≤ k ≤ n + 1`, the lower group at `q^k - 1` has order
 `q^(n + 1 - k)`. -/
@@ -671,7 +659,8 @@ theorem
         (equalCharacteristicLubinTateUnitParameterToGal_eq_one_iff
           F n a).mp hsigma
       subst a
-      simp [u, equalCharacteristicLubinTateOneUnitParameterSeries]
+      simp only [equalCharacteristicLubinTateOneUnitParameterSeries, sub_self, map_zero,
+        implies_true, u]
     · intro j hj
       have hpowNat : r + 1 ≤ q ^ u.order.toNat := by
         exact_mod_cast hpow

@@ -429,7 +429,7 @@ theorem
         (⟨chosenEqualCharacteristicLubinTatePrimitiveRoot F n,
           chosenEqualCharacteristicLubinTatePrimitiveRoot_torsion F n⟩ :
           equalCharacteristicLubinTateAmbientTorsionAddSubgroup F
-            (equalCharacteristicSeparableUniformizer F) (n + 1))).1 := by
+            (equalCharacteristicSeparableUniformizer F) (n + 1))).val := by
   rw [equalCharacteristicLubinTateArtinUnitQuotientEquivGal_mk,
     equalCharacteristicLubinTateArtinUnitToGal_apply_gen]
   rw [equalCharacteristicLubinTateUnitQuotientAutomorphismEquiv_mk_apply]

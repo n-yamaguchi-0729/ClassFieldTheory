@@ -39,7 +39,7 @@ theorem rootQuotient_eq_of_pow_eq_pow
     let η : rootsOfUnity (n : ℕ) L := ⟨u / v, hpow⟩
     let e : rootsOfUnity (n : ℕ) K ≃* rootsOfUnity (n : ℕ) L :=
       rootsOfUnityEquivOfPrimitiveRoots (algebraMap K L).injective hmu
-    refine ⟨(e.symm η : rootsOfUnity (n : ℕ) K).1, ?_⟩
+    refine ⟨(e.symm η : rootsOfUnity (n : ℕ) K).val, ?_⟩
     apply Units.ext
     exact (rootsOfUnityEquivOfPrimitiveRoots_symm_apply
       (algebraMap K L).injective hmu η).symm

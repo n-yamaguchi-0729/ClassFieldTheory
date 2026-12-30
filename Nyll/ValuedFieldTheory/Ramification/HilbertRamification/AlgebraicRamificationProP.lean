@@ -112,7 +112,7 @@ theorem ramificationGroupInAut_hasOpenNormalBasisInClass_of_isGalois_residueChar
         (AlgEquiv.restrictNormalHom (F := K) (K₁ := L) E).comp R.subtype
       continuous_toFun :=
         (InfiniteGalois.restrictNormalHom_continuous E.toIntermediateField).comp
-          continuous_subtype_val }
+          continuous_subtypeVal }
   let U : OpenNormalSubgroup R := ProCGroups.ProC.OpenNormalSubgroup.ker f
   refine ⟨U, ?_, ?_⟩
   · intro σ hσ

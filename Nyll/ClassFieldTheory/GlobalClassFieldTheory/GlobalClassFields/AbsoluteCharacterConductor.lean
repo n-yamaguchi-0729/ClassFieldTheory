@@ -93,7 +93,7 @@ ordinary character kernel. -/
 theorem exists_absoluteGlobalCharacter_finiteStage
     (χ : Field.absoluteGaloisGroupAbelianization K →ₜ* A) :
     ∃ E : FiniteAbelianExtension K, ∃ ψ : Gal(E/K) →ₜ* A,
-      (∀ σ, χ σ = ψ (absoluteRestrictionOfEmbedding K E E.1.val
+      (∀ σ, χ σ = ψ (absoluteRestrictionOfEmbedding K E E.val.val
         (absoluteGaloisGroupAbelianizationEquivSeparable K σ))) ∧
       Function.Injective ψ ∧
       (_root_.ideleClassNorm K E).range =
@@ -108,8 +108,8 @@ theorem exists_absoluteGlobalCharacter_finiteStage
   have hn : n = θ.toMonoidHom.ker := hNorm
   let ψ₀ := ProCGroups.QuotientGroup.liftₜ n θ hn.le
   let e := standardNumberFieldNormResidueContinuousMulEquiv K E
-  let ψ : Gal(E/K) →ₜ* A := ψ₀.comp (ContinuousMonoidHom.toContinuousMonoidHom e.symm)
-  let i : E →ₐ[K] SeparableClosure K := E.1.val
+  let ψ : Gal(E/K) →ₜ* A := ψ₀.comp (ContinuousMonoidHom.ofClass e.symm)
+  let i : E →ₐ[K] SeparableClosure K := E.val.val
   have hψ₀ : Function.Injective ψ₀ := by
     intro a b hab
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective n a
@@ -157,7 +157,7 @@ Its conductor is the conductor of the actual character on that stage. -/
 theorem exists_finiteImageAbsoluteGlobalCharacter_finiteStage
     (χ : Field.absoluteGaloisGroupAbelianization K →ₜ* B) (hχ : Finite χ.toMonoidHom.range) :
     ∃ E : FiniteAbelianExtension K, ∃ ψ : Gal(E/K) →ₜ* B,
-      (∀ σ, χ σ = ψ (absoluteRestrictionOfEmbedding K E E.1.val
+      (∀ σ, χ σ = ψ (absoluteRestrictionOfEmbedding K E E.val.val
         (absoluteGaloisGroupAbelianizationEquivSeparable K σ))) ∧
       Function.Injective ψ ∧
       finiteImageAbsoluteGlobalCharacterConductor K χ hχ =
@@ -167,12 +167,12 @@ theorem exists_finiteImageAbsoluteGlobalCharacter_finiteStage
   let χ₀ := ProCGroups.ContinuousMonoidHom.rangeRestrict χ
   obtain ⟨E, ψ₀, hψ, hInj, _, hCond⟩ := exists_absoluteGlobalCharacter_finiteStage K χ₀
   let i : χ.toMonoidHom.range →ₜ* B :=
-    { χ.toMonoidHom.range.subtype with continuous_toFun := continuous_subtype_val }
+    { χ.toMonoidHom.range.subtype with continuous_toFun := continuous_subtypeVal }
   let ψ := i.comp ψ₀
   refine ⟨E, ψ, fun σ => congrArg Subtype.val (hψ σ),
     Subtype.val_injective.comp hInj, hCond.trans ?_⟩
-  have hKer : (abelianCharacterConductorialSubgroup K E ψ₀.toMonoidHom).1 =
-      (abelianCharacterConductorialSubgroup K E ψ.toMonoidHom).1 := by
+  have hKer : (abelianCharacterConductorialSubgroup K E ψ₀.toMonoidHom).val =
+      (abelianCharacterConductorialSubgroup K E ψ.toMonoidHom).val := by
     ext c
     change ψ₀ (globalNormResidueMonoidHom K E c) = 1 ↔
       (ψ₀ (globalNormResidueMonoidHom K E c) : B) = 1
@@ -212,7 +212,7 @@ gives a faithful finite stage with the same conductor. -/
 theorem exists_finiteImageAbsoluteGaloisCharacter_finiteStage
     (ρ : Field.absoluteGaloisGroup K →ₜ* B) (hρ : Finite ρ.toMonoidHom.range) :
     ∃ E : FiniteAbelianExtension K, ∃ ψ : Gal(E/K) →ₜ* B,
-      (∀ σ, ρ σ = ψ (absoluteRestrictionOfEmbedding K E E.1.val
+      (∀ σ, ρ σ = ψ (absoluteRestrictionOfEmbedding K E E.val.val
         (QuotientGroup.mk (AlgEquiv.separableClosure σ)))) ∧
       Function.Injective ψ ∧
       finiteImageAbsoluteGaloisCharacterConductor K ρ hρ =
@@ -223,7 +223,7 @@ theorem exists_finiteImageAbsoluteGaloisCharacter_finiteStage
   refine ⟨E, ψ, ?_, hInj, hCond⟩
   intro σ
   have h := hψ (ProCGroups.Abelian.TopologicalAbelianization.mk (Field.absoluteGaloisGroup K) σ)
-  change ρ σ = ψ (absoluteRestrictionOfEmbedding K E E.1.val
+  change ρ σ = ψ (absoluteRestrictionOfEmbedding K E E.val.val
     (absoluteGaloisGroupAbelianizationEquivSeparable K (QuotientGroup.mk σ))) at h
   rw [absoluteGaloisGroupAbelianizationEquivSeparable_mk] at h
   exact h

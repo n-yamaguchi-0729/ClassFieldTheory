@@ -66,7 +66,7 @@ exponent, not finiteness of the norm quotient or its kernel. -/
 theorem knot_pow_finrank_eq_one (q : Knot K L) :
     q ^ Module.finrank K L = 1 := by
   apply Subtype.ext
-  exact fieldNormQuotient_pow_finrank_eq_one K L q.1
+  exact fieldNormQuotient_pow_finrank_eq_one K L q.val
 
 /-- Vanishing of the actual norm obstruction is exactly the actual
 principal-idele local-to-global norm implication. -/

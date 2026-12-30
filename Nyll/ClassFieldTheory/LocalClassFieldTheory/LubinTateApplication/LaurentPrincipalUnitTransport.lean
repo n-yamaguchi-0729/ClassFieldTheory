@@ -255,7 +255,7 @@ theorem
   have h :=
     ValuationTheory.ringEquiv_mem_maximalIdeal_pow_iff
       r (m + 1) ((a : F.residueField⟦X⟧) - 1)
-  simpa [map_sub, PowerSeries.maximalIdeal_eq_span_X,
+  simpa only [map_sub, map_one, PowerSeries.maximalIdeal_eq_span_X,
     Ideal.span_singleton_pow] using h
 
 /-- The explicit higher-unit subgroup maps exactly to the target principal
@@ -282,9 +282,10 @@ theorem
         K p ϖ hϖ m a).2 ha
   · intro hu
     refine ⟨e.symm u, ?_, e.apply_symm_apply u⟩
-    exact
-      (equalCharacteristicPowerSeriesUnitsEquivTargetInteger_mem_principalUnits_iff
-        K p ϖ hϖ m (e.symm u)).1 (by simpa [e] using hu)
+    apply (equalCharacteristicPowerSeriesUnitsEquivTargetInteger_mem_principalUnits_iff
+      K p ϖ hϖ m (e.symm u)).1
+    change e (e.symm u) ∈ principalUnits K (m + 1)
+    rwa [e.apply_symm_apply]
 
 /-- Evaluation through the target integer ring agrees with applying the
 Laurent field-unit equivalence to the canonical power-series unit. -/
@@ -339,14 +340,11 @@ theorem equalCharacteristicTargetLaurent_fieldPrincipalUnits_map_eq
     equalCharacteristicPowerSeriesUnitsEquivTargetInteger K p ϖ hϖ
   let e := equalCharacteristicTargetLaurentUnitsEquiv K p ϖ hϖ
   have hsource : H.map source = LocalFieldTheory.fieldPrincipalUnits B (m + 1) := by
-    simpa [H, source] using
-      equalCharacteristicLubinTateHigherUnitSubgroup_map_toLaurentField_eq
-        F m
+    exact equalCharacteristicLubinTateHigherUnitSubgroup_map_toLaurentField_eq F m
   have htarget :
       H.map target.toMonoidHom = principalUnits K (m + 1) := by
-    simpa [H, target] using
-      equalCharacteristicLubinTateHigherUnitSubgroup_map_eq_targetPrincipalUnits
-        K p ϖ hϖ m
+    exact equalCharacteristicLubinTateHigherUnitSubgroup_map_eq_targetPrincipalUnits
+      K p ϖ hϖ m
   have hcomp :
       e.toMonoidHom.comp source =
         (integerUnitsToFieldUnits K).comp target.toMonoidHom := by

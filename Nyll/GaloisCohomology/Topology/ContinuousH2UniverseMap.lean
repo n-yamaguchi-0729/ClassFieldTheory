@@ -70,7 +70,7 @@ private def universeCochainMap (n : ℕ) :
       (fun i => r (p i))) = 0
     rw [show resolutionTupleHomeomorph G X (n + 1) (0 : (homogeneousCochains X).X n).val = 0
       from map_zero (resolutionTupleContinuousLinearEquiv G X (n + 1)),
-      ContinuousMap.zero_apply, map_zero]
+      zero_apply, map_zero]
   map_add' a b := by
     apply tuple_cochain_ext n
     intro p
@@ -81,10 +81,10 @@ private def universeCochainMap (n : ℕ) :
         (cochainTupleMap_equivariant r f hf h n a)).val +
         (homogeneousCochainOfTuple H Y n (cochainTupleMap r f hf n b)
           (cochainTupleMap_equivariant r f hf h n b)).val) p
-    rw [resolutionTupleHomeomorph_add, ContinuousMap.add_apply,
+    rw [resolutionTupleHomeomorph_add, add_apply,
       homogeneousCochainOfTuple_apply, homogeneousCochainOfTuple_apply]
     change f (resolutionTupleHomeomorph G X (n + 1) (a.val + b.val) (fun i => r (p i))) = _
-    rw [resolutionTupleHomeomorph_add, ContinuousMap.add_apply, map_add]
+    rw [resolutionTupleHomeomorph_add, add_apply, map_add]
     rfl
 
 private theorem universeCochainMap_apply (n : ℕ) (a : (homogeneousCochains X).X n)

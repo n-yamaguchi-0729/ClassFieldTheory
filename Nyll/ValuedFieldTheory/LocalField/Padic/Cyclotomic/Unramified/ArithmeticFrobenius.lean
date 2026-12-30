@@ -149,11 +149,10 @@ theorem padicCyclotomicUnramified_eq_of_roots_of_residue_eq_of_derivative_isUnit
     dsimp [q]
     rw [Polynomial.mul_divByMonic_eq_iff_isRoot]
     exact ha
-  have hqEval : q.eval a = f.derivative.eval a := by
-    simpa [q] using
-      ValuationTheory.DiscreteValuationField.divByMonic_X_sub_C_eval_eq_derivative_eval f a
+  have hqEval : q.eval a = f.derivative.eval a :=
+    ValuationTheory.DiscreteValuationField.divByMonic_X_sub_C_eval_eq_derivative_eval f a
   have hqUnit : IsUnit (q.eval a) := by
-    simpa [hqEval] using hderiv
+    simpa only [hqEval] using hderiv
   have hqResidue :
       IsLocalRing.residue R (q.eval b) =
         IsLocalRing.residue R (q.eval a) := by
@@ -178,7 +177,7 @@ theorem padicCyclotomicUnramified_eq_of_roots_of_residue_eq_of_derivative_isUnit
     have hbEval : ((X - C a) * q).eval b = 0 := by
       rw [hfactor]
       exact Polynomial.IsRoot.def.mp hb
-    simpa [Polynomial.eval_mul, Polynomial.eval_sub] using hbEval
+    simpa only [mul_eq_zero, eval_mul, eval_sub, eval_X, eval_C] using hbEval
   exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right hqNe)
 
 section CanonicalResidueAction
@@ -389,7 +388,7 @@ noncomputable def padicCyclotomicUnramified_galResidueAlgEquiv
   letI : Algebra k ell := padicCyclotomicUnramifiedResidueAlgebra vK vL hExt
   let eW := padicCyclotomicUnramified_galIntegerRingEquiv vK vL hExt hhens σ
   let eell : ell ≃+* ell := IsLocalRing.ResidueField.mapEquiv eW
-  apply AlgEquiv.ofRingEquiv (f := eell)
+  apply AlgEquiv.ofCommutes (e := eell)
   apply padicCyclotomicUnramified_residueMapEquiv_commutes i eW
   intro y
   apply Subtype.ext
@@ -412,7 +411,7 @@ theorem padicCyclotomicUnramified_galResidueAlgEquiv_residue
       IsLocalRing.residue (LubinTate.Valuations.exponentialValuationSubring vL)
         (padicCyclotomicUnramified_galIntegerRingEquiv vK vL hExt hhens σ x) := by
   simp only [padicCyclotomicUnramified_galResidueAlgEquiv,
-    AlgEquiv.ofRingEquiv_apply,
+    AlgEquiv.ofCommutes_apply,
     IsLocalRing.ResidueField.mapEquiv_apply,
     IsLocalRing.ResidueField.map_residue]
   rfl
@@ -484,13 +483,14 @@ theorem padicCyclotomicUnramified_isGalois_of_primitiveRoot_adjoin_eq_top
   let P : K[X] := X ^ n - C 1
   let : P.IsSplittingField K L :=
     { splits' := by
-        simpa [P] using Polynomial.X_pow_sub_one_splits hζ
+        simpa only [map_one, Polynomial.map_sub, Polynomial.map_pow, map_X,
+          Polynomial.map_one, P] using Polynomial.X_pow_sub_one_splits hζ
       adjoin_rootSet' := by
         apply top_unique
         rw [← hζgen]
         apply Algebra.adjoin_mono
         intro x hx
-        have hxζ : x = ζ := by simpa using hx
+        have hxζ : x = ζ := by simpa only [Set.mem_singleton_iff] using hx
         subst x
         rw [Polynomial.mem_rootSet]
         constructor
@@ -498,7 +498,7 @@ theorem padicCyclotomicUnramified_isGalois_of_primitiveRoot_adjoin_eq_top
         · rw [Polynomial.aeval_def, Polynomial.eval₂_sub,
             Polynomial.eval₂_pow, Polynomial.eval₂_X,
             Polynomial.eval₂_C]
-          simp [hζ.pow_eq_one] }
+          simp only [hζ.pow_eq_one, map_one, sub_self] }
   let : Normal K L := Normal.of_isSplittingField P
   exact IsGalois.mk
 
@@ -531,7 +531,7 @@ theorem padicCyclotomicUnramified_residue_adjoin_finrank
     padicCyclotomicUnramified_primitiveRoot_isIntegral hn hζ
   have hdiv : minpoly k ζ ∣ cyclotomic n k := by
     apply minpoly.dvd k ζ
-    simpa [aeval_def, eval₂_eq_eval_map, map_cyclotomic, IsRoot.def] using
+    simpa only [aeval_def, eval₂_eq_eval_map, map_cyclotomic, IsRoot.def] using
       hζ.isRoot_cyclotomic hn
   rw [IntermediateField.adjoin.finrank hζint]
   exact
@@ -664,7 +664,7 @@ theorem padicCyclotomicUnramified_finiteUnramifiedExtension
   let : NeZero (n : k) := ⟨hnCast⟩
   have hFreduction :
       (F.map (IsLocalRing.residue V)).Separable := by
-    simpa [F, k] using Polynomial.separable_cyclotomic n k
+    simpa only [F, k, map_cyclotomic] using Polynomial.separable_cyclotomic n k
   exact
     finiteUnramifiedExtension_of_primitive_separable_integral_model
       vK vL hExt hhens a F hFmonic hFroot hFreduction hζgen
@@ -869,23 +869,27 @@ theorem padicCyclotomicUnramified_galToResidueGal_injective
     apply W.subtype_injective
     change W.subtype (F.eval bσ) = W.subtype 0
     rw [← Polynomial.eval_map_apply]
-    simpa [F, bσ] using hσPrimitive.isRoot_cyclotomic hn
+    simpa only [F, bσ, Subring.subtype_apply,
+      padicCyclotomicUnramified_galIntegerRingEquiv_apply, map_cyclotomic,
+      ZeroMemClass.coe_zero, IsRoot.def] using hσPrimitive.isRoot_cyclotomic hn
   have hτRoot : F.IsRoot bτ := by
     apply W.subtype_injective
     change W.subtype (F.eval bτ) = W.subtype 0
     rw [← Polynomial.eval_map_apply]
-    simpa [F, bτ] using hτPrimitive.isRoot_cyclotomic hn
+    simpa only [F, bτ, Subring.subtype_apply,
+      padicCyclotomicUnramified_galIntegerRingEquiv_apply, map_cyclotomic,
+      ZeroMemClass.coe_zero, IsRoot.def] using hτPrimitive.isRoot_cyclotomic hn
   have hτResidueRoot :
       (cyclotomic n ell).IsRoot (IsLocalRing.residue W bτ) := by
     have hmap := hτRoot.map (f := IsLocalRing.residue W)
-    simpa [F] using hmap
+    simpa only [F, IsRoot.def, map_cyclotomic] using hmap
   have hderivResidueNe :
       IsLocalRing.residue W (F.derivative.eval bτ) ≠ 0 := by
     have hsep := Polynomial.separable_cyclotomic n ell
     have hne :
         (cyclotomic n ell).derivative.eval
             (IsLocalRing.residue W bτ) ≠ 0 := by
-      simpa [Polynomial.IsRoot.def] using
+      simpa only [ne_eq, eval₂_id] using
         hsep.eval₂_derivative_ne_zero (RingHom.id ell)
           (Polynomial.IsRoot.def.mp hτResidueRoot)
     have hcompat :
@@ -902,7 +906,7 @@ theorem padicCyclotomicUnramified_galToResidueGal_injective
               (IsLocalRing.residue W bτ) := by
           rw [← Polynomial.derivative_map, show
             F.map (IsLocalRing.residue W) =
-              cyclotomic n (IsLocalRing.ResidueField W) by simp [F]]
+              cyclotomic n (IsLocalRing.ResidueField W) by simp only [map_cyclotomic, F]]
     rw [hcompat]
     exact hne
   have hderivUnit : IsUnit (F.derivative.eval bτ) :=
@@ -912,7 +916,7 @@ theorem padicCyclotomicUnramified_galToResidueGal_injective
       hτRoot hσRoot hresEq hderivUnit
   have hζEq : σ ζ = τ ζ := by
     have hval := congrArg Subtype.val hbEq
-    simpa [bσ, bτ] using hval
+    simpa only [bσ, bτ, padicCyclotomicUnramified_galIntegerRingEquiv_apply] using hval
   apply AlgEquiv.ext
   intro x
   have hx : x ∈ Algebra.adjoin K ({ζ} : Set L) := by
@@ -922,7 +926,7 @@ theorem padicCyclotomicUnramified_galToResidueGal_injective
     (R := K) (A := L) (s := ({ζ} : Set L))
     (p := fun x _ ↦ σ x = τ x)
     (fun y hy ↦ by
-      have hyζ : y = ζ := by simpa using hy
+      have hyζ : y = ζ := by simpa only [Set.mem_singleton_iff] using hy
       subst y
       exact hζEq)
     (fun y ↦ by
@@ -1063,7 +1067,7 @@ theorem padicCyclotomicUnramified_galEquivResidueGal_arithmeticFrobenius
       FiniteField.frobeniusAlgEquivOfAlgebraic
         (padicCyclotomicUnramifiedResidueField vK)
         (padicCyclotomicUnramifiedResidueField vL) := by
-  simp [padicCyclotomicUnramifiedArithmeticFrobenius]
+  simp only [padicCyclotomicUnramifiedArithmeticFrobenius, MulEquiv.apply_symm_apply]
 
 /-- the unramified cyclotomic theorem(ii): arithmetic Frobenius sends the chosen primitive
 root to its `q = p^r` power.  Both sides are simple cyclotomic roots and their
@@ -1159,7 +1163,7 @@ theorem padicCyclotomicUnramifiedArithmeticFrobenius_apply_primitiveRoot
             (IsLocalRing.residue W a) := happ
       _ = (IsLocalRing.residue W a) ^ (p ^ r) :=
         padicCyclotomicUnramified_residue_frobenius_apply hk _
-      _ = IsLocalRing.residue W c := by simp [c]
+      _ = IsLocalRing.residue W c := by simp only [map_pow, c]
   have hφPrimitive : IsPrimitiveRoot (φ ζ) n :=
     hζ.map_of_injective φ.injective
   have hcPrimitive : IsPrimitiveRoot (ζ ^ (p ^ r)) n :=
@@ -1168,23 +1172,26 @@ theorem padicCyclotomicUnramifiedArithmeticFrobenius_apply_primitiveRoot
     apply W.subtype_injective
     change W.subtype (F.eval b) = W.subtype 0
     rw [← Polynomial.eval_map_apply]
-    simpa [F, b] using hφPrimitive.isRoot_cyclotomic hn
+    simpa only [F, b, Subring.subtype_apply,
+      padicCyclotomicUnramified_galIntegerRingEquiv_apply, map_cyclotomic,
+      ZeroMemClass.coe_zero, IsRoot.def] using hφPrimitive.isRoot_cyclotomic hn
   have hcRoot : F.IsRoot c := by
     apply W.subtype_injective
     change W.subtype (F.eval c) = W.subtype 0
     rw [← Polynomial.eval_map_apply]
-    simpa [F, c, a] using hcPrimitive.isRoot_cyclotomic hn
+    simpa only [F, c, a, SubmonoidClass.mk_pow, Subring.subtype_apply, map_cyclotomic,
+      ZeroMemClass.coe_zero, IsRoot.def] using hcPrimitive.isRoot_cyclotomic hn
   have hcResidueRoot :
       (cyclotomic n ell).IsRoot (IsLocalRing.residue W c) := by
     have hmap := hcRoot.map (f := IsLocalRing.residue W)
-    simpa [F] using hmap
+    simpa only [F, IsRoot.def, map_cyclotomic] using hmap
   have hderivResidueNe :
       IsLocalRing.residue W (F.derivative.eval c) ≠ 0 := by
     have hsep := Polynomial.separable_cyclotomic n ell
     have hne :
         (cyclotomic n ell).derivative.eval
             (IsLocalRing.residue W c) ≠ 0 := by
-      simpa [Polynomial.IsRoot.def] using
+      simpa only [ne_eq, eval₂_id] using
         hsep.eval₂_derivative_ne_zero (RingHom.id ell)
           (Polynomial.IsRoot.def.mp hcResidueRoot)
     have hcompat :
@@ -1201,7 +1208,7 @@ theorem padicCyclotomicUnramifiedArithmeticFrobenius_apply_primitiveRoot
               (IsLocalRing.residue W c) := by
           rw [← Polynomial.derivative_map, show
             F.map (IsLocalRing.residue W) =
-              cyclotomic n (IsLocalRing.ResidueField W) by simp [F]]
+              cyclotomic n (IsLocalRing.ResidueField W) by simp only [map_cyclotomic, F]]
     rw [hcompat]
     exact hne
   have hderivUnit : IsUnit (F.derivative.eval c) :=
@@ -1210,7 +1217,8 @@ theorem padicCyclotomicUnramifiedArithmeticFrobenius_apply_primitiveRoot
     padicCyclotomicUnramified_eq_of_roots_of_residue_eq_of_derivative_isUnit
       hcRoot hbRoot hresEq hderivUnit
   have hval := congrArg Subtype.val hbc
-  simpa [b, c, a, φ] using hval
+  simpa only [b, c, a, φ, padicCyclotomicUnramified_galIntegerRingEquiv_apply,
+    SubmonoidClass.mk_pow] using hval
 
 /-- the unramified cyclotomic theorem(ii): arithmetic Frobenius generates the whole Galois
 group, with exponents bounded by the degree `f = ord_n(p^r)`. -/
@@ -1273,6 +1281,142 @@ theorem padicCyclotomicUnramifiedArithmeticFrobenius_generates
   · apply e.injective
     rw [map_pow, heφ]
     exact hj
+
+private theorem cyclotomic_residue_adjoin_eq_top
+    (vK : LubinTate.Valuations.ExponentialValuation K)
+    (vL : LubinTate.Valuations.ExponentialValuation L)
+    (hExt : ∀ x : K, vL (algebraMap K L x) = vK x)
+    (hhens : ValuationTheory.DiscreteValuationField.HenselianValuationByFactorization
+      (LubinTate.Valuations.exponentialValuationSubringAsValuationSubring vK).valuation)
+    {p r n : ℕ} [hp : Fact p.Prime]
+    [Fintype (IsLocalRing.ResidueField
+      (LubinTate.Valuations.exponentialValuationSubring vK))]
+    (hk : Fintype.card (IsLocalRing.ResidueField
+        (LubinTate.Valuations.exponentialValuationSubring vK)) = p ^ r)
+    (hpn : p.Coprime n) {ζ : L} (hζ : IsPrimitiveRoot ζ n)
+    (hζgen : Algebra.adjoin K ({ζ} : Set L) = ⊤)
+    (hζmem : ζ ∈ LubinTate.Valuations.exponentialValuationSubring vL) :
+    let V := LubinTate.Valuations.exponentialValuationSubring vK
+    let W := LubinTate.Valuations.exponentialValuationSubring vL
+    let i := unramifiedValuationRingValuationRingMap vK vL hExt
+    let : IsLocalHom i :=
+      unramifiedValuationRingValuationRingMap_isLocalHom vK vL hExt
+    let k := IsLocalRing.ResidueField V
+    let ell := IsLocalRing.ResidueField W
+    let : Algebra k ell := (IsLocalRing.ResidueField.map i).toAlgebra
+    let a : W := ⟨ζ, hζmem⟩
+    Algebra.adjoin k ({IsLocalRing.residue W a} : Set ell) = ⊤ := by
+  intro V W i hlocal k ell alg a
+  classical
+  let algVW : Algebra V W := i.toAlgebra
+  let algVL : Algebra V L :=
+    ((algebraMap K L).comp V.subtype).toAlgebra
+  let : SMul V L := algVL.toSMul
+  let : SMul V W := algVW.toSMul
+  let : Module V L := algVL.toModule
+  let : Module V W := algVW.toModule
+  have hUnramified : FiniteUnramifiedExtension vK vL hExt :=
+    padicCyclotomicUnramified_finiteUnramifiedExtension
+      vK vL hExt hhens hk hpn hζ hζgen
+  have hresfin : FiniteDimensional k ell :=
+    residueExtension_finiteDimensional_of_finiteDimensional
+      vK vL hExt
+  let : FiniteDimensional k ell := hresfin
+  let residueModule : Module k ell := inferInstance
+  let algebraModule : Module k ell :=
+    (inferInstance : Algebra k ell).toModule
+  have hresidueModule : residueModule = algebraModule := by
+    apply Module.ext
+    funext r x
+    obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective r
+    obtain ⟨x, rfl⟩ := IsLocalRing.residue_surjective x
+    rfl
+  have hresfinAlgebra :
+      @FiniteDimensional k ell _ _ algebraModule := by
+    rw [← hresidueModule]
+    exact hresfin
+  let : Algebra.IsAlgebraic k ell :=
+    @Algebra.IsAlgebraic.of_finite k ell _ _ _ _ hresfinAlgebra
+  have hfinTopAlgebra :
+      FiniteDimensional k (⊤ : IntermediateField k ell) :=
+    @IntermediateField.finiteDimensional_left
+      k ell _ _ _ (⊤ : IntermediateField k ell) hresfinAlgebra
+  have hn : 0 < n := padicCyclotomicUnramified_order_pos hpn
+  let alpha : ell := IsLocalRing.residue W a
+  let F : V[X] := cyclotomic n V
+  have hFaW : Polynomial.aeval a F = 0 := by
+    apply W.subtype_injective
+    have hcompat :
+        (algebraMap V L).comp (RingHom.id V) =
+          W.subtype.comp (algebraMap V W) := by
+      ext x
+      rfl
+    have hmap := Polynomial.map_aeval_eq_aeval_map hcompat F a
+    have hroot : Polynomial.aeval ζ F = 0 := by
+      rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
+      change ((cyclotomic n V).map
+        ((algebraMap K L).comp V.subtype)).eval ζ = 0
+      rw [map_cyclotomic]
+      exact hζ.isRoot_cyclotomic hn
+    change W.subtype (Polynomial.aeval a F) = W.subtype 0
+    rw [hmap]
+    simpa only [F, Subring.subtype_apply, map_cyclotomic, ZeroMemClass.coe_zero] using hroot
+  let : CharP k p := charP_of_card_eq_prime_pow hk
+  have hnCastK : (n : k) ≠ 0 := by
+    intro hzero
+    exact (hp.out.coprime_iff_not_dvd.mp hpn)
+      ((CharP.cast_eq_zero_iff k p n).mp hzero)
+  let : NeZero (n : k) := ⟨hnCastK⟩
+  let : NeZero (n : ell) := by
+    refine ⟨?_⟩
+    intro hzero
+    apply hnCastK
+    apply (algebraMap k ell).injective
+    calc
+      algebraMap k ell (n : k) = (n : ell) := map_natCast _ n
+      _ = 0 := hzero
+      _ = algebraMap k ell 0 := (map_zero _).symm
+  have halphaRoot : IsRoot (cyclotomic n ell) alpha := by
+    have hres :=
+      unramifiedValuationRing_polynomial_aeval_residue_eq
+        vK vL hExt F a
+    dsimp only at hres
+    rw [hFaW, map_zero] at hres
+    have hmapF : F.map (IsLocalRing.residue V) = cyclotomic n k := by
+      change F.map (IsLocalRing.residue V) =
+        cyclotomic n (IsLocalRing.ResidueField V)
+      simp only [map_cyclotomic, F]
+    rw [hmapF] at hres
+    change 0 = ((cyclotomic n k).map (algebraMap k ell)).eval alpha at hres
+    rw [map_cyclotomic] at hres
+    exact hres.symm
+  have halphaPrimitive : IsPrimitiveRoot alpha n :=
+    (Polynomial.isRoot_cyclotomic_iff (R := ell)).1 halphaRoot
+  have hfieldDegree :
+      Module.finrank K L =
+        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) :=
+    padicCyclotomicUnramified_finrank_eq_residueDegree
+      vK hhens hk hpn hζ hζgen
+  have hfullResidueDegreeAlgebra :
+      @Module.finrank k ell _ _ algebraModule =
+        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) := by
+    rw [← hresidueModule]
+    exact hUnramified.2.symm.trans hfieldDegree
+  have halphaSubDegree :
+      Module.finrank k
+          (IntermediateField.adjoin k ({alpha} : Set ell)) =
+        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) :=
+    padicCyclotomicUnramified_residue_adjoin_finrank hk hpn halphaPrimitive
+  have halphaTop :
+      IntermediateField.adjoin k ({alpha} : Set ell) =
+        (⊤ : IntermediateField k ell) := by
+    refine @IntermediateField.eq_of_le_of_finrank_eq
+      k ell _ _ _
+      (IntermediateField.adjoin k ({alpha} : Set ell))
+      (⊤ : IntermediateField k ell) hfinTopAlgebra le_top ?_
+    rw [halphaSubDegree, IntermediateField.finrank_top', hfullResidueDegreeAlgebra]
+  exact Algebra.adjoin_eq_top_of_primitive_element
+    (Algebra.IsAlgebraic.isAlgebraic alpha) halphaTop
 
 /-- the unramified cyclotomic theorem(iii), valuation-ring generation by the specified root.
 
@@ -1368,7 +1512,7 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
       intro x y hxy
       apply Subtype.ext
       exact (algebraMap K L).injective (congrArg Subtype.val hxy)
-    have hiPi0 : i piV ≠ 0 := by simpa using hi.ne hpiV0
+    have hiPi0 : i piV ≠ 0 := by simpa only [ne_eq, map_zero] using hi.ne hpiV0
     have hiPiUnit : IsUnit (i piV) := isUnit_iff_ne_zero.mpr hiPi0
     have hzero :=
       LubinTate.Valuations.exponentialValuation_eq_zero_of_isUnit vL hiPiUnit
@@ -1377,7 +1521,7 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
       rw [hExt, hpival]
     rw [hvalue] at hzero
     have hs0 : s = 0 :=
-      WithTop.coe_eq_coe.mp (by simpa using hzero)
+      WithTop.coe_eq_coe.mp (by simpa only [WithTop.coe_zero, WithTop.coe_eq_zero] using hzero)
     exact (ne_of_gt hs) hs0
   let : IsNoetherianRing W := inferInstance
   let : IsDiscreteValuationRing W :=
@@ -1386,29 +1530,6 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
   let k := IsLocalRing.ResidueField V
   let ell := IsLocalRing.ResidueField W
   let : Algebra k ell := (IsLocalRing.ResidueField.map i).toAlgebra
-  have hresfin : FiniteDimensional k ell :=
-    residueExtension_finiteDimensional_of_finiteDimensional
-      vK vL hExt
-  let : FiniteDimensional k ell := hresfin
-  let residueModule : Module k ell := inferInstance
-  let algebraModule : Module k ell :=
-    (inferInstance : Algebra k ell).toModule
-  have hresidueModule : residueModule = algebraModule := by
-    apply Module.ext
-    funext r x
-    obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective r
-    obtain ⟨x, rfl⟩ := IsLocalRing.residue_surjective x
-    rfl
-  have hresfinAlgebra :
-      @FiniteDimensional k ell _ _ algebraModule := by
-    rw [← hresidueModule]
-    exact hresfin
-  let : Algebra.IsAlgebraic k ell :=
-    @Algebra.IsAlgebraic.of_finite k ell _ _ _ _ hresfinAlgebra
-  have hfinTopAlgebra :
-      FiniteDimensional k (⊤ : IntermediateField k ell) :=
-    @IntermediateField.finiteDimensional_left
-      k ell _ _ _ (⊤ : IntermediateField k ell) hresfinAlgebra
   have hn : 0 < n := padicCyclotomicUnramified_order_pos hpn
   have hζIntegralV : IsIntegral V ζ :=
     padicCyclotomicUnramified_primitiveRoot_isIntegral hn hζ
@@ -1417,105 +1538,8 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
     exact hζIntegralV
   let a : W := ⟨ζ, hζmem⟩
   let alpha : ell := IsLocalRing.residue W a
-  let F : V[X] := cyclotomic n V
-  have hFaW : Polynomial.aeval a F = 0 := by
-    apply W.subtype_injective
-    have hcompat :
-        (algebraMap V L).comp (RingHom.id V) =
-          W.subtype.comp (algebraMap V W) := by
-      ext x
-      rfl
-    have hmap := Polynomial.map_aeval_eq_aeval_map hcompat F a
-    have hroot : Polynomial.aeval ζ F = 0 := by
-      rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
-      change ((cyclotomic n V).map
-        ((algebraMap K L).comp V.subtype)).eval ζ = 0
-      rw [map_cyclotomic]
-      exact hζ.isRoot_cyclotomic hn
-    change W.subtype (Polynomial.aeval a F) = W.subtype 0
-    rw [hmap]
-    simpa [F] using hroot
-  let : CharP k p := charP_of_card_eq_prime_pow hk
-  have hnCastK : (n : k) ≠ 0 := by
-    intro hzero
-    exact (hp.out.coprime_iff_not_dvd.mp hpn)
-      ((CharP.cast_eq_zero_iff k p n).mp hzero)
-  let : NeZero (n : k) := ⟨hnCastK⟩
-  let : NeZero (n : ell) := by
-    refine ⟨?_⟩
-    intro hzero
-    apply hnCastK
-    apply (algebraMap k ell).injective
-    calc
-      algebraMap k ell (n : k) = (n : ell) := map_natCast _ n
-      _ = 0 := hzero
-      _ = algebraMap k ell 0 := (map_zero _).symm
-  have halphaRoot : IsRoot (cyclotomic n ell) alpha := by
-    have hres :=
-      unramifiedValuationRing_polynomial_aeval_residue_eq
-        vK vL hExt F a
-    dsimp only at hres
-    rw [hFaW, map_zero] at hres
-    have hmapF : F.map (IsLocalRing.residue V) = cyclotomic n k := by
-      change F.map (IsLocalRing.residue V) =
-        cyclotomic n (IsLocalRing.ResidueField V)
-      simp [F]
-    rw [hmapF] at hres
-    change 0 = ((cyclotomic n k).map (algebraMap k ell)).eval alpha at hres
-    rw [map_cyclotomic] at hres
-    exact hres.symm
-  have halphaPrimitive : IsPrimitiveRoot alpha n :=
-    (Polynomial.isRoot_cyclotomic_iff (R := ell)).1 halphaRoot
-  have hfieldDegree :
-      Module.finrank K L =
-        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) :=
-    padicCyclotomicUnramified_finrank_eq_residueDegree
-      vK hhens hk hpn hζ hζgen
-  have hfullResidueDegree :
-      @Module.finrank k ell _ _ residueModule =
-        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) := by
-    have hdegree :
-        Module.finrank K L =
-          @Module.finrank k ell _ _ residueModule := by
-      change Module.finrank K L = exponentialResidueDegree vK vL hExt
-      exact hUnramified.2
-    rw [← hdegree]
-    exact hfieldDegree
-  have hfullResidueDegreeAlgebra :
-      @Module.finrank k ell _ _ algebraModule =
-        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) := by
-    calc
-      @Module.finrank k ell _ _ algebraModule =
-          @Module.finrank k ell _ _ residueModule := by
-        rw [hresidueModule]
-      _ = padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) :=
-        hfullResidueDegree
-  have halphaSubDegree :
-      Module.finrank k
-          (IntermediateField.adjoin k ({alpha} : Set ell)) =
-        padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) :=
-    padicCyclotomicUnramified_residue_adjoin_finrank hk hpn halphaPrimitive
-  have halphaTop :
-      IntermediateField.adjoin k ({alpha} : Set ell) =
-        (⊤ : IntermediateField k ell) := by
-    refine @IntermediateField.eq_of_le_of_finrank_eq
-      k ell _ _ _
-      (IntermediateField.adjoin k ({alpha} : Set ell))
-      (⊤ : IntermediateField k ell) hfinTopAlgebra le_top ?_
-    calc
-      Module.finrank k
-          (IntermediateField.adjoin k ({alpha} : Set ell)) =
-          padicCyclotomicUnramifiedResidueDegree n (p ^ r) (hpn.pow_left r) :=
-        halphaSubDegree
-      _ = @Module.finrank k ell _ _ algebraModule :=
-        hfullResidueDegreeAlgebra.symm
-      _ = Module.finrank k (⊤ : IntermediateField k ell) :=
-        IntermediateField.finrank_top'.symm
-  have halphaAlgTop :
-      Algebra.adjoin k ({alpha} : Set ell) =
-        (⊤ : Subalgebra k ell) :=
-    Algebra.adjoin_eq_top_of_primitive_element
-      (Algebra.IsAlgebraic.isAlgebraic alpha) halphaTop
+  have halphaAlgTop : Algebra.adjoin k ({alpha} : Set ell) = ⊤ :=
+    cyclotomic_residue_adjoin_eq_top vK vL hExt hhens hk hpn hζ hζgen hζmem
   have hIdentity :=
     ramificationInvariants_fundamental_identity_of_discrete_of_separable
       vK vL hExt hvdisc hhens
@@ -1525,16 +1549,9 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
     have hdegree := hUnramified.2
     nlinarith
   have hidealRamification :
-      Ideal.ramificationIdx'
-          (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W) = 1 := by
-    have heq :=
-      exponentialRamificationIndex_eq_ideal_ramificationIdx
-        vK vL hExt hvdisc
-    change exponentialRamificationIndex vK vL =
-      Ideal.ramificationIdx'
-        (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W) at heq
-    rw [← heq]
-    exact hRamification
+      (IsLocalRing.maximalIdeal W).ramificationIdx V = 1 :=
+    (exponentialRamificationIndex_eq_ideal_ramificationIdx vK vL hExt hvdisc).symm.trans
+      hRamification
   have hi : Function.Injective i := by
     intro x y hxy
     apply Subtype.ext
@@ -1552,7 +1569,7 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
     intro b
     have hbmem : IsLocalRing.residue W b ∈
         Algebra.adjoin k ({alpha} : Set ell) := by
-      simp [halphaAlgTop]
+      simp only [halphaAlgTop, Algebra.mem_top]
     rcases Algebra.adjoin_mem_exists_aeval k alpha hbmem with
       ⟨fbar, hfbar⟩
     have hresSurj : Function.Surjective (IsLocalRing.residue V) :=
@@ -1572,7 +1589,7 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
       change IsLocalRing.residue W z = _ at hres
       rw [hres, hP]
       rw [sub_eq_zero]
-      simpa [alpha, Polynomial.aeval_def] using hfbar.symm
+      simpa only [eval_map_algebraMap, aeval_def] using hfbar.symm
   have htop :
       (⊤ : Submodule V W) ≤
         A.toSubmodule ⊔
@@ -1581,7 +1598,7 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
     rcases hcongr b with ⟨z, hzA, hdiff⟩
     have hdiffMap :
         b - z ∈ Ideal.map i (IsLocalRing.maximalIdeal V) := by
-      simpa [hmapMaximal] using hdiff
+      simpa only [hmapMaximal, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] using hdiff
     have hdiffSmul :
         b - z ∈
           IsLocalRing.maximalIdeal V • (⊤ : Submodule V W) := by
@@ -1590,14 +1607,14 @@ theorem padicCyclotomicUnramified_valuationSubring_adjoin_eq_top
             (IsLocalRing.maximalIdeal V) := by
         change b - z ∈ Ideal.map i (IsLocalRing.maximalIdeal V)
         exact hdiffMap
-      simpa [Ideal.smul_top_eq_map] using hdiffMap'
+      simpa only [Ideal.smul_top_eq_map, Submodule.restrictScalars_mem] using hdiffMap'
     have hsum :
         z + (b - z) ∈
           A.toSubmodule ⊔
             IsLocalRing.maximalIdeal V • (⊤ : Submodule V W) :=
       Submodule.add_mem_sup hzA hdiffSmul
     have hsum_eq : z + (b - z) = b := by ring
-    simpa [hsum_eq] using hsum
+    simpa only [Ideal.smul_top_eq_map, hsum_eq] using hsum
   have hjac : IsLocalRing.maximalIdeal V ≤ Ring.jacobson V :=
     (IsLocalRing.ringJacobson_eq_maximalIdeal V).ge
   have hle : (⊤ : Submodule V W) ≤ A.toSubmodule :=
@@ -1679,23 +1696,10 @@ theorem padicCyclotomicUnramified_finiteDimensional_of_primitiveRoot_adjoin_eq_t
     {n : ℕ} {ζ : L} (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n)
     (hζgen : Algebra.adjoin K ({ζ} : Set L) = ⊤) :
     FiniteDimensional K L := by
-  have hζIntegral : IsIntegral K ζ :=
-    padicCyclotomicUnramified_primitiveRoot_isIntegral hn hζ
-  let E := IntermediateField.adjoin K ({ζ} : Set L)
-  let : FiniteDimensional K E :=
-    IntermediateField.adjoin.finiteDimensional hζIntegral
-  have hAlgebraAdjoinLe :
-      Algebra.adjoin K ({ζ} : Set L) ≤ E.toSubalgebra := by
-    apply Algebra.adjoin_le
-    intro x hx
-    exact IntermediateField.subset_adjoin K ({ζ} : Set L) hx
-  have htop : E = (⊤ : IntermediateField K L) := by
-    apply top_unique
-    intro x _hx
-    exact hAlgebraAdjoinLe (hζgen.symm ▸ trivial)
-  let : FiniteDimensional K (⊤ : IntermediateField K L) :=
-    htop ▸ inferInstance
-  exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
+  change Module.Finite K L
+  rw [Module.finite_def, ← Algebra.top_toSubmodule, ← hζgen]
+  exact fg_adjoin_of_finite (Set.finite_singleton ζ)
+    (Set.forall_mem_singleton.mpr (padicCyclotomicUnramified_primitiveRoot_isIntegral hn hζ))
 
 /-- Complete arithmetic-Frobenius endpoint for the unramified cyclotomic extension.
 

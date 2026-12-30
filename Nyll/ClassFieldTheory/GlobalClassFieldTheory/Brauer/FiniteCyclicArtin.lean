@@ -273,7 +273,7 @@ private theorem placeBrauerInvariant_finite_cyclicBrauerClass_of_closureComparis
   let : IsScalarTower K F N := IsScalarTower.of_algebraMap_eq' rfl
   let j₀ : E →ₐ[K] M := localizedCompletionToAlgHom vK w
   let j : E →ₐ[K] N := (c.toAlgHom.restrictScalars K).comp j₀
-  let D := absoluteValueDecompositionGroup K w.1
+  let D := absoluteValueDecompositionGroup K w.val
   let eD : D ≃* Gal(M/F) := decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
   let toGlobal := finitePlaceLocalToGlobalMonoidHom (K := K) (L := ↥E.toIntermediateField) v w
   let f := toGlobal.comp (AlgEquiv.autCongr c.symm).toMonoidHom
@@ -334,7 +334,7 @@ theorem exists_placeUnitArtin_finite_invariant (v : HeightOneSpectrum (𝓞 K))
   let : Algebra F M := finitePlaceLocalArtinLocalizedAlgebra v w
   let : FiniteDimensional F M := finitePlaceLocalArtinFiniteDimensional v w
   let : IsAbelianGalois F M := finitePlaceLocalArtinIsAbelianGalois v w inferInstance
-  let D := absoluteValueDecompositionGroup K w.1
+  let D := absoluteValueDecompositionGroup K w.val
   let eD : D ≃* Gal(M/F) := decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
   let f : Gal(M/F) →* Gal(E/K) :=
     finitePlaceLocalToGlobalMonoidHom (K := K) (L := ↥E.toIntermediateField) v w

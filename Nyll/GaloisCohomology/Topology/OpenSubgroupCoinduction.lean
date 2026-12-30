@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -48,7 +48,7 @@ def openCoinducedValue (g : G) : openCoinduced U A →L[ℤ] A where
   toFun := fun f => f.val g
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  cont := (continuous_eval_const g).comp continuous_subtype_val
+  cont := (continuous_eval_const g).comp continuous_subtypeVal
 
 /-- Evaluation at the identity is the subgroup map of continuous coinduction. -/
 def openCoinducedEval : TopRep.res U.toSubgroup.subtype (openCoinduced U A) ⟶ A := by
@@ -140,7 +140,7 @@ def openCoinducedDiscreteCoordinates [DiscreteTopology A] :
     apply continuous_pi
     intro x
     change Continuous (fun f : openCoinduced U A => f.val (openSubgroupRightCosetSection U x))
-    exact (continuous_eval_const (openSubgroupRightCosetSection U x)).comp continuous_subtype_val
+    exact (continuous_eval_const (openSubgroupRightCosetSection U x)).comp continuous_subtypeVal
   have hInv : Continuous e.symm := continuous_of_discreteTopology
   exact ⟨e, hTo, hInv⟩
 
@@ -161,7 +161,7 @@ theorem openCoinduced_action_continuous [DiscreteTopology A] :
       rcases gf with ⟨g, ⟨f, hf⟩⟩
       rfl
     exact (continuous_eval.comp
-      ((continuous_subtype_val.comp continuous_snd).prodMk
+      ((continuous_subtypeVal.comp continuous_snd).prodMk
         (continuous_const.mul continuous_fst))).congr (fun gf => (heq gf).symm)
   exact (e.symm.continuous.comp hc).congr (fun gf => e.symm_apply_apply _)
 

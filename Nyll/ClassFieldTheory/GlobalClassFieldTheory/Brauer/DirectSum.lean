@@ -53,27 +53,23 @@ private theorem exists_placeRestriction_support (x : Br K) :
   | inl v => exact hS v (fun hin => hv (Finset.inl_mem_disjSum.mpr hin))
   | inr v => exact (hv (Finset.inr_mem_disjSum.mpr (Finset.mem_univ _))).elim
 
-private def localizedTuple (x : Br K) : ⨁ v : Place K, Br (placeCompletion K v) := by
-  classical
-  exact DFinsupp.mk (exists_placeRestriction_support K x).choose
-    (fun v => placeRestriction K v.val x)
+private def directSumOfSupport {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
+    (f : ∀ i, M i) (hf : ∃ s : Finset ι, ∀ i, i ∉ s → f i = 0) : ⨁ i, M i :=
+  DFinsupp.mk' f (Trunc.mk ⟨hf.choose.val, fun i =>
+    (Classical.em (i ∈ hf.choose)).imp_right (hf.choose_spec i)⟩)
+
+private def localizedTuple (x : Br K) : ⨁ v : Place K, Br (placeCompletion K v) :=
+  directSumOfSupport (M := fun v : Place K => Br (placeCompletion K v))
+    (fun v => placeRestriction K v x) (exists_placeRestriction_support K x)
 
 private theorem localizedTuple_apply (x : Br K) (v : Place K) :
-    localizedTuple K x v = placeRestriction K v x := by
-  classical
-  by_cases hv : v ∈ (exists_placeRestriction_support K x).choose
-  · simp only [localizedTuple, DFinsupp.mk_apply, dite_eq_left hv]
-  · simp only [localizedTuple, DFinsupp.mk_apply, dite_eq_right hv]
-    exact ((exists_placeRestriction_support K x).choose_spec v hv).symm
+    localizedTuple K x v = placeRestriction K v x := rfl
 
 /-- The global Brauer localization map into the actual direct sum of local groups. -/
 def localization : Br K →+ (⨁ v : Place K, Br (placeCompletion K v)) where
   toFun := localizedTuple K
-  map_zero' := DFinsupp.ext fun v => by
-    rw [localizedTuple_apply, map_zero, DFinsupp.zero_apply]
-  map_add' x y := DFinsupp.ext fun v => by
-    change localizedTuple K (x + y) v = localizedTuple K x v + localizedTuple K y v
-    rw [localizedTuple_apply, localizedTuple_apply, localizedTuple_apply, map_add]
+  map_zero' := DFinsupp.ext fun v => map_zero (placeRestriction K v)
+  map_add' x y := DFinsupp.ext fun v => map_add (placeRestriction K v) x y
 
 /-- Each direct-sum coordinate is the original restriction at that place. -/
 @[simp]
@@ -86,55 +82,24 @@ abbrev FiniteInfiniteLocalBrauer :=
   (⨁ v : HeightOneSpectrum (𝓞 K), Br (v.adicCompletion K)) ×
     ((v : InfinitePlace K) → Br v.Completion)
 
-private def finiteInfiniteValue (x : FiniteInfiniteLocalBrauer K) :
-    (w : Place K) → Br (placeCompletion K w)
-  | Sum.inl v => x.1 v
-  | Sum.inr v => x.2 v
-
-private def assembleLocalBrauer (x : FiniteInfiniteLocalBrauer K) :
-    ⨁ w : Place K, Br (placeCompletion K w) := by
-  classical
-  let S : Finset (Place K) := x.1.support.disjSum Finset.univ
-  let f (w : S) : Br (placeCompletion K w.val) := finiteInfiniteValue K x w.val
-  exact DFinsupp.mk S f
-
-private theorem assembleLocalBrauer_apply (x : FiniteInfiniteLocalBrauer K) (w : Place K) :
-    assembleLocalBrauer K x w = finiteInfiniteValue K x w := by
-  classical
-  let S : Finset (Place K) := x.1.support.disjSum (Finset.univ : Finset (InfinitePlace K))
-  let f (u : S) : Br (placeCompletion K u.val) := finiteInfiniteValue K x u.val
-  let a : ⨁ v : Place K, Br (placeCompletion K v) := DFinsupp.mk S f
-  change a w = finiteInfiniteValue K x w
-  by_cases hw : w ∈ S
-  · exact DFinsupp.mk_of_mem
-      (β := fun v : Place K => Br (placeCompletion K v)) (x := f) hw
-  · have h0 : finiteInfiniteValue K x w = 0 := by
-      cases w with
-      | inl v =>
-        exact DFinsupp.notMem_support_iff.mp (fun hv => hw (Finset.inl_mem_disjSum.mpr hv))
-      | inr v =>
-        exact (hw (Finset.inr_mem_disjSum.mpr (Finset.mem_univ v))).elim
-    exact (DFinsupp.mk_of_notMem
-      (β := fun v : Place K => Br (placeCompletion K v)) (x := f) hw).trans h0.symm
+private def splitFiniteRight {ι κ : Type*} [Fintype κ] (M : ι ⊕ κ → Type*)
+    [∀ i, AddCommMonoid (M i)] :
+    (⨁ i, M i) ≃+ (⨁ i, M (Sum.inl i)) × (∀ j, M (Sum.inr j)) where
+  toFun x := ⟨DFinsupp.comapDomain Sum.inl Sum.inl_injective x, fun j => x (Sum.inr j)⟩
+  invFun x := directSumOfSupport (M := M) (Sum.rec (fun i => x.1 i) x.2) (by
+    classical
+    refine ⟨x.1.support.disjSum Finset.univ, ?_⟩
+    rintro (i | j) h
+    · exact DFinsupp.notMem_support_iff.mp fun hi => h (Finset.inl_mem_disjSum.mpr hi)
+    · exact (h (Finset.inr_mem_disjSum.mpr (Finset.mem_univ j))).elim)
+  left_inv x := DirectSum.ext fun i => by cases i <;> rfl
+  right_inv x := Prod.ext (DirectSum.ext fun _ => rfl) rfl
+  map_add' x y :=
+    Prod.ext (DFinsupp.comapDomain_add Sum.inl Sum.inl_injective x y) (funext fun _ => rfl)
 
 /-- The finite/infinite product gives the same all-place family with the original coordinates. -/
 def finiteInfiniteLocalBrauerEquiv :
-    (⨁ w : Place K, Br (placeCompletion K w)) ≃+ FiniteInfiniteLocalBrauer K where
-  toFun x := ⟨DFinsupp.comapDomain Sum.inl Sum.inl_injective x, fun v => x (Sum.inr v)⟩
-  invFun := assembleLocalBrauer K
-  left_inv x := by
-    apply DirectSum.ext
-    intro w
-    rw [assembleLocalBrauer_apply]
-    cases w <;> rfl
-  right_inv x := by
-    apply Prod.ext
-    · apply DirectSum.ext
-      intro v
-      exact assembleLocalBrauer_apply K x (Sum.inl v)
-    · funext v
-      exact assembleLocalBrauer_apply K x (Sum.inr v)
-  map_add' x y :=
-    Prod.ext (DFinsupp.comapDomain_add Sum.inl Sum.inl_injective x y) (funext fun _ => rfl)
+    (⨁ w : Place K, Br (placeCompletion K w)) ≃+ FiniteInfiniteLocalBrauer K :=
+  splitFiniteRight (fun w : Place K => Br (placeCompletion K w))
 
 end ClassFieldTheory.Brauer

@@ -38,14 +38,14 @@ global compositum at its synchronized place above `p`.  Naming this natural
 number keeps the completion/localization type out of later declaration
 types. -/
 noncomputable def kroneckerWeberGlobalCompositumValuationInertiaCard
-    (p : Nat.Primes) [Fact p.1.Prime]
+    (p : Nat.Primes) [Fact p.val.Prime]
     (hp : p ∈ kroneckerWeberRamifiedPrimes (L := L)) : ℕ := by
   let M := kroneckerWeberCompositumField L
   let wM :=
     kroneckerWeberGlobalCompositumCyclotomicPadicExtension (L := L) p hp
-  let vK := Rat.AbsoluteValue.padic p.1
+  let vK := Rat.AbsoluteValue.padic p.val
   let hw := HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
-    vK wM (rationalPadicAbsoluteValue_nonarchimedean p.1)
+    vK wM (rationalPadicAbsoluteValue_nonarchimedean p.val)
   exact Nat.card
     (RamificationTheory.HilbertRamification.ValuationSubring.inertiaGroup ℚ
       (HilbertRamification.absoluteValueExtensionValuationSubring
@@ -53,28 +53,28 @@ noncomputable def kroneckerWeberGlobalCompositumValuationInertiaCard
 
 /-- The exact local factor used in the global product estimate. -/
 theorem kroneckerWeberGlobalCompositumValuationInertiaCard_le
-    (p : Nat.Primes) [Fact p.1.Prime]
+    (p : Nat.Primes) [Fact p.val.Prime]
     (hp : p ∈ kroneckerWeberRamifiedPrimes (L := L)) :
     kroneckerWeberGlobalCompositumValuationInertiaCard (L := L) p hp ≤
       Nat.totient
-        (p.1 ^ kroneckerWeberLocalRamificationExponent (L := L) p) := by
+        (p.val ^ kroneckerWeberLocalRamificationExponent (L := L) p) := by
   let M := kroneckerWeberCompositumField L
   let wM :=
     kroneckerWeberGlobalCompositumCyclotomicPadicExtension (L := L) p hp
   let r := kroneckerWeberLocalCompositumCoprimePart (L := L) p
   let e := kroneckerWeberLocalRamificationExponent (L := L) p
-  have hpr : Nat.Coprime p.1 r :=
+  have hpr : Nat.Coprime p.val r :=
     kroneckerWeberLocalCompositumCoprimePart_coprime (L := L) p
   have hi :=
     kroneckerWeberGlobalCompositumLocalizationEmbedding (L := L) p hp
   change Nonempty
-    (globalPadicLocalizationCyclotomicAlgHom p.1 M wM
-      (r * p.1 ^ e)) at hi
-  let i : globalPadicLocalizationCyclotomicAlgHom p.1 M wM
-      (r * p.1 ^ e) := Classical.choice hi
+    (globalPadicLocalizationCyclotomicAlgHom p.val M wM
+      (r * p.val ^ e)) at hi
+  let i : globalPadicLocalizationCyclotomicAlgHom p.val M wM
+      (r * p.val ^ e) := Classical.choice hi
   rw [kroneckerWeberGlobalCompositumValuationInertiaCard]
   exact globalPadicInertia_natCard_le_coprimeCyclotomicPrimePowTotient
-    p.1 M wM r e hpr i
+    p.val M wM r e hpr i
 
 end KroneckerWeber
 

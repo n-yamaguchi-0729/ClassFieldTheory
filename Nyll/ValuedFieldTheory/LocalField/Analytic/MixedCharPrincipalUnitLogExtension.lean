@@ -80,7 +80,7 @@ theorem principalUnitLogOfMixedChar_map_of_hasExtension
     [CharP (IsLocalRing.ResidueField vL.valuationSubring) p]
     (a : CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation vK) 1)
     (b : CompleteDVF.higherPrincipalUnitGroup (completeDVFOfWithZeroValuation vL) 1)
-    (hab : algebraMap K L (a.1.val : K) = (b.1.val : L)) :
+    (hab : algebraMap K L (a.val.val : K) = (b.val.val : L)) :
     algebraMap K L (principalUnitLogOfMixedChar vK p a).toAdd =
       (principalUnitLogOfMixedChar vL p b).toAdd := by
   rw [principalUnitLogOfMixedChar_apply_toAdd, principalUnitLogOfMixedChar_apply_toAdd]

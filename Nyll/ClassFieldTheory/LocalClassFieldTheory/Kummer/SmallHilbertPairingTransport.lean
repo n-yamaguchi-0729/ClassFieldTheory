@@ -49,10 +49,10 @@ noncomputable def powerClassGroupEquivOfRingEquiv
     QuotientGroup.map NG NF eu.symm.toMonoidHom hgf
   change (Fˣ ⧸ NF) ≃* (Gˣ ⧸ NG)
   refine MonoidHom.toMulEquiv fwd bwd ?_ ?_
-  · ext x
-    simp [fwd, bwd]
-  · ext x
-    simp [fwd, bwd]
+  · apply QuotientGroup.monoidHom_ext
+    exact MonoidHom.ext fun x => congrArg (QuotientGroup.mk' NF) (eu.symm_apply_apply x)
+  · apply QuotientGroup.monoidHom_ext
+    exact MonoidHom.ext fun x => congrArg (QuotientGroup.mk' NG) (eu.apply_symm_apply x)
 
 /-- A field equivalence identifies the `n`-th roots of unity. -/
 noncomputable def rootsOfUnityEquivOfRingEquiv
@@ -94,14 +94,15 @@ theorem isKummerNorm_iff_of_ringEquiv
   let pF : Polynomial F := Polynomial.X ^ (n : ℕ) - Polynomial.C (a : F)
   let pG : Polynomial G := Polynomial.X ^ (n : ℕ) - Polynomial.C (eu a : G)
   have hpmap : pF.map e.toRingHom = pG := by
-    simp [pF, pG, eu, Polynomial.map_sub, Polynomial.map_pow,
-      Polynomial.map_X, Polynomial.map_C, Units.coe_mapEquiv]
+    have he : (eu a : G) = e.toRingHom (a : F) := rfl
+    dsimp only [pF, pG]
+    rw [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C, he]
   let eqv : AdjoinRoot pF ≃+* AdjoinRoot pG :=
     AdjoinRoot.mapRingEquiv e pF pG (Associated.of_eq hpmap)
   have hcomp : RingHom.comp (algebraMap G (AdjoinRoot pG)) e.toRingHom =
       RingHom.comp eqv.toRingHom (algebraMap F (AdjoinRoot pF)) := by
     ext x
-    simp [eqv, AdjoinRoot.algebraMap_eq]
+    exact (AdjoinRoot.map_of e.toRingHom pF pG (Associated.of_eq hpmap).symm.dvd x).symm
   have hnorm (y : AdjoinRoot pF) :
       e (Algebra.norm F y) = Algebra.norm G (eqv y) := by
     have h := Algebra.norm_eq_of_equiv_equiv e eqv hcomp y
@@ -110,26 +111,14 @@ theorem isKummerNorm_iff_of_ringEquiv
     ∃ z : (AdjoinRoot pG)ˣ, Algebra.norm G (z : AdjoinRoot pG) = (eu b : G)
   constructor
   · rintro ⟨y, hy⟩
-    let z : (AdjoinRoot pG)ˣ := Units.mapEquiv eqv.toMulEquiv y
-    refine ⟨z, ?_⟩
-    change Algebra.norm G (eqv (y : AdjoinRoot pF)) = (eu b : G)
-    calc
-      Algebra.norm G (eqv (y : AdjoinRoot pF)) =
-          e (Algebra.norm F (y : AdjoinRoot pF)) := (hnorm _).symm
-      _ = e (b : F) := congrArg e hy
-      _ = (eu b : G) := by simp [eu]
+    exact ⟨Units.mapEquiv eqv.toMulEquiv y,
+      (hnorm (y : AdjoinRoot pF)).symm.trans (congrArg e hy)⟩
   · rintro ⟨z, hz⟩
     let y : (AdjoinRoot pF)ˣ := (Units.mapEquiv eqv.toMulEquiv).symm z
     refine ⟨y, ?_⟩
     apply e.injective
-    calc
-      e (Algebra.norm F (y : AdjoinRoot pF)) =
-          Algebra.norm G (eqv (y : AdjoinRoot pF)) := hnorm _
-      _ = Algebra.norm G (z : AdjoinRoot pG) := by
-            congr 1
-            simp [y]
-      _ = (eu b : G) := hz
-      _ = e (b : F) := by simp [eu]
+    exact (hnorm (y : AdjoinRoot pF)).trans
+      ((congrArg (Algebra.norm G) (eqv.apply_symm_apply (z : AdjoinRoot pG))).trans hz)
 
 /-- Pull a pairing on power classes across an equivalence of base fields. -/
 noncomputable def hilbertPairingOfRingEquiv
@@ -175,12 +164,13 @@ theorem hilbertPairingOfRingEquiv_isSteinberg
     intro hz
     apply ha
     have hzG := congrArg e hz
-    simpa [a0, eu] using hzG
+    change e (1 - e.symm (a : G)) = e 0 at hzG
+    rwa [map_sub, map_one, e.apply_symm_apply, map_zero] at hzG
   let c0 : Fˣ := Units.mk0 (1 - (a0 : F)) ha0
   have hc0 : eu.symm (Units.mk0 (1 - (a : G)) ha) = c0 := by
     apply Units.ext
-    change e.symm (1 - (a : G)) = 1 - (a0 : F)
-    simp [a0, eu]
+    change e.symm (1 - (a : G)) = 1 - e.symm (a : G)
+    rw [map_sub, map_one]
   change hilbertPairingOfRingEquiv e n hmu B (powerClass G n a)
     (powerClass G n (Units.mk0 (1 - (a : G)) ha)) = 1
   rw [hilbertPairingOfRingEquiv_apply,

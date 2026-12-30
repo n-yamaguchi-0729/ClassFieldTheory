@@ -79,7 +79,7 @@ theorem infinitePlaceKummerRootCharacter_localGlobal_of_real_of_left_pos
     not_lt_of_ge ha.le
   symm
   apply Subtype.ext
-  simp [infinitePlaceHilbertSymbol, hn, hv, haNotNeg]
+  simp only [infinitePlaceHilbertSymbol, hn, ↓reduceDIte, hv, haNotNeg, OneMemClass.coe_one]
 
 /-- Complete quadratic comparison at a real infinite place. -/
 theorem infinitePlaceKummerRootCharacter_localGlobal_of_real_of_two
@@ -143,29 +143,29 @@ theorem infinitePlaceKummerRootCharacter_localGlobal
     rcases hnCases with hnOne | hnTwo
     · apply Subtype.ext
       have hleft :=
-        (infinitePlaceKummerRootCharacter K n hnK hmu v a b).2
-      have hright := (infinitePlaceHilbertSymbol K n v a b).2
+        (infinitePlaceKummerRootCharacter K n hnK hmu v a b).property
+      have hright := (infinitePlaceHilbertSymbol K n v a b).property
       have hleftOne :
-          (infinitePlaceKummerRootCharacter K n hnK hmu v a b).1 = 1 := by
+          (infinitePlaceKummerRootCharacter K n hnK hmu v a b).val = 1 := by
         calc
-          (infinitePlaceKummerRootCharacter K n hnK hmu v a b).1 =
-              (infinitePlaceKummerRootCharacter K n hnK hmu v a b).1 ^ 1 :=
+          (infinitePlaceKummerRootCharacter K n hnK hmu v a b).val =
+              (infinitePlaceKummerRootCharacter K n hnK hmu v a b).val ^ 1 :=
             (pow_one _).symm
-          _ = (infinitePlaceKummerRootCharacter K n hnK hmu v a b).1 ^
+          _ = (infinitePlaceKummerRootCharacter K n hnK hmu v a b).val ^
                 (n : ℕ) := congrArg
                   (fun m : ℕ =>
                     (infinitePlaceKummerRootCharacter
-                      K n hnK hmu v a b).1 ^ m) hnOne.symm
+                      K n hnK hmu v a b).val ^ m) hnOne.symm
           _ = 1 := hleft
       have hrightOne :
-          (infinitePlaceHilbertSymbol K n v a b).1 = 1 := by
+          (infinitePlaceHilbertSymbol K n v a b).val = 1 := by
         calc
-          (infinitePlaceHilbertSymbol K n v a b).1 =
-              (infinitePlaceHilbertSymbol K n v a b).1 ^ 1 :=
+          (infinitePlaceHilbertSymbol K n v a b).val =
+              (infinitePlaceHilbertSymbol K n v a b).val ^ 1 :=
             (pow_one _).symm
-          _ = (infinitePlaceHilbertSymbol K n v a b).1 ^ (n : ℕ) :=
+          _ = (infinitePlaceHilbertSymbol K n v a b).val ^ (n : ℕ) :=
             congrArg
-              (fun m : ℕ => (infinitePlaceHilbertSymbol K n v a b).1 ^ m)
+              (fun m : ℕ => (infinitePlaceHilbertSymbol K n v a b).val ^ m)
               hnOne.symm
           _ = 1 := hright
       exact hleftOne.trans hrightOne.symm

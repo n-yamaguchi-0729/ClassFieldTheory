@@ -52,11 +52,11 @@ private theorem nthRootsSubgroupMap_comp_eq_unitsMap
     (hmap : ∀ y : F,
       algebraMap C S (algebraMap F C y) = f (algebraMap F L y)) :
     (nthRootsSubgroupMap C S m
-        (nthRootsSubgroupMap F C m x)).1 =
+        (nthRootsSubgroupMap F C m x)).val =
       Units.map f.toMonoidHom
-        (Units.map (algebraMap F L).toMonoidHom x.1) := by
+        (Units.map (algebraMap F L).toMonoidHom x.val) := by
   apply Units.ext
-  exact hmap (x.1 : F)
+  exact hmap (x.val : F)
 
 private theorem rootQuotient_map_ringHom_of_action
     {F G L S : Type} [Field F] [Field G] [Field L] [Field S]
@@ -96,8 +96,8 @@ private theorem finitePlaceArtin_apply_localized
       (finitePlaceLocalArtinFiniteDimensional v w)
       (finitePlaceLocalArtinIsAbelianGalois v w hKLfinite)
       (finitePlaceLocalArtinInput v x))
-        (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 z) =
-      AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+        (AbsoluteValue.toAlgebraicLocalization vK w.val w.property z) =
+      AbsoluteValue.toAlgebraicLocalization vK w.val w.property
         ((finitePlaceArtinMonoidHomOfExtension
           (K := K) (L := L) v w x) z) := by
   intro vK E sharedOwner3
@@ -116,12 +116,12 @@ private theorem finitePlaceArtin_apply_localized
     finitePlaceArtinMonoidHomOfExtension_apply_normalized
       (K := K) (L := L) v w x
   let hvK : vK.IsNontrivial := RayClass.adicAbv_isNontrivial v
-  let eD : absoluteValueDecompositionGroup K w.1 ≃* Gal(E/vK.Completion) :=
+  let eD : absoluteValueDecompositionGroup K w.val ≃* Gal(E/vK.Completion) :=
     decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
-  let delta : absoluteValueDecompositionGroup K w.1 := eD.symm sigmaE
+  let delta : absoluteValueDecompositionGroup K w.val := eD.symm sigmaE
   have hdelta : eD delta = sigmaE := eD.apply_symm_apply sigmaE
-  change sigmaE (AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 z) =
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (sigmaG z)
+  change sigmaE (AbsoluteValue.toAlgebraicLocalization vK w.val w.property z) =
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property (sigmaG z)
   dsimp only [sigmaG]
   rw [hfactor]
   rw [← hdelta]
@@ -186,7 +186,7 @@ private noncomputable def finitePlaceKummerGlobalToLocalRingHom
     finitePlaceKummerLocalizedAlgebra K n hnK v b w
   let e := finitePlaceKummerLocalGlobalAlgEquiv K n hnK hmu v b w
   let toE : L →+* E :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   exact e.symm.toRingHom.comp toE
 
 /-- The global-to-local Kummer map extends the canonical scalar map from
@@ -214,7 +214,7 @@ private theorem finitePlaceKummerGlobalToLocalRingHom_commutes
     finitePlaceKummerLocalizedAlgebra K n hnK v b w
   let e := finitePlaceKummerLocalGlobalAlgEquiv K n hnK hmu v b w
   let toE : L →+* E :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   change algebraMap C S (algebraMap K C y) =
     e.symm (toE (algebraMap K L y))
   apply e.injective
@@ -223,7 +223,7 @@ private theorem finitePlaceKummerGlobalToLocalRingHom_commutes
         algebraMap C E (algebraMap K C y) := e.commutes _
     _ = toE (algebraMap K L y) :=
       (AbsoluteValue.toAlgebraicLocalization_algebraMap
-        vK w.1 w.2 y).symm
+        vK w.val w.property y).symm
     _ = e (e.symm (toE (algebraMap K L y))) :=
       (e.apply_symm_apply _).symm
 
@@ -376,7 +376,7 @@ private noncomputable def finitePlaceKummerCommonRootAction
         (chosenSimpleKummerExtension_finiteDimensional K n hnK b)
   let e := finitePlaceKummerLocalGlobalAlgEquiv K n hnK hmu v b w
   let toE : L →+* E :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   let uL : Lˣ := chosenSimpleKummerRootUnit K n hnK b
   exact e.symm (localizedDirectActionValue K v w aC (toE (uL : L)))
 
@@ -418,7 +418,7 @@ private theorem finitePlaceKummerTransportedArtinRoot_eq_common
         (chosenSimpleKummerExtension_finiteDimensional K n hnK b)
   let e := finitePlaceKummerLocalGlobalAlgEquiv K n hnK hmu v b w
   let toE : L →+* E :=
-    AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+    AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   let f : L →+* S := e.symm.toRingHom.comp toE
   let uL : Lˣ := chosenSimpleKummerRootUnit K n hnK b
   let sigmaE : Gal(E/C) := abelianLocalArtinMonoidHom C E aC
@@ -463,7 +463,7 @@ private noncomputable def localizedInputActionValue
       (NumberField.HeightOneSpectrum.adicAbv K v) w :=
   localizedDirectActionValue K v w (finitePlaceLocalArtinInput v x)
     (AbsoluteValue.toAlgebraicLocalization
-      (NumberField.HeightOneSpectrum.adicAbv K v) w.1 w.2 z)
+      (NumberField.HeightOneSpectrum.adicAbv K v) w.val w.property z)
 
 private noncomputable def localizedGlobalActionValue
     {L : Type} [Field L] [Algebra K L]
@@ -475,7 +475,7 @@ private noncomputable def localizedGlobalActionValue
     AlgebraicNumberTheory.Valuations.LocalizedCompletion
       (NumberField.HeightOneSpectrum.adicAbv K v) w :=
   AbsoluteValue.toAlgebraicLocalization
-    (NumberField.HeightOneSpectrum.adicAbv K v) w.1 w.2
+    (NumberField.HeightOneSpectrum.adicAbv K v) w.val w.property
     (finitePlaceArtinMonoidHomOfExtension
       (K := K) (L := L) v w x z)
 
@@ -572,7 +572,7 @@ private theorem finitePlaceKummerCommonImage_eq_localizedInputValue
     Units.map (algebraMap K (v.adicCompletion K)).toMonoidHom a
   let aC : Cˣ := finitePlaceHilbert_completionUnit K v a
   let z : L := chosenSimpleKummerRootUnit K n hnK b
-  let toE : L →+* E := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2
+  let toE : L →+* E := AbsoluteValue.toAlgebraicLocalization vK w.val w.property
   let e := finitePlaceKummerLocalGlobalAlgEquiv K n hnK hmu v b w
   let directFor (y : Cˣ) : E :=
     localizedDirectActionValue K v w y (toE z)
@@ -599,7 +599,7 @@ private theorem finitePlaceKummerGlobalArtin_localized_action
     finitePlaceKummerLocalGlobalAlgEquiv K n hnK hmu v b w
         (finitePlaceKummerCommonRootAction K n hnK hmu v a b w) =
       AbsoluteValue.toAlgebraicLocalization
-        (NumberField.HeightOneSpectrum.adicAbv K v) w.1 w.2
+        (NumberField.HeightOneSpectrum.adicAbv K v) w.val w.property
         (finitePlaceKummerGlobalArtinAutomorphism
           K n hnK hmu v a b w
           (chosenSimpleKummerRootUnit K n hnK b)) := by
@@ -612,7 +612,7 @@ private theorem finitePlaceKummerGlobalArtin_localized_action
     _ = finitePlaceKummerLocalizedGlobalValue K n hnK hmu v a b w :=
       finitePlaceKummerLocalizedValue_eq K n hnK hmu v a b w
     _ = AbsoluteValue.toAlgebraicLocalization
-        (NumberField.HeightOneSpectrum.adicAbv K v) w.1 w.2
+        (NumberField.HeightOneSpectrum.adicAbv K v) w.val w.property
         (finitePlaceKummerGlobalArtinAutomorphism
           K n hnK hmu v a b w
           (chosenSimpleKummerRootUnit K n hnK b)) := rfl
@@ -640,7 +640,7 @@ private theorem finitePlaceKummerCommonRootAction_eq_global
   have h := finitePlaceKummerGlobalArtin_localized_action K n hnK hmu v a b w
   have hcancel : e (finitePlaceKummerGlobalToLocalRingHom K n hnK hmu v b w y) =
       AbsoluteValue.toAlgebraicLocalization (NumberField.HeightOneSpectrum.adicAbv K v)
-        w.1 w.2 y := by
+        w.val w.property y := by
     unfold finitePlaceKummerGlobalToLocalRingHom
     exact e.apply_symm_apply _
   exact e.injective (h.trans hcancel.symm)
@@ -788,7 +788,7 @@ private theorem finitePlaceKummerMappedGlobalCharacter_units
       finitePlaceKummerRootCharacterOfExtension
         K n hnK hmu v a b w
     Units.map f.toMonoidHom
-        (Units.map (algebraMap K L).toMonoidHom globalValue.1) =
+        (Units.map (algebraMap K L).toMonoidHom globalValue.val) =
       Units.map f.toMonoidHom
         (rootQuotient (K := K) (L := L) uL sigmaG) := by
   intro L f uL sigmaG globalValue
@@ -876,7 +876,7 @@ private theorem finitePlaceKummerLocalHilbert_units
     let sigmaS := finitePlaceKummerLocalArtinAutomorphism
       K n hnK hmu v a b
     Units.map (algebraMap C S).toMonoidHom
-        (finitePlaceLocalHilbertSymbol K n hnK hmu v a b).1 =
+        (finitePlaceLocalHilbertSymbol K n hnK hmu v a b).val =
       rootQuotient (K := C) (L := S) uS sigmaS := by
   intro C S
   let hnC := finitePlaceHilbert_natCast_ne_zero K n hnK v
@@ -902,11 +902,11 @@ private theorem finitePlaceKummerLocalHilbert_units
     LocalClassFieldTheory.Kummer.localHilbertSymbol_map_eq_rootQuotient
       C n hnC hmuC aC bC
   have hroot :
-      Units.map (algebraMap C S).toMonoidHom localValue.1 =
+      Units.map (algebraMap C S).toMonoidHom localValue.val =
         rootQuotient (K := C) (L := S) uS sigmaS := by
     have h := congrArg Subtype.val hmap
     change
-      Units.map (algebraMap C S).toMonoidHom localValue.1 =
+      Units.map (algebraMap C S).toMonoidHom localValue.val =
         rootQuotient (K := C) (L := S) uS sigmaS at h
     exact h
   have hvalue :
@@ -953,13 +953,13 @@ theorem finitePlaceKummerRootCharacterOfExtension_localGlobal
   apply Subtype.ext
   change
     (nthRootsSubgroupMap C S (n : ℕ)
-      (nthRootsSubgroupMap K C (n : ℕ) globalValue)).1 =
-        (nthRootsSubgroupMap C S (n : ℕ) localValue).1
+      (nthRootsSubgroupMap K C (n : ℕ) globalValue)).val =
+        (nthRootsSubgroupMap C S (n : ℕ) localValue).val
   calc
     (nthRootsSubgroupMap C S (n : ℕ)
-        (nthRootsSubgroupMap K C (n : ℕ) globalValue)).1 =
+        (nthRootsSubgroupMap K C (n : ℕ) globalValue)).val =
       Units.map f.toMonoidHom
-        (Units.map (algebraMap K L).toMonoidHom globalValue.1) :=
+        (Units.map (algebraMap K L).toMonoidHom globalValue.val) :=
       nthRootsSubgroupMap_comp_eq_unitsMap
         (n : ℕ) globalValue f
           (finitePlaceKummerGlobalToLocalRingHom_commutes
@@ -971,10 +971,10 @@ theorem finitePlaceKummerRootCharacterOfExtension_localGlobal
     _ = rootQuotient (K := C) (L := S) uS sigmaS :=
       finitePlaceKummerRootQuotient_eq_local
         K n hnK hmu v a b w
-    _ = Units.map (algebraMap C S).toMonoidHom localValue.1 :=
+    _ = Units.map (algebraMap C S).toMonoidHom localValue.val :=
       (finitePlaceKummerLocalHilbert_units
         K n hnK hmu v a b).symm
-    _ = (nthRootsSubgroupMap C S (n : ℕ) localValue).1 := rfl
+    _ = (nthRootsSubgroupMap C S (n : ℕ) localValue).val := rfl
 
 /-- The canonical finite-place Kummer root character is the finite-place
 Hilbert symbol. -/

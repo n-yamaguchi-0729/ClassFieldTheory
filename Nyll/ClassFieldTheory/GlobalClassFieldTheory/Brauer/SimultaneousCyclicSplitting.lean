@@ -223,7 +223,7 @@ theorem exists_cyclicStage_finitePlace_degree_dvd_and_ramifies_real
   let e (j : J) := (d j.1 : ℕ).factorization (p j) - 1
   obtain ⟨E, hcyc, hfin, hreal⟩ :=
     exists_cyclicStage_finitePlace_primePower_dvd_and_ramifies_real K w p e
-      (fun j => Nat.prime_of_mem_primeFactors j.2.2)
+      (fun j => Nat.prime_of_mem_primeFactors j.2.property)
   refine ⟨E, hcyc, fun i => ?_, hreal⟩
   let N := Module.finrank (ChosenFinitePlaceBaseCompletion (K := K) (v i))
     (ChosenFinitePlaceLocalizedCompletion (K := K) (L := E) (v i))
@@ -264,12 +264,12 @@ theorem exists_cyclicStage_for_localBrauerTuple
       ∀ v : InfinitePlace K, v.IsReal → (chosenInfinitePlaceAbove (L := E) v).IsRamified K := by
   classical
   let S := x.support.preimage (Sum.inl : HeightOneSpectrum (𝓞 K) → Place K) Sum.inl_injective.injOn
-  let d (v : ↥S) : ℕ+ := ⟨addOrderOf (x (Sum.inl v.1)), by
-    let e := finitePlaceBrauerInvariantEquiv K v.1
+  let d (v : ↥S) : ℕ+ := ⟨addOrderOf (x (Sum.inl v.val)), by
+    let e := finitePlaceBrauerInvariantEquiv K v.val
     rw [← addOrderOf_injective e.toAddMonoidHom e.injective]
-    exact addOrderOf_rationalCircle_pos (e (x (Sum.inl v.1)))⟩
+    exact addOrderOf_rationalCircle_pos (e (x (Sum.inl v.val)))⟩
   obtain ⟨E, hcyc, hfin, hreal⟩ :=
-    exists_cyclicStage_finitePlace_degree_dvd_and_ramifies_real K (fun v : ↥S => v.1) d
+    exists_cyclicStage_finitePlace_degree_dvd_and_ramifies_real K (fun v : ↥S => v.val) d
   refine ⟨E, hcyc, fun v => ?_, hreal⟩
   by_cases hv : v ∈ S
   · exact hfin ⟨v, hv⟩

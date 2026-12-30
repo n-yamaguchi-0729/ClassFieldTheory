@@ -53,12 +53,12 @@ theorem lowerRamificationGroup_eventually_bot
       rw [Ideal.iInf_pow_eq_bot_of_isLocalRing m hm] at hmem
       exact sub_eq_zero.mp ((Submodule.mem_bot A).mp hmem)
     have hring :
-        (σ.1 : L ≃ₐ[K] L).toRingHom =
+        (σ.val : L ≃ₐ[K] L).toRingHom =
           (1 : L ≃ₐ[K] L).toRingHom := by
       apply IsFractionRing.ringHom_ext (A := A)
       intro x
       have hx := congrArg (fun y : A => (y : L)) (hfix x)
-      change (σ.1 : L ≃ₐ[K] L) (x : L) = (x : L) at hx
+      change (σ.val : L ≃ₐ[K] L) (x : L) = (x : L) at hx
       exact hx
     apply Subtype.ext
     apply AlgEquiv.ext

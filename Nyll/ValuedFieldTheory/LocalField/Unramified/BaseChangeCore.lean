@@ -30,6 +30,29 @@ open scoped Polynomial
 namespace AlgebraicNumberTheory
 namespace Valuations
 
+private theorem residue_generator_of_degree
+    {k E : Type*} [Field k] [Field E] [Algebra k E] [FiniteDimensional k E]
+    {x : E} (hx : IsSeparable k x) {n : ℕ}
+    (hdeg : (minpoly k x).natDegree = n) (hle : Module.finrank k E ≤ n) :
+    Algebra.IsSeparable k E ∧ n = Module.finrank k E ∧
+      IntermediateField.adjoin k ({x} : Set E) = ⊤ := by
+  have hsub : Module.finrank k (IntermediateField.adjoin k ({x} : Set E)) = n :=
+    (IntermediateField.adjoin.finrank hx.isIntegral).trans hdeg
+  have heq : n = Module.finrank k E := by
+    apply Nat.le_antisymm _ hle
+    rw [← hsub]
+    simpa only [IntermediateField.finrank_top'] using
+      IntermediateField.finrank_le_of_le_right
+        (show IntermediateField.adjoin k ({x} : Set E) ≤ ⊤ from le_top)
+  have htop : IntermediateField.adjoin k ({x} : Set E) = ⊤ := by
+    apply IntermediateField.eq_of_le_of_finrank_eq le_top
+    rw [hsub, IntermediateField.finrank_top', heq]
+  have : Algebra.IsSeparable k (IntermediateField.adjoin k ({x} : Set E)) :=
+    (IntermediateField.isSeparable_adjoin_iff_isSeparable k E).2
+      (Set.forall_mem_singleton.mpr hx)
+  exact ⟨AlgEquiv.Algebra.isSeparable
+    ((IntermediateField.equivOfEq htop).trans IntermediateField.topEquiv), heq, htop⟩
+
 /-! The private core retains both conclusions produced by the same degree
 comparison: finite unramifiedness and generation of the target residue field
 by the supplied generator's residue. -/
@@ -153,7 +176,6 @@ private theorem primitive_separable_integral_model_core
   have halphaSep : IsSeparable k alpha := by
     rw [IsSeparable, ← hqMinpoly]
     exact hqSep
-  have halphaIntegral : IsIntegral k alpha := halphaSep.isIntegral
   have hfieldDegree :
       Module.finrank K L = (minpoly K (a : L)).natDegree := by
     have hAdjoin :
@@ -192,32 +214,6 @@ private theorem primitive_separable_integral_model_core
       @FiniteDimensional k ell _ _ algebraModule := by
     rw [← hresidueModule]
     exact hresfin
-  have hfinTopAlgebra :
-      FiniteDimensional k (⊤ : IntermediateField k ell) :=
-    @IntermediateField.finiteDimensional_left
-      k ell _ _ _ (⊤ : IntermediateField k ell) hresfinAlgebra
-  have hresidueSubDegree :
-      Module.finrank k
-          (IntermediateField.adjoin k ({alpha} : Set ell)) =
-        Module.finrank K L := by
-    rw [IntermediateField.adjoin.finrank halphaIntegral, ← hqMinpoly]
-    exact hqDegree
-  have hsuble :
-      Module.finrank K L ≤
-        @Module.finrank k ell _ _ residueModule := by
-    calc
-      Module.finrank K L =
-          Module.finrank k
-            (IntermediateField.adjoin k ({alpha} : Set ell)) :=
-        hresidueSubDegree.symm
-      _ ≤ @Module.finrank k ell _ _ algebraModule := by
-        simpa using
-          (@IntermediateField.finrank_le_of_le_right
-            k ell _ _ _
-            (IntermediateField.adjoin k ({alpha} : Set ell))
-            (⊤ : IntermediateField k ell) hfinTopAlgebra le_top)
-      _ = @Module.finrank k ell _ _ residueModule := by
-        rw [hresidueModule]
   let : Finite (ExponentialValueGroupQuotient v w) :=
     exponentialValueGroupQuotient_finite_of_finiteDimensional v w hExt
   have hepos : 0 < exponentialRamificationIndex v w := by
@@ -230,52 +226,14 @@ private theorem primitive_separable_integral_model_core
       @Module.finrank k ell _ _ residueModule ≤ Module.finrank K L := by
     change exponentialResidueDegree v w hExt ≤ Module.finrank K L
     nlinarith
-  have hdegreeEq :
-      Module.finrank K L =
-        @Module.finrank k ell _ _ residueModule :=
-    Nat.le_antisymm hsuble hresle
-  have hdegreeEqAlgebra :
-      Module.finrank K L =
-        @Module.finrank k ell _ _ algebraModule := by
-    calc
-      Module.finrank K L =
-          @Module.finrank k ell _ _ residueModule := hdegreeEq
-      _ = @Module.finrank k ell _ _ algebraModule := by
-        rw [hresidueModule]
-  have hAdjoinResidue :
-      IntermediateField.adjoin k ({alpha} : Set ell) =
-        (⊤ : IntermediateField k ell) := by
-    refine @IntermediateField.eq_of_le_of_finrank_eq
-      k ell _ _ _
-      (IntermediateField.adjoin k ({alpha} : Set ell))
-      (⊤ : IntermediateField k ell) hfinTopAlgebra le_top ?_
-    calc
-      Module.finrank k
-          (IntermediateField.adjoin k ({alpha} : Set ell)) =
-          Module.finrank K L := hresidueSubDegree
-      _ = @Module.finrank k ell _ _ algebraModule := hdegreeEqAlgebra
-      _ = Module.finrank k (⊤ : IntermediateField k ell) :=
-        IntermediateField.finrank_top'.symm
-  have hsepAdjoin : Algebra.IsSeparable k
-      (IntermediateField.adjoin k ({alpha} : Set ell)) :=
-    (IntermediateField.isSeparable_adjoin_iff_isSeparable k ell).2 (by
-      intro x hx
-      have hxalpha : x = alpha := by simpa using hx
-      subst x
-      exact halphaSep)
-  let eTop : IntermediateField.adjoin k ({alpha} : Set ell) ≃ₐ[k] ell :=
-    (IntermediateField.equivOfEq hAdjoinResidue).trans
-      (IntermediateField.topEquiv :
-        (⊤ : IntermediateField k ell) ≃ₐ[k] ell)
-  have hsepEll : Algebra.IsSeparable k ell := by
-    let : Algebra.IsSeparable k
-        (IntermediateField.adjoin k ({alpha} : Set ell)) := hsepAdjoin
-    exact AlgEquiv.Algebra.isSeparable eTop
-  refine ⟨⟨?_, ?_⟩, hAdjoinResidue⟩
-  · exact hsepEll
-  · change Module.finrank K L =
-      @Module.finrank k ell _ _ residueModule
-    exact hdegreeEq
+  have hdeg : (minpoly k alpha).natDegree = Module.finrank K L := hqMinpoly ▸ hqDegree
+  rw [hresidueModule] at hresle
+  obtain ⟨hsep, heq, htop⟩ :=
+    @residue_generator_of_degree k ell _ _ _ hresfinAlgebra alpha halphaSep _ hdeg hresle
+  refine ⟨⟨hsep, ?_⟩, htop⟩
+  change Module.finrank K L = @Module.finrank k ell _ _ residueModule
+  rw [hresidueModule]
+  exact heq
 
 /-- Primitive-generator form of the finite base-change argument in
 the unramified base-change theorem.

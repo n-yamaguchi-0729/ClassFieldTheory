@@ -53,11 +53,7 @@ theorem card_inertia_eq_ramificationIndex_of_finite_separable
   rw [HilbertRamification.Dedekind.dedekindRamification_inertia_card_eq_ramificationIdxIn
     (A := base.valuationSubring) (B := target.valuationSubring)
     base.maximalIdeal target.maximalIdeal G base.maximalIdeal_ne_bot]
-  simpa [ramificationIndex] using
-    (Ideal.ramificationIdxIn_eq_ramificationIdx
-      base.maximalIdeal target.maximalIdeal G).trans
-      (Ideal.ramificationIdx'_eq_ramificationIdx
-        base.maximalIdeal target.maximalIdeal base.maximalIdeal_ne_bot).symm
+  exact Ideal.ramificationIdxIn_eq_ramificationIdx base.maximalIdeal target.maximalIdeal G
 
 end ValuationTheory.DiscreteValuationField.ValuedExtension
 

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -282,7 +282,7 @@ def embeddedTransferStage : FiniteGaloisSubextension H.field where
       (InfiniteGalois.isOpen_iff_finite (K := Ω) L).mpr inferInstance
     change IsOpen ((fun σ : H.field.toSubgroup => σ.val) ⁻¹'
       (L.fixingSubgroup : Set (Gal(Ω/K))))
-    exact hOpen.preimage continuous_subtype_val
+    exact hOpen.preimage continuous_subtypeVal
 
 local notation "T" => embeddedTransferStage K H M h
 local notation "F₀" =>
@@ -386,9 +386,10 @@ private theorem embeddedBaseArtin_restrictScalars_eq (x : Kˣ) :
     k₀.abelianizationCongr (localArtinMonoidHom F₀ E x₀) = localArtinMonoidHom K E x := by
   intro algebraOwner towerOwner finiteOwner galoisOwner b x₀ hF₀ k₀
   let B := intrinsicFiniteAbstractBase K
-  let : Algebra F₀ (SeparableClosure F₀) :=
+  let algF : Algebra F₀ (SeparableClosure F₀) :=
     (separableClosure F₀ (AlgebraicClosure F₀)).algebra
-  let e := fixedFieldSeparableClosureEquiv K Ω B
+  let : SMul F₀ (SeparableClosure F₀) := algF.toSMul
+  let e : SeparableClosure F₀ ≃ₐ[F₀] Ω := fixedFieldSeparableClosureEquiv K Ω B
   let j : E →ₐ[K] Ω := (E).val
   let U := finiteGaloisAbstractExtensionOfEmbedding K M M.val
   let E₀ := abstractRelativeFixedField K Ω U.below

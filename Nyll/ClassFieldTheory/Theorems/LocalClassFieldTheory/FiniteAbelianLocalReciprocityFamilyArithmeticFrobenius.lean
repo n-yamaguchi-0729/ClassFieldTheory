@@ -44,67 +44,67 @@ theorem finiteAbelianLocalReciprocity_family_arithmeticFrobenius
     (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
     [IsNonarchimedeanLocalField K] :
     ∃ artin : (E : FiniteAbelianLocalExtension K) →
-        Kˣ →ₜ* (E.1 ≃ₐ[K] E.1),
+        Kˣ →ₜ* (E.val ≃ₐ[K] E.val),
       (∀ E : FiniteAbelianLocalExtension K,
         Function.Surjective (artin E) ∧
           (artin E).toMonoidHom.ker = E.normSubgroup) ∧
       (∀ (E F : FiniteAbelianLocalExtension K)
-        (hEF : E.1 ≤ F.1) (x : Kˣ) (y : E.1),
+        (hEF : E.val ≤ F.val) (x : Kˣ) (y : E.val),
         IntermediateField.inclusion hEF ((artin E x) y) =
           (artin F x) (IntermediateField.inclusion hEF y)) ∧
       ∀ (E : FiniteAbelianLocalExtension K)
-        [ValuativeRel E.1] [UniformSpace E.1] [IsUniformAddGroup E.1]
-        [IsNonarchimedeanLocalField E.1]
+        [ValuativeRel E.val] [UniformSpace E.val] [IsUniformAddGroup E.val]
+        [IsNonarchimedeanLocalField E.val]
         [Valuation.HasExtension (ValuativeRel.valuation K)
-          (ValuativeRel.valuation E.1)],
-        (𝓂[E.1] : Ideal 𝒪[E.1]).ramificationIdx 𝒪[K] = 1 →
+          (ValuativeRel.valuation E.val)],
+        (𝓂[E.val] : Ideal 𝒪[E.val]).ramificationIdx 𝒪[K] = 1 →
         ∀ (π : 𝒪[K])
           (hπ : (ValuativeRel.valuation K).IsUniformizer (π : K))
-          (σ : E.1 ≃ₐ[K] E.1),
-          (∀ x : 𝒪[E.1],
-            ∃ z : 𝒪[E.1],
-              (z : E.1) = σ (x : E.1) ∧
-                IsLocalRing.residue 𝒪[E.1] z =
-                  (IsLocalRing.residue 𝒪[E.1] x) ^ Nat.card 𝓀[K]) ↔
+          (σ : E.val ≃ₐ[K] E.val),
+          (∀ x : 𝒪[E.val],
+            ∃ z : 𝒪[E.val],
+              (z : E.val) = σ (x : E.val) ∧
+                IsLocalRing.residue 𝒪[E.val] z =
+                  (IsLocalRing.residue 𝒪[E.val] x) ^ Nat.card 𝓀[K]) ↔
             σ = artin E ((Units.mk0 (π : K) hπ.ne_zero)⁻¹) := by
-  refine ⟨fun E => LocalClassFieldTheory.abelianLocalArtinMap K E.1,
+  refine ⟨fun E => LocalClassFieldTheory.abelianLocalArtinMap K E.val,
     ?_, ?_, ?_⟩
   · intro E
     constructor
-    · exact LocalClassFieldTheory.abelianLocalArtinMap_surjective K E.1
+    · exact LocalClassFieldTheory.abelianLocalArtinMap_surjective K E.val
     · change
-        (LocalClassFieldTheory.abelianLocalArtinMap K E.1).toMonoidHom.ker =
-          LocalFieldTheory.localNormSubgroup K E.1
-      exact LocalClassFieldTheory.abelianLocalArtinMap_ker K E.1
+        (LocalClassFieldTheory.abelianLocalArtinMap K E.val).toMonoidHom.ker =
+          LocalFieldTheory.localNormSubgroup K E.val
+      exact LocalClassFieldTheory.abelianLocalArtinMap_ker K E.val
   · intro E F hEF x y
     have hrestrict := DFunLike.congr_fun
-      (LocalClassFieldTheory.abelianLocalArtinMap_restrict K E.1 F.1 hEF) x
+      (LocalClassFieldTheory.abelianLocalArtinMap_restrict K E.val F.val hEF) x
     change
-      RamificationTheory.intermediateFieldRestrictNormalHom E.1 F.1 hEF
-          (LocalClassFieldTheory.abelianLocalArtinMap K F.1 x) =
-        LocalClassFieldTheory.abelianLocalArtinMap K E.1 x at hrestrict
+      RamificationTheory.intermediateFieldRestrictNormalHom E.val F.val hEF
+          (LocalClassFieldTheory.abelianLocalArtinMap K F.val x) =
+        LocalClassFieldTheory.abelianLocalArtinMap K E.val x at hrestrict
     apply Subtype.ext
     change
-      E.1.val ((LocalClassFieldTheory.abelianLocalArtinMap K E.1 x) y) =
-        F.1.val ((LocalClassFieldTheory.abelianLocalArtinMap K F.1 x)
+      E.val.val ((LocalClassFieldTheory.abelianLocalArtinMap K E.val x) y) =
+        F.val.val ((LocalClassFieldTheory.abelianLocalArtinMap K F.val x)
           (IntermediateField.inclusion hEF y))
     calc
-      E.1.val ((LocalClassFieldTheory.abelianLocalArtinMap K E.1 x) y) =
-          E.1.val
+      E.val.val ((LocalClassFieldTheory.abelianLocalArtinMap K E.val x) y) =
+          E.val.val
             ((RamificationTheory.intermediateFieldRestrictNormalHom
-                E.1 F.1 hEF
-                (LocalClassFieldTheory.abelianLocalArtinMap K F.1 x)) y) := by
+                E.val F.val hEF
+                (LocalClassFieldTheory.abelianLocalArtinMap K F.val x)) y) := by
             rw [hrestrict]
-      _ = F.1.val ((LocalClassFieldTheory.abelianLocalArtinMap K F.1 x)
+      _ = F.val.val ((LocalClassFieldTheory.abelianLocalArtinMap K F.val x)
             (IntermediateField.inclusion hEF y)) :=
           RamificationTheory.intermediateFieldRestrictNormalHom_apply_val
-            E.1 F.1 hEF
-            (LocalClassFieldTheory.abelianLocalArtinMap K F.1 x) y
+            E.val F.val hEF
+            (LocalClassFieldTheory.abelianLocalArtinMap K F.val x) y
   · intro E _ _ _ _ _ hUnram π hπ σ
     exact
       let : LocalFieldTheory.IsNonarchimedeanLocalField.IsUnramifiedValuedExtension
-          K E.1 := ⟨hUnram⟩
+          K E.val := ⟨hUnram⟩
       LocalClassFieldTheory.Universe.abelianLocalArtinMap_inverseUniformizer_residue_pow_iff
-        K E.1 π hπ σ
+        K E.val π hπ σ
 
 end ClassFieldTheory

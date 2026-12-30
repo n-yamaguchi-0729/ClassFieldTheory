@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -50,13 +50,13 @@ private theorem exists_semilinearAbelianStage
   let hj' := semilinear_symm_algebraMap e j hj
   let T := semilinearRingEquivPreimageIntermediateField e.symm j.symm hj' E.toIntermediateField
   let b : E ≃+* T :=
-    { toFun := fun z => ⟨j z.1,
-        semilinearRingEquivPreimageIntermediateField_symm_mem e.symm j.symm hj' _ z.2⟩
-      invFun := fun z => ⟨j.symm z.1, z.2⟩
-      left_inv := fun z => Subtype.ext (j.symm_apply_apply z.1)
-      right_inv := fun z => Subtype.ext (j.apply_symm_apply z.1)
-      map_mul' := fun z w => Subtype.ext (map_mul j z.1 w.1)
-      map_add' := fun z w => Subtype.ext (map_add j z.1 w.1) }
+    { toFun := fun z => ⟨j z.val,
+        semilinearRingEquivPreimageIntermediateField_symm_mem e.symm j.symm hj' _ z.property⟩
+      invFun := fun z => ⟨j.symm z.val, z.property⟩
+      left_inv := fun z => Subtype.ext (j.symm_apply_apply z.val)
+      right_inv := fun z => Subtype.ext (j.apply_symm_apply z.val)
+      map_mul' := fun z w => Subtype.ext (map_mul j z.val w.val)
+      map_add' := fun z w => Subtype.ext (map_add j z.val w.val) }
   have hb (z : K) : b (algebraMap K E z) = algebraMap L T (e z) := Subtype.ext (hj z)
   let : FiniteDimensional L T := finiteDimensional_semilinearRingEquivPreimageIntermediateField
     e.symm j.symm hj' E.toIntermediateField
@@ -77,7 +77,7 @@ private theorem localBrauerInvariant_cyclic_ringEquiv
     localBrauerInvariant L (restrict e.toRingHom (cyclicBrauerClass E g hg a)) =
       localBrauerInvariant K (cyclicBrauerClass E g hg a) := by
   let r : Gal(SeparableClosure L/L) →ₜ* Gal(SeparableClosure K/K) :=
-    (semilinearGaloisContinuousEquiv e j hj).symm
+    ContinuousMonoidHom.ofClass (semilinearGaloisContinuousEquiv e j hj).symm
   have hr (σ : Gal(SeparableClosure L/L)) (a : SeparableClosure K) : j (r σ a) = σ (j a) :=
     j.apply_symm_apply _
   have hrestrict := restrictOfEmbedding_eq_of_extends e.toRingHom r j.toRingHom hj hr
@@ -107,7 +107,7 @@ private theorem localBrauerInvariant_cyclic_ringEquiv
       _ = j (E.toIntermediateField.val (finiteGaloisRestriction E (r σ) w)) := hclosure _
       _ = j (r σ (E.toIntermediateField.val w)) :=
         congrArg j (finiteGaloisRestriction_commutes E (r σ) w)
-      _ = σ (j (E.toIntermediateField.val w)) := hr σ w.1
+      _ = σ (j (E.toIntermediateField.val w)) := hr σ w.val
       _ = σ (F.toIntermediateField.val (b w)) := congrArg σ (hclosure w).symm
       _ = _ := (finiteGaloisRestriction_commutes F σ (b w)).symm
   have hcarry : integralRestriction r

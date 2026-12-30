@@ -1,19 +1,15 @@
-/-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Naganori Yamaguchi (assisted by OpenAI Codex), The Tau Ceti contributors
-
-The comparison with split sequences follows Tau Ceti's
-`RepresentationTheory/Homological/TateCohomology/Cup/Delta.lean`.
--/
-
 module
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
 
 public import Mathlib.RepresentationTheory.Coinduced
 public import Mathlib.RepresentationTheory.Induced
-public import Nyll.GaloisCohomology.GroupTheory.CoinducedShift
-public import Nyll.GaloisCohomology.GroupTheory.InducedShift
+public import Nyll.GaloisCohomology.GroupTheory.CoinducedShiftNaturality
+public import Nyll.GaloisCohomology.GroupTheory.InducedShiftNaturality
 
 /-!
 # Comparison maps for split coefficient sequences
@@ -47,63 +43,54 @@ def restrictBotLinearHom {A B : Rep.{u} ℤ G} (f : A →ₗ[ℤ] B) :
 def compareToCoindShift {S : ShortComplex (Rep.{u} ℤ G)} (hS : S.ShortExact)
     (split : (S.map (forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ))).Splitting) :
     S ⟶ Rep.coindShiftSequence S.X₁ := by
-  let F := forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ)
-  let D := Rep.coindShiftSequence S.X₁
-  let r := restrictBotLinearHom (A := S.X₂) (B := S.X₁) split.r.hom
-  let m : S.X₂ ⟶ D.X₂ := Rep.resCoindToHom (⊥ : Subgroup G).subtype S.X₂
-    (Rep.res (⊥ : Subgroup G).subtype S.X₁) r
-  have hm : S.f ≫ m = D.f := by
+  let R := (Rep.resFunctor (⊥ : Subgroup G).subtype : Rep.{u} ℤ G ⥤ Rep.{u} ℤ (⊥ : Subgroup G))
+  let C : Rep.{u} ℤ (⊥ : Subgroup G) ⥤ Rep.{u} ℤ G := Rep.coindFunctor ℤ (⊥ : Subgroup G).subtype
+  let retraction := restrictBotLinearHom (A := S.X₂) (B := S.X₁) split.r.hom
+  have splitId : R.map S.f ≫ retraction = 𝟙 (R.obj S.X₁) := by
     apply Rep.hom_ext
     apply DFunLike.ext
-    intro a
-    apply Subtype.ext
-    funext g
-    change r.hom (S.X₂.ρ g (S.f a)) = S.X₁.ρ g a
-    rw [← Rep.hom_comm_apply]
-    exact congrArg (fun f : (S.map F).X₁ ⟶ (S.map F).X₁ => f (S.X₁.ρ g a)) split.f_r
-  have hzero : S.f ≫ m ≫ D.g = 0 := by
-    exact (Category.assoc S.f m D.g).symm.trans
-      ((congrArg (fun f : S.X₁ ⟶ D.X₂ => f ≫ D.g) hm).trans D.zero)
-  let : Epi S.g := hS.epi_g
-  exact {
-    τ₁ := 𝟙 S.X₁
-    τ₂ := m
-    τ₃ := hS.exact.desc (m ≫ D.g) hzero
-    comm₁₂ := (Category.id_comp D.f).trans hm.symm
-    comm₂₃ := (hS.exact.g_desc _ _).symm }
+    intro x
+    let F := forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ)
+    exact congrArg (fun m : (S.map F).X₁ ⟶ (S.map F).X₁ => m x) split.f_r
+  let middle := Rep.coindShiftUnit S.X₂ ≫ C.map retraction
+  have triangle : S.f ≫ middle = Rep.coindShiftUnit S.X₁ := by
+    change S.f ≫ Rep.coindShiftUnit S.X₂ ≫ C.map retraction = _
+    erw [← Category.assoc, ← Rep.coindShiftUnit_naturality, Category.assoc]
+    change _ ≫ C.map (R.map S.f) ≫ C.map retraction = _
+    rw [← C.map_comp, splitId, C.map_id, Category.comp_id]
+  let Q := Rep.coindShiftSequence S.X₁
+  have zero : S.f ≫ middle ≫ Q.g = 0 := by
+    erw [← Category.assoc, triangle]
+    exact Q.zero
+  have : Epi S.g := hS.epi_g
+  exact ShortComplex.homMk (𝟙 _) middle (hS.exact.desc _ zero)
+    ((Category.id_comp Q.f).trans triangle.symm) (hS.exact.g_desc _ zero).symm
 
 /-- The underlying section supplies a map from the induced shift sequence. -/
 def compareFromIndShift {S : ShortComplex (Rep.{u} ℤ G)} (hS : S.ShortExact)
     (split : (S.map (forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ))).Splitting) :
     Rep.indShiftSequence S.X₃ ⟶ S := by
-  let F := forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ)
-  let D := Rep.indShiftSequence S.X₃
-  let T := Rep.res (⊥ : Subgroup G).subtype S.X₃
-  let s := restrictBotLinearHom (A := S.X₃) (B := S.X₂) split.s.hom
-  let e := Rep.indResHomEquiv.{u} (⊥ : Subgroup G).subtype T S.X₂
-  let m : D.X₂ ⟶ S.X₂ := e.symm s
-  have hm : m ≫ S.g = D.g := by
-    apply (Rep.indResHomEquiv.{u} (⊥ : Subgroup G).subtype T S.X₃).injective
+  let R := (Rep.resFunctor (⊥ : Subgroup G).subtype : Rep.{u} ℤ G ⥤ Rep.{u} ℤ (⊥ : Subgroup G))
+  let I : Rep.{u} ℤ (⊥ : Subgroup G) ⥤ Rep.{u} ℤ G := Rep.indFunctor ℤ (⊥ : Subgroup G).subtype
+  let sectionMap := restrictBotLinearHom (A := S.X₃) (B := S.X₂) split.s.hom
+  have splitId : sectionMap ≫ R.map S.g = 𝟙 (R.obj S.X₃) := by
     apply Rep.hom_ext
     apply DFunLike.ext
-    intro a
-    change S.g.hom (m.hom (Rep.indShiftSection S.X₃ a)) =
-      (Rep.indShiftCounit S.X₃).hom (Rep.indShiftSection S.X₃ a)
-    rw [Rep.indShiftCounit_section]
-    have hval : m.hom (Rep.indShiftSection S.X₃ a) = s.hom a :=
-      congrArg (fun f : T ⟶ Rep.res (⊥ : Subgroup G).subtype S.X₂ => f.hom a)
-        (e.apply_symm_apply s)
-    rw [hval]
-    exact congrArg (fun f : (S.map F).X₃ ⟶ (S.map F).X₃ => f a) split.s_g
-  have hzero : (D.f ≫ m) ≫ S.g = 0 := by
-    exact (Category.assoc D.f m S.g).trans
-      ((congrArg (fun f : D.X₂ ⟶ S.X₃ => D.f ≫ f) hm).trans D.zero)
-  let : Mono S.f := hS.mono_f
-  exact {
-    τ₁ := hS.exact.lift (D.f ≫ m) hzero
-    τ₂ := m
-    τ₃ := 𝟙 S.X₃
-    comm₁₂ := hS.exact.lift_f _ _
-    comm₂₃ := hm.trans (Category.comp_id D.g).symm }
+    intro x
+    let F := forget₂ (Rep.{u} ℤ G) (ModuleCat.{u} ℤ)
+    exact congrArg (fun m : (S.map F).X₃ ⟶ (S.map F).X₃ => m x) split.s_g
+  let middle := I.map sectionMap ≫ Rep.indShiftCounit S.X₂
+  have triangle : middle ≫ S.g = Rep.indShiftCounit S.X₃ := by
+    change (I.map sectionMap ≫ Rep.indShiftCounit S.X₂) ≫ S.g = _
+    rw [Category.assoc, ← Rep.indShiftCounit_naturality]
+    change I.map sectionMap ≫ I.map (R.map S.g) ≫ _ = _
+    rw [← Category.assoc, ← I.map_comp, splitId, I.map_id, Category.id_comp]
+  let Q := Rep.indShiftSequence S.X₃
+  have zero : (Q.f ≫ middle) ≫ S.g = 0 := by
+    erw [Category.assoc, triangle]
+    exact Q.zero
+  have : Mono S.f := hS.mono_f
+  exact ShortComplex.homMk (hS.exact.lift _ zero) middle (𝟙 _)
+    (hS.exact.lift_f _ zero) (triangle.trans (Category.comp_id Q.g).symm)
 
 end IntegralGroupCohomology.Universe

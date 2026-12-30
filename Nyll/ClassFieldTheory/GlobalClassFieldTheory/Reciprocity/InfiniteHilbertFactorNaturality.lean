@@ -105,7 +105,7 @@ theorem globalInfinitePlaceHilbertSymbol_congr
           dite_eq_left hv, dite_eq_left hW, dite_eq_right ha, dite_eq_right haG,
           map_one]
     · have hv : ¬v.IsReal := fun h => hW (hviff.mp h)
-      simp [globalInfinitePlaceHilbertSymbol, hn, hv, hW]
-  · simp [globalInfinitePlaceHilbertSymbol, hn]
+      simp only [globalInfinitePlaceHilbertSymbol, hn, ↓reduceDIte, hv, map_one, hW]
+  · simp only [globalInfinitePlaceHilbertSymbol, hn, ↓reduceDIte, map_one]
 
 end ClassFieldTheory

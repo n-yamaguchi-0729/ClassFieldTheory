@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -56,7 +56,7 @@ theorem localGaloisGroup_isSolvable
   let : CharP target.residueField p := ringChar.charP target.residueField
   let : Group.IsNilpotent ↥W := (ramificationGroup_isPGroup_of_residueChar K A p).isNilpotent
   let q : Q →* W :=
-    { toFun := fun σ => ⟨σ.1.1, σ.2⟩
+    { toFun := fun σ => ⟨σ.val.val, σ.property⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hq : Function.Injective q := by

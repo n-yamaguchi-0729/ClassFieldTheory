@@ -52,7 +52,7 @@ theorem localHilbertPairing_artin_action
       LocalClassFieldTheory.abelianLocalArtinMap K E b (β : E) =
         algebraMap K E
           ((localHilbertPairing K n hnK hmu
-            (powerClass K n b) (powerClass K n a)).1 : K) * (β : E) := by
+            (powerClass K n b) (powerClass K n a)).val : K) * (β : E) := by
   intro E sharedFinite sharedGalois β hβ
   let σ := LocalClassFieldTheory.abelianLocalArtinMap K E b
   have hroot := localHilbertPairing_artin_rootQuotient_of_same_pow
@@ -62,13 +62,13 @@ theorem localHilbertPairing_artin_action
     (LocalClassFieldTheory.abelianLocalArtinMap_toMonoidHom K E) b
   change Units.map (algebraMap K E).toMonoidHom
       (localHilbertPairing K n hnK hmu
-        (powerClass K n b) (powerClass K n a)).1 =
+        (powerClass K n b) (powerClass K n a)).val =
     KummerTheory.rootQuotient (K := K) (L := E) β τ at hroot
   rw [← hστ] at hroot
   have hact : Units.map σ.toMonoidHom β =
       Units.map (algebraMap K E).toMonoidHom
         (localHilbertPairing K n hnK hmu
-          (powerClass K n b) (powerClass K n a)).1 * β := by
+          (powerClass K n b) (powerClass K n a)).val * β := by
     rw [hroot]
     change Units.map σ.toMonoidHom β = (Units.map σ.toMonoidHom β / β) * β
     rw [div_mul_cancel]
@@ -89,7 +89,7 @@ theorem localHilbertPairing_artin_action_of_algEquiv
       LocalClassFieldTheory.abelianLocalArtinMap K F b (e (β : E)) =
         algebraMap K F
           ((localHilbertPairing K n hnK hmu
-            (powerClass K n b) (powerClass K n a)).1 : K) * e (β : E) := by
+            (powerClass K n b) (powerClass K n a)).val : K) * e (β : E) := by
   intro E e β hβ
   let : FiniteDimensional K E :=
     KummerTheory.chosenSimpleKummerExtension_finiteDimensional K n hnK a
@@ -160,9 +160,9 @@ theorem localHilbertPairing_value_semilinear
   apply Subtype.ext
   apply Units.ext
   change eK ((localHilbertPairing K n hnK hmu
-      (powerClass K n b) (powerClass K n a)).1 : K) =
+      (powerClass K n b) (powerClass K n a)).val : K) =
     ((localHilbertPairing K' n hnK' hmu'
-      (powerClass K' n b') (powerClass K' n a')).1 : K')
+      (powerClass K' n b') (powerClass K' n a')).val : K')
   exact (algebraMap K' E').injective hvalue.symm
 
 /-- In the radical-first convention the multiplier is the inverse Hilbert
@@ -182,7 +182,7 @@ theorem localHilbertPairing_artin_action_radical_first
       LocalClassFieldTheory.abelianLocalArtinMap K E b (β : E) =
         algebraMap K E
           (((localHilbertPairing K n hnK hmu
-            (powerClass K n a) (powerClass K n b))⁻¹).1 : K) * (β : E) := by
+            (powerClass K n a) (powerClass K n b))⁻¹).val : K) * (β : E) := by
   intro E sharedFinite sharedGalois β hβ
   have h := localHilbertPairing_artin_action K n hnK hmu a b β hβ
   rw [(localHilbertPairing_isLocalHilbertPairing K n hnK hmu).2.1] at h
@@ -211,7 +211,7 @@ theorem exists_localHilbertPairing_artinNormalization
                 (⟨β, IntermediateField.subset_adjoin K {β}
                   (Set.mem_singleton β)⟩ : E) =
               algebraMap K E
-                  ((B (powerClass K n b) (powerClass K n a)).1 : K) *
+                  ((B (powerClass K n b) (powerClass K n a)).val : K) *
                 (⟨β, IntermediateField.subset_adjoin K {β}
                   (Set.mem_singleton β)⟩ : E) := by
   let B : HilbertPairing K n := localHilbertPairing K n hnK hmu

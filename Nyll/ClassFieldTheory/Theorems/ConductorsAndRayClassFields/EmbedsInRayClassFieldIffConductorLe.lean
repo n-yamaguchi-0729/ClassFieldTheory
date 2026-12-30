@@ -36,11 +36,6 @@ theorem embedsInRayClassField_iff_conductor_le
     (L : Type v) [Field L] [NumberField L]
     [Algebra K L] [IsAbelianGalois K L] :
     ∃ c : RayClassModulus K, IsAbelianConductor K L c := by
-  let H := GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
-    (K := K) (L := L)
-  let c : RayClassModulus K :=
-    { finitePart := H.fullConductor.finitePart
-      infinitePart := H.fullConductor.infinitePart }
-  exact ⟨c, normFullConductor_isAbelianConductor K L⟩
+  exact ⟨_, normFullConductor_isAbelianConductor K L⟩
 
 end ClassFieldTheory

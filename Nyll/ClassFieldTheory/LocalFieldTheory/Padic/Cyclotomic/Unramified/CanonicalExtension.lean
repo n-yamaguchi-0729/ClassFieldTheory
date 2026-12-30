@@ -129,7 +129,7 @@ theorem padicFieldAbsoluteValue_complete
       intro q
       rw [dist_eq_norm]
       rfl
-    simp [hdist, AbsoluteValue.map_sub]
+    simp only [AbsoluteValue.map_sub, NormedField.toAbsoluteValue_apply, hdist]
   rw [huniform]
   exact @Padic.instCompleteSpace p (inferInstance : Fact p.Prime)
 
@@ -781,16 +781,9 @@ theorem padicCyclotomic_ramificationIndex_eq_one_prime_pow_sub_one
     exponentialRamificationIndex_eq_one_of_finiteUnramifiedExtension
       v w (padicFiniteExtensionExponentialValuation_extends p L)
       hUnramified
-  have hidealExponential :
-      Ideal.ramificationIdx'
-        (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W) = 1 := by
-    have hcompare := exponentialRamificationIndex_eq_ideal_ramificationIdx
-      v w (padicFiniteExtensionExponentialValuation_extends p L) hvdisc
-    change exponentialRamificationIndex v w =
-      Ideal.ramificationIdx'
-        (IsLocalRing.maximalIdeal V) (IsLocalRing.maximalIdeal W) at hcompare
-    rw [← hcompare]
-    exact hRamification
+  have hidealExponential : (IsLocalRing.maximalIdeal W).ramificationIdx V = 1 :=
+    (exponentialRamificationIndex_eq_ideal_ramificationIdx
+      v w (padicFiniteExtensionExponentialValuation_extends p L) hvdisc).symm.trans hRamification
   have hiExponential : Function.Injective iExponential := by
     intro x y hxy
     apply Subtype.ext
@@ -837,14 +830,16 @@ theorem padicCyclotomic_ramificationIndex_eq_one_prime_pow_sub_one
           (IsLocalRing.maximalIdeal base.valuationSubring) =
         IsLocalRing.maximalIdeal target.valuationSubring := by
     simpa only [iCanonical] using hmapCanonical
-  change Ideal.ramificationIdx'
-    (IsLocalRing.maximalIdeal base.valuationSubring)
-    (IsLocalRing.maximalIdeal target.valuationSubring) = 1
-  apply Ideal.ramificationIdx'_spec
-  · rw [hmapCanonicalAlg, pow_one]
-  · rw [hmapCanonicalAlg]
-    simpa using not_le_of_gt (Ideal.pow_succ_lt_pow
-      (IsDiscreteValuationRing.not_a_field target.valuationSubring) 1)
+  have hi : Function.Injective iCanonical := by
+    intro x y hxy
+    apply Subtype.ext
+    exact (algebraMap ℚ_[p] L).injective (congrArg Subtype.val hxy)
+  have hanti : StrictAnti fun n : ℕ => IsLocalRing.maximalIdeal target.valuationSubring ^ n :=
+    strictAnti_nat_of_succ_lt (Ideal.pow_succ_lt_pow
+      (IsDiscreteValuationRing.not_a_field target.valuationSubring))
+  apply hanti.injective
+  exact (ValuationTheory.map_maximalIdeal_eq_pow_ramificationIdx hi).symm.trans
+    (hmapCanonicalAlg.trans (pow_one _).symm)
 
 /-- Complete-DVF form of the unramified cyclotomic theorem(i): the canonical
 integral-closure extension is finite unramified. -/

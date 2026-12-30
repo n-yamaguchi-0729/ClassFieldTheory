@@ -54,7 +54,7 @@ private theorem isEisensteinAt_map_ringEquiv
     {R S : Type*} [CommRing R] [CommRing S]
     (e : R ≃+* S) {f : Polynomial R} {I : Ideal R}
     (hf : f.IsEisensteinAt I) :
-    (f.map e).IsEisensteinAt (I.map e) := by
+    (f.map e).IsEisensteinAt (I.map e.toRingHom) := by
   have hmem_iff (J : Ideal R) (x : R) :
       e.toRingHom x ∈ J.map e.toRingHom ↔ x ∈ J := by
     constructor
@@ -536,15 +536,8 @@ theorem
       (equalCharacteristicPowerSeriesEquivLubinTateBaseValuationSubring F)
       (equalCharacteristicLubinTateIntegralPrimitivePolynomial_isEisensteinAt
         F n)
-  change
-    (equalCharacteristicLubinTatePrimitivePolynomialInBaseValuationSubring
-      F n).IsEisensteinAt
-        (Ideal.map
-          (equalCharacteristicPowerSeriesEquivLubinTateBaseValuationSubring F)
-          (Ideal.span ({PowerSeries.X} : Set F.residueField⟦X⟧))) at h
-  convert h using 1
-  rw [Ideal.map_span]
-  simp [equalCharacteristicLubinTateBaseUniformizerInteger]
+  rw [Ideal.map_span, Set.image_singleton] at h
+  exact h
 
 /-- The integral minimal polynomial of the primitive point is the transported
 Lubin--Tate primitive polynomial. -/

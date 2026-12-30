@@ -85,11 +85,11 @@ theorem equalCharacteristicLubinTateLevelField_mono
     equalCharacteristicLubinTateAmbientPiIterate F
       (equalCharacteristicSeparableUniformizer F) (n - m)
       (chosenEqualCharacteristicLubinTatePrimitiveRoot F n)
-  have hy_mem : y ∈ E := by
-    exact
-      chosenEqualCharacteristicLubinTatePrimitiveRoot_piIterate_mem_levelField
-        F n (n - m)
-  let yE : E := ⟨y, hy_mem⟩
+  let yE : E :=
+    ⟨y, chosenEqualCharacteristicLubinTatePrimitiveRoot_piIterate_mem_levelField F n (n - m)⟩
+  have hcomp : E.val.toRingHom.comp (algebraMap B E) = algebraMap B S := by
+    ext x
+    rfl
   have hyp : (p.map (algebraMap B E)).IsRoot yE := by
     have hroot :=
       equalCharacteristicLubinTatePrimitivePredecessor_isRoot F hmn
@@ -98,19 +98,14 @@ theorem equalCharacteristicLubinTateLevelField_mono
           (equalCharacteristicSeparableBaseHom F)) = 0 at hroot
     change Polynomial.eval yE (p.map (algebraMap B E)) = 0
     apply E.val.injective
-    rw [map_zero, Polynomial.eval_map, Polynomial.hom_eval₂]
-    have hcomp :
-        E.val.toRingHom.comp (algebraMap B E) = algebraMap B S := by
-      ext x
-      rfl
-    rw [hcomp]
-    simpa [yE, p, Polynomial.eval₂_eq_eval_map,
-      equalCharacteristicSeparableBaseHom_eq_algebraMap] using hroot
+    rw [map_zero, Polynomial.eval_map, Polynomial.hom_eval₂, hcomp, Polynomial.eval₂_eq_eval_map]
+    rw [equalCharacteristicSeparableBaseHom_eq_algebraMap] at hroot
+    exact hroot
   have hp_minpoly : p = minpoly B yE := by
     apply minpoly.eq_of_irreducible_of_monic
       (equalCharacteristicLubinTatePrimitivePolynomial_irreducible F m)
       _ (equalCharacteristicLubinTatePrimitivePolynomial_monic F m)
-    simpa [Polynomial.IsRoot, Polynomial.aeval_def] using hyp
+    simpa only [Polynomial.aeval_def, Polynomial.IsRoot, Polynomial.eval_map_algebraMap] using hyp
   let : FiniteDimensional B E :=
     equalCharacteristicLubinTateLevelField_finiteDimensional F n
   let : IsGalois B E :=
@@ -120,7 +115,7 @@ theorem equalCharacteristicLubinTateLevelField_mono
     exact IsGalois.splits B yE
   have hp_split_S : (p.map (algebraMap B S)).Splits := by
     have h := hp_split_E.map E.val.toRingHom
-    simpa [Polynomial.map_map] using h
+    rwa [Polynomial.map_map, hcomp] at h
   have hchosen_mem :
       chosenEqualCharacteristicLubinTatePrimitiveRoot F m ∈ E := by
     apply
@@ -131,13 +126,13 @@ theorem equalCharacteristicLubinTateLevelField_mono
     · exact
         ((equalCharacteristicLubinTatePrimitivePolynomial_monic F m).map
           (algebraMap B S)).ne_zero
-    · simpa [Polynomial.aeval_def, p,
-        equalCharacteristicSeparableBaseHom_eq_algebraMap] using
+    · simpa only [p, Polynomial.aeval_def,
+      equalCharacteristicSeparableBaseHom_eq_algebraMap, Polynomial.IsRoot.def,
+      Polynomial.eval_map_algebraMap] using
         chosenEqualCharacteristicLubinTatePrimitiveRoot_isRoot F m
   change IntermediateField.adjoin B
       {chosenEqualCharacteristicLubinTatePrimitiveRoot F m} ≤ E
-  rw [IntermediateField.adjoin_le_iff]
-  simpa using hchosen_mem
+  exact IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr hchosen_mem)
 
 end EqualCharacteristic
 end LubinTate

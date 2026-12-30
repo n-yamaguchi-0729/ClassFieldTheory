@@ -1,7 +1,7 @@
 module
 
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -196,28 +196,28 @@ private theorem reconstructedRayFunctionUnits_baseChange_core (x : K₁ˣ) :
     _ = principalToRayRestrictedProduct M₂ (Units.map (algebraMap K₂ L₂) (η x)) :=
       restrictedRayBaseChange_principal m₂ (η x)
 
-local notation "η₀" => reconstructedRayFunction m₁ m₂ e γ
-  hclosure hdegree hboundary₁ hboundary₂ hmzero₁ hmzero₂
-local notation "ηF₀" => reconstructedRayFunction M₁ M₂ eF Γ
-  hclosureF hdegreeF hbF₁ hbF₂
-  (reindexAlongPlaces_ne_zero m₁ hmzero₁) (reindexAlongPlaces_ne_zero m₂ hmzero₂)
-
 private theorem reconstructedRayFunction_baseChange_core (x : K₁) :
+    let η₀ := reconstructedRayFunction m₁ m₂ e γ
+      hclosure hdegree hboundary₁ hboundary₂ hmzero₁ hmzero₂
+    let ηF₀ := reconstructedRayFunction M₁ M₂ eF Γ
+      hclosureF hdegreeF hbF₁ hbF₂
+      (reindexAlongPlaces_ne_zero m₁ hmzero₁) (reindexAlongPlaces_ne_zero m₂ hmzero₂)
     ηF₀ (algebraMap K₁ L₁ x) = algebraMap K₂ L₂ (η₀ x) := by
+  intro η₀ ηF₀
   rcases GroupWithZero.eq_zero_or_unit x with rfl | ⟨u, rfl⟩
   · simp only [map_zero]
-  · change ηF₀ ((Units.map (algebraMap K₁ L₁) u : L₁ˣ) : L₁) =
+  · have h := reconstructedRayFunctionUnits_baseChange_core
+      (L₁ := L₁) (L₂ := L₂) (m₁ := m₁) (m₂ := m₂) (hm₁ := hm₁) (hm₂ := hm₂)
+      (e := e) (eF := eF) (γ := γ) (Γ := Γ) (hclosure := hclosure) (hdegree := hdegree)
+      (hclosureF := hclosureF) (hdegreeF := hdegreeF)
+      (hboundary₁ := hboundary₁) (hboundary₂ := hboundary₂)
+      (τ₁ := τ₁) (τ₂ := τ₂) (hplaces := hplaces) (hindex := hindex) (htransfer := htransfer)
+      (hlower := hlower) (hupper := hupper) (hmzero₁ := hmzero₁) (hmzero₂ := hmzero₂) u
+    change ηF₀ ((Units.map (algebraMap K₁ L₁) u : L₁ˣ) : L₁) =
       algebraMap K₂ L₂ (η₀ (u : K₁))
+    dsimp only [η₀, ηF₀]
     rw [reconstructedRayFunction_apply_units, reconstructedRayFunction_apply_units]
-    exact congrArg (fun y : L₂ˣ => (y : L₂))
-      (reconstructedRayFunctionUnits_baseChange_core
-        (m₁ := m₁) (m₂ := m₂) (hm₁ := hm₁) (hm₂ := hm₂) (e := e) (eF := eF)
-        (γ := γ) (Γ := Γ) (hclosure := hclosure) (hdegree := hdegree)
-        (hclosureF := hclosureF) (hdegreeF := hdegreeF)
-        (hboundary₁ := hboundary₁) (hboundary₂ := hboundary₂)
-        (τ₁ := τ₁) (τ₂ := τ₂) (hplaces := hplaces) (hindex := hindex)
-        (htransfer := htransfer) (hlower := hlower) (hupper := hupper)
-        (hmzero₁ := hmzero₁) (hmzero₂ := hmzero₂) u)
+    exact congrArg (fun y : L₂ˣ => (y : L₂)) h
 
 end AbstractFiniteBaseChange
 

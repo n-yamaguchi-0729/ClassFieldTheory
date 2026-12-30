@@ -13,6 +13,7 @@ public import Nyll.ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.NormTop
 public import Nyll.ValuedFieldTheory.LocalField.GroupTheory.PowerIndex
 public import Nyll.GaloisCohomology.Kummer.Concrete.LocalMaximalKummerExtension
 public import Nyll.GaloisCohomology.Kummer.Concrete.MaximalKummerSubgroup
+import Nyll.ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.NormSubgroupSurjectivity
 
 /-!
 # Kummer criteria for openness in the norm topology
@@ -50,43 +51,13 @@ theorem finiteIndexSubgroup_isNormOpen_of_natCast_ne_zero
       ((H.toAddSubgroup.map e.toAddMonoidHom :
         AddSubgroup (ambientFixedAddSubgroup A B)) :
         Set (ambientFixedAddSubgroup A B)) := by
-  intro A B e
-  have hindex : H.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-  let n : ℕ+ := ⟨H.index, Nat.pos_of_ne_zero hindex⟩
-  have hnK' : ((n : ℕ) : K) ≠ 0 := by simpa [n] using hnK
-  obtain ⟨F, hnormF⟩ :=
-    exists_finiteGalois_normSubgroup_le_powMonoidHom_range K n hnK'
+  let n : ℕ+ := ⟨H.index, Subgroup.index_pos⟩
+  obtain ⟨F, hnorm⟩ := exists_finiteGalois_normSubgroup_le_powMonoidHom_range K n hnK
   let E : IntermediateField K (SeparableClosure K) := F
   let : FiniteDimensional K E := F.finiteDimensional
   let : IsGalois K E := F.isGalois
-  let L : FiniteGaloisSubextension B := {
-    field := closedFixingSubgroup K (SeparableClosure K) E
-    below := fixingSubgroupLeBase K (SeparableClosure K) E
-    normal := inferInstance
-    finite := baseFixingExtensionQuotient_finite
-      K (SeparableClosure K) E }
-  have hnormLe : additiveNormSubgroup K E ≤ H.toAddSubgroup := by
-    intro x hx
-    change Additive.toMul x ∈ localNormSubgroup K E at hx
-    change Additive.toMul x ∈ H
-    apply LocalFieldTheory.powMonoidHom_range_index_le Kˣ H
-    exact hnormF hx
-  have hmap :
-      (L.normSubgroup A).map e.symm.toAddMonoidHom =
-        additiveNormSubgroup K E := by
-    simpa [A, B, L, e, FiniteGaloisSubextension.normSubgroup] using
-      (map_finiteNormSubgroup_eq_additiveNormSubgroup
-        K (SeparableClosure K) E)
-  have hLE :
-      L.normSubgroup A ≤ H.toAddSubgroup.map e.toAddMonoidHom := by
-    intro x hx
-    have hxmap : e.symm x ∈
-        (L.normSubgroup A).map e.symm.toAddMonoidHom :=
-      ⟨x, hx, rfl⟩
-    rw [hmap] at hxmap
-    exact ⟨e.symm x, hnormLe hxmap, e.apply_symm_apply x⟩
-  exact (normTopology_addSubgroup_isOpen_iff A B
-    (H.toAddSubgroup.map e.toAddMonoidHom)).2 ⟨L, hLE⟩
+  exact finiteIndexSubgroup_isNormOpen_of_normSubgroup_le K E H
+    (hnorm.trans (LocalFieldTheory.powMonoidHom_range_index_le Kˣ H))
 
 /-- In characteristic zero every finite-index subgroup is norm-open. -/
 theorem finiteIndexSubgroup_isNormOpen_of_charZero
@@ -101,9 +72,8 @@ theorem finiteIndexSubgroup_isNormOpen_of_charZero
       ((H.toAddSubgroup.map e.toAddMonoidHom :
         AddSubgroup (ambientFixedAddSubgroup A B)) :
         Set (ambientFixedAddSubgroup A B)) := by
-  apply finiteIndexSubgroup_isNormOpen_of_natCast_ne_zero K H
-  have hindex : H.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-  exact_mod_cast hindex
+  exact finiteIndexSubgroup_isNormOpen_of_natCast_ne_zero K H
+    (Nat.cast_ne_zero.mpr Subgroup.index_ne_zero)
 
 /-- Prime-to-characteristic Kummer existence: a finite-index subgroup becomes
 norm-open once the corresponding roots of unity are in the base field. -/
@@ -120,54 +90,19 @@ theorem finiteIndexSubgroup_isNormOpen_of_primitiveRoots
       ((H.toAddSubgroup.map e.toAddMonoidHom :
         AddSubgroup (ambientFixedAddSubgroup A B)) :
         Set (ambientFixedAddSubgroup A B)) := by
-  intro A B e
-  have hindex : H.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-  let n : ℕ+ := ⟨H.index, Nat.pos_of_ne_zero hindex⟩
-  let Delta := KummerTheory.maximalKummerSubgroup K n
-  let E := kummerRadicalExtension
-    (K := K) (Omega := SeparableClosure K) n Delta.1
-  have hnK' : ((n : ℕ) : K) ≠ 0 := by simpa [n] using hnK
-  have hmu' : (primitiveRoots (n : ℕ) K).Nonempty := by
-    simpa [n] using hmu
+  let n : ℕ+ := ⟨H.index, Subgroup.index_pos⟩
+  let Δ := KummerTheory.maximalKummerSubgroup K n
+  let E := kummerRadicalExtension (K := K) (Omega := SeparableClosure K) n Δ.val
   let : IsGalois K E :=
-    kummerRadicalExtension_isGalois
-      (K := K) (Omega := SeparableClosure K) n Delta.1
+    kummerRadicalExtension_isGalois (K := K) (Omega := SeparableClosure K) n Δ.val
   let : FiniteDimensional K E :=
     KummerTheory.maximalKummerRadicalExtension_finiteDimensional
-      (K := K) (Omega := SeparableClosure K) n hnK' hmu'
-  let L : FiniteGaloisSubextension B := {
-    field := closedFixingSubgroup K (SeparableClosure K) E
-    below := fixingSubgroupLeBase K (SeparableClosure K) E
-    normal := inferInstance
-    finite := baseFixingExtensionQuotient_finite
-      K (SeparableClosure K) E }
-  have hnormEq :
-      localNormSubgroup K E = (powMonoidHom H.index : Kˣ →* Kˣ).range := by
-    simpa [E, Delta, n] using
-      (maximalKummerNormSubgroup_eq_powMonoidHom_range
-        (K := K) (Omega := SeparableClosure K) n hnK' hmu')
-  have hnormLe : additiveNormSubgroup K E ≤ H.toAddSubgroup := by
-    intro x hx
-    change Additive.toMul x ∈ localNormSubgroup K E at hx
-    change Additive.toMul x ∈ H
-    rw [hnormEq] at hx
-    exact LocalFieldTheory.powMonoidHom_range_index_le Kˣ H hx
-  have hmap :
-      (L.normSubgroup A).map e.symm.toAddMonoidHom =
-        additiveNormSubgroup K E := by
-    simpa [A, B, L, e, FiniteGaloisSubextension.normSubgroup] using
-      (map_finiteNormSubgroup_eq_additiveNormSubgroup
-        K (SeparableClosure K) E)
-  have hLE :
-      L.normSubgroup A ≤ H.toAddSubgroup.map e.toAddMonoidHom := by
-    intro x hx
-    have hxmap : e.symm x ∈
-        (L.normSubgroup A).map e.symm.toAddMonoidHom :=
-      ⟨x, hx, rfl⟩
-    rw [hmap] at hxmap
-    exact ⟨e.symm x, hnormLe hxmap, e.apply_symm_apply x⟩
-  exact (normTopology_addSubgroup_isOpen_iff A B
-    (H.toAddSubgroup.map e.toAddMonoidHom)).2 ⟨L, hLE⟩
+      (K := K) (Omega := SeparableClosure K) n hnK hmu
+  have hnorm : localNormSubgroup K E = (powMonoidHom H.index : Kˣ →* Kˣ).range :=
+    maximalKummerNormSubgroup_eq_powMonoidHom_range
+      (K := K) (Omega := SeparableClosure K) n hnK hmu
+  exact finiteIndexSubgroup_isNormOpen_of_normSubgroup_le K E H
+    (hnorm.le.trans (LocalFieldTheory.powMonoidHom_range_index_le Kˣ H))
 
 end LocalClassFieldTheory
 

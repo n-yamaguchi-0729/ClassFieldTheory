@@ -50,19 +50,37 @@ whose prime-power factors are supported exactly on `S`. -/
 theorem kroneckerWeber_prime_not_dvd_conductorCandidate
     (p : Nat.Primes)
     (hp : p ∉ kroneckerWeberRamifiedPrimes (L := L)) :
-    ¬ p.1 ∣ kroneckerWeberConductorCandidate (L := L) := by
+    ¬ p.val ∣ kroneckerWeberConductorCandidate (L := L) := by
   classical
-  apply p.2.coprime_iff_not_dvd.mp
+  apply p.property.coprime_iff_not_dvd.mp
   rw [kroneckerWeberConductorCandidate,
     Nat.coprime_prod_right_iff]
   intro q hq
   apply Nat.Coprime.pow_right
-  exact (Nat.coprime_primes p.2 q.2).2
+  exact (Nat.coprime_primes p.property q.property).2
     (Subtype.coe_ne_coe.mpr fun hpq => hp (hpq ▸ hq))
 
 end ConductorSupport
 
 section FactorRamification
+
+private theorem ramificationIdx_comap_equiv
+    {S T : Type*} [CommRing S] [CommRing T] [IsDedekindDomain S] [IsDedekindDomain T]
+    [FaithfulSMul ℤ S] [FaithfulSMul ℤ T] (e : S ≃ₐ[ℤ] T)
+    {p : Ideal ℤ} (hp : p ≠ ⊥) (P : Ideal T) [P.IsPrime] [P.LiesOver p] :
+    (P.comap e.toAlgHom.toRingHom).ramificationIdx ℤ = P.ramificationIdx ℤ := by
+  let f := e.toAlgHom.toRingHom
+  let : (P.comap f).LiesOver p := Ideal.comap_liesOver P p e.toAlgHom
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity p (P.comap f)
+        (Ideal.map_ne_bot_of_ne_bot hp),
+      Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity p P (Ideal.map_ne_bot_of_ne_bot hp)]
+  apply multiplicity_eq_of_emultiplicity_eq
+  refine emultiplicity_eq_emultiplicity_iff.mpr fun n => ?_
+  have hf : f.comp (algebraMap ℤ S) = algebraMap ℤ T := RingHom.ext e.commutes
+  have hpow : ((P.comap f) ^ n).map f = P ^ n := by
+    rw [Ideal.map_pow, Ideal.map_comap_of_surjective f e.surjective]
+  rw [Ideal.dvd_iff_le, Ideal.dvd_iff_le, ← hf, ← Ideal.map_map, ← hpow]
+  exact (Ideal.relIsoOfBijective f e.bijective).symm.le_iff_le.symm
 
 variable (L : Type) [Field L] [NumberField L] [IsAbelianGalois ℚ L]
 
@@ -79,9 +97,9 @@ theorem kroneckerWeber_leftFactor_ramificationIdx_eq_one
     PA.ramificationIdx ℤ = 1 := by
   let eLAₒ : (𝓞 L) ≃ₐ[ℤ] (𝓞 A) :=
     (RingOfIntegers.mapAlgEquiv eLA).restrictScalars ℤ
-  let PL : Ideal (𝓞 L) := PA.comap eLAₒ
+  let PL : Ideal (𝓞 L) := PA.comap eLAₒ.toAlgHom.toRingHom
   let : PL.LiesOver (rationalPrimeIdeal p) :=
-    Ideal.comap_liesOver PA (rationalPrimeIdeal p) eLAₒ
+    Ideal.comap_liesOver PA (rationalPrimeIdeal p) eLAₒ.toAlgHom
   have hp0 : rationalPrimeIdeal p ≠ ⊥ :=
     (Rat.HeightOneSpectrum.primesEquiv.symm p).ne_bot
   have hPL0 : PL ≠ ⊥ :=
@@ -97,18 +115,7 @@ theorem kroneckerWeber_leftFactor_ramificationIdx_eq_one
   have hPLramification :
       PL.ramificationIdx ℤ = 1 :=
     Ideal.ramificationIdx_eq_one_iff.mpr hPLunramified
-  calc
-    PA.ramificationIdx ℤ =
-        (rationalPrimeIdeal p).ramificationIdx' PA :=
-      (Ideal.ramificationIdx'_eq_ramificationIdx
-        (rationalPrimeIdeal p) PA hp0).symm
-    _ = (rationalPrimeIdeal p).ramificationIdx' PL :=
-      (Ideal.ramificationIdx'_comap_eq
-        (rationalPrimeIdeal p) eLAₒ PA).symm
-    _ = PL.ramificationIdx ℤ :=
-      Ideal.ramificationIdx'_eq_ramificationIdx
-        (rationalPrimeIdeal p) PL hp0
-    _ = 1 := hPLramification
+  exact (ramificationIdx_comap_equiv eLAₒ hp0 PA).symm.trans hPLramification
 
 /-- The conductor cyclotomic factor has ramification index one outside
 `S`, since primes outside `S` do not divide the conductor candidate. -/
@@ -131,34 +138,23 @@ theorem kroneckerWeber_cyclotomicFactor_ramificationIdx_eq_one
       (kroneckerWeberConductorCandidate (L := L)) ℚ
   let eCBₒ : (𝓞 C) ≃ₐ[ℤ] (𝓞 B) :=
     (RingOfIntegers.mapAlgEquiv eCB).restrictScalars ℤ
-  let PC : Ideal (𝓞 C) := PB.comap eCBₒ
+  let PC : Ideal (𝓞 C) := PB.comap eCBₒ.toAlgHom.toRingHom
   let : PC.LiesOver (rationalPrimeIdeal p) :=
-    Ideal.comap_liesOver PB (rationalPrimeIdeal p) eCBₒ
-  let : Fact (Nat.Prime p.1) := ⟨p.2⟩
-  let : PC.LiesOver (Ideal.span {(p.1 : ℤ)}) := by
+    Ideal.comap_liesOver PB (rationalPrimeIdeal p) eCBₒ.toAlgHom
+  let : Fact (Nat.Prime p.val) := ⟨p.property⟩
+  let : PC.LiesOver (Ideal.span {(p.val : ℤ)}) := by
     rw [← rationalPrimeIdeal_eq_span p]
     infer_instance
   have hpndvd :
-      ¬ p.1 ∣ kroneckerWeberConductorCandidate (L := L) :=
+      ¬ p.val ∣ kroneckerWeberConductorCandidate (L := L) :=
     kroneckerWeber_prime_not_dvd_conductorCandidate (L := L) p hpS
   have hp0 : rationalPrimeIdeal p ≠ ⊥ :=
     (Rat.HeightOneSpectrum.primesEquiv.symm p).ne_bot
   have hPCramification :
       PC.ramificationIdx ℤ = 1 :=
     IsCyclotomicExtension.Rat.ramificationIdx_eq_of_not_dvd
-      p.1 C PC hpndvd
-  calc
-    PB.ramificationIdx ℤ =
-        (rationalPrimeIdeal p).ramificationIdx' PB :=
-      (Ideal.ramificationIdx'_eq_ramificationIdx
-        (rationalPrimeIdeal p) PB hp0).symm
-    _ = (rationalPrimeIdeal p).ramificationIdx' PC :=
-      (Ideal.ramificationIdx'_comap_eq
-        (rationalPrimeIdeal p) eCBₒ PB).symm
-    _ = PC.ramificationIdx ℤ :=
-      Ideal.ramificationIdx'_eq_ramificationIdx
-        (rationalPrimeIdeal p) PC hp0
-    _ = 1 := hPCramification
+      p.val C PC hpndvd
+  exact (ramificationIdx_comap_equiv eCBₒ hp0 PB).symm.trans hPCramification
 
 end FactorRamification
 

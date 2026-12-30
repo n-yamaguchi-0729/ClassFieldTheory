@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -55,7 +55,7 @@ theorem localFiniteUnramifiedField_mem_fixingSubgroup_iff
   change g ∈ D.unramifiedExtensionOfDegree B d hd ↔ _
   rw [DegreeData.mem_unramifiedExtensionOfDegree_iff]
   have hdegree (x : B.toSubgroup) :
-      D.normalizedDegree B x = localResidueDegree K x.1 := by
+      D.normalizedDegree B x = localResidueDegree K x.val := by
     apply Multiplicative.ext
     have h := D.residueDegree_nsmul_normalizedDegree B x
     have hB : (B.residueDegree : ℕ) = 1 := intrinsicFiniteAbstractBase_residueDegree_eq_one K

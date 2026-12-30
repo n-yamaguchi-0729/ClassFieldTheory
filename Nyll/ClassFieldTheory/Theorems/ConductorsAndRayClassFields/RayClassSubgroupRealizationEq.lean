@@ -29,7 +29,7 @@ theorem rayClassSubgroupRealizations_eq
     (K : Type u) [Field K] [NumberField K]
     (m : RayClassModulus K) (H : Subgroup (RayClassGroup m))
     (R₁ R₂ : RayClassSubgroupRealization K m H) :
-    R₁.extension.1 = R₂.extension.1 := by
+    R₁.extension.val = R₂.extension.val := by
   apply le_antisymm
   · exact rayClassSubgroupField_antitone K m (le_refl H) R₂ R₁
   · exact rayClassSubgroupField_antitone K m (le_refl H) R₁ R₂

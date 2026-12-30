@@ -62,45 +62,45 @@ theorem rayClassNorm_idealRepresentative
     rayClassGroupEquivIdealRayClassGroup m
         (rayClassNorm h ((rayClassGroupEquivIdealRayClassGroup n).symm
           (QuotientGroup.mk' (principalRayIdealSubgroup n)
-            ⟨I.1, I.2.1⟩))) =
+            ⟨I.val, I.property.1⟩))) =
       QuotientGroup.mk' (principalRayIdealSubgroup m)
-        (primeToModulusIdealNorm m ⟨I.1, I.2.2⟩) := by
+        (primeToModulusIdealNorm m ⟨I.val, I.property.2⟩) := by
   classical
   let r := n ⊔ idealNormLiftedModulus (K := K) (L := L) m
-  have hIr : I.1 ∈ primeToModulusIdeals r := by
+  have hIr : I.val ∈ primeToModulusIdeals r := by
     intro W hW
     change W ∈ (n.finitePart ⊔
       (idealNormLiftedModulus (K := K) (L := L) m).finitePart).support at hW
     rw [Finsupp.support_sup, Finset.mem_union] at hW
     rcases hW with hW | hW
-    · exact I.2.1 W hW
-    · exact I.2.2 W ((mem_idealNormLiftedModulus_support_iff m W).mp hW)
-  obtain ⟨a, haI⟩ := primeToIdealMap_surjective r ⟨I.1, hIr⟩
-  have hI : IdeleGroup.fractionalIdeal (a : IdeleGroup L) = I.1 :=
+    · exact I.property.1 W hW
+    · exact I.property.2 W ((mem_idealNormLiftedModulus_support_iff m W).mp hW)
+  obtain ⟨a, haI⟩ := primeToIdealMap_surjective r ⟨I.val, hIr⟩
+  have hI : IdeleGroup.fractionalIdeal (a : IdeleGroup L) = I.val :=
     congrArg Subtype.val haI
   let an : idelePrimeToModulusSubgroup n :=
     ⟨a, idelePrimeToModulusSubgroup_antitone
-      (show n ≤ r from le_sup_left) a.2⟩
+      (show n ≤ r from le_sup_left) a.property⟩
   let alift : idelePrimeToModulusSubgroup
       (idealNormLiftedModulus (K := K) (L := L) m) :=
     ⟨a, idelePrimeToModulusSubgroup_antitone
-      (show idealNormLiftedModulus (K := K) (L := L) m ≤ r from le_sup_right) a.2⟩
+      (show idealNormLiftedModulus (K := K) (L := L) m ≤ r from le_sup_right) a.property⟩
   let b : idelePrimeToModulusSubgroup m :=
     ⟨IdeleGroup.norm K L a,
-      h.infinite_norm_mem a an.2.1,
+      h.infinite_norm_mem a an.property.1,
       finite_norm_mem_finitePrimeToModulusSubgroup m alift⟩
-  have hn : primeToIdealMap n an = ⟨I.1, I.2.1⟩ :=
+  have hn : primeToIdealMap n an = ⟨I.val, I.property.1⟩ :=
     Subtype.ext hI
-  have hm : primeToIdealMap m b = primeToModulusIdealNorm m ⟨I.1, I.2.2⟩ := by
+  have hm : primeToIdealMap m b = primeToModulusIdealNorm m ⟨I.val, I.property.2⟩ := by
     apply Subtype.ext
     change IdeleGroup.fractionalIdeal (IdeleGroup.norm K L (a : IdeleGroup L)) =
-      ClassFieldTheory.fractionalIdealNorm K L I.1
+      ClassFieldTheory.fractionalIdealNorm K L I.val
     rw [IdeleGroup.fractionalIdeal_ideleNorm, hI]
   have hnclass :
       rayClassGroupEquivIdealRayClassGroup n
           (QuotientGroup.mk' n.congruenceSubgroup
             (IdeleGroup.toStandardClass L (a : IdeleGroup L))) =
-        QuotientGroup.mk' (principalRayIdealSubgroup n) ⟨I.1, I.2.1⟩ := by
+        QuotientGroup.mk' (principalRayIdealSubgroup n) ⟨I.val, I.property.1⟩ := by
     rw [RayClass.rayClassGroupEquivIdealRayClassGroup_mk_primeTo n an]
     exact congrArg (QuotientGroup.mk' (principalRayIdealSubgroup n)) hn
   rw [← hnclass, MulEquiv.symm_apply_apply, rayClassNorm_mk_idele]
@@ -157,15 +157,15 @@ theorem rayClassNorm_eq_rayClassIdealNorm
       (rayClassModulusToOriginal L n) (rayClassModulusToOriginal K m)) :
     RayClass.rayClassNorm h
         (rayClassGroupEquivOriginalIdele L n
-          (QuotientGroup.mk' (rayPrincipalIdealSubgroupInPrimeTo n) ⟨I.1, I.2.1⟩)) =
+          (QuotientGroup.mk' (rayPrincipalIdealSubgroupInPrimeTo n) ⟨I.val, I.property.1⟩)) =
       rayClassGroupEquivOriginalIdele K m
-        (rayClassIdealNorm K L m ⟨I.1, I.2.2⟩) := by
+        (rayClassIdealNorm K L m ⟨I.val, I.property.2⟩) := by
   let m₀ := rayClassModulusToOriginal K m
   let n₀ := rayClassModulusToOriginal L n
   let eK := RayClass.rayClassGroupEquivIdealRayClassGroup m₀
   let eL := RayClass.rayClassGroupEquivIdealRayClassGroup n₀
-  let A : rayClassPrimeToIdeals n := ⟨I.1, I.2.1⟩
-  let B : rayClassPrimeToIdealNormDomain K L m := ⟨I.1, I.2.2⟩
+  let A : rayClassPrimeToIdeals n := ⟨I.val, I.property.1⟩
+  let B : rayClassPrimeToIdealNormDomain K L m := ⟨I.val, I.property.2⟩
   let x := QuotientGroup.mk' (rayPrincipalIdealSubgroupInPrimeTo n) A
   let y := rayClassIdealNorm K L m B
   let a := rayClassGroupEquivOriginal L n x

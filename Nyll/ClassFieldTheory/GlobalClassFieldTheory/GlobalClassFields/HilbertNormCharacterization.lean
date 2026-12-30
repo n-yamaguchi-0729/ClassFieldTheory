@@ -56,7 +56,7 @@ theorem ideleClassNorm_narrowFiniteConductor_eq_zero_of_no_ramifiedFinitePlaces
           (K := K) (L := L) = ∅) :
     ideleClassNormNarrowFiniteConductor (K := K) (L := L) = 0 := by
   ext v
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   apply Finsupp.notMem_support_iff.mp
   intro hv
   have hramified :=

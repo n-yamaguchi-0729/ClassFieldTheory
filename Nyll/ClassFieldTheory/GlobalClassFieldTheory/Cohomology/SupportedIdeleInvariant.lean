@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -223,11 +223,13 @@ private theorem fullIdeleBrauerTuple_supported_finite_of_notMem
     (x : SupportedLocalH2 K E S) (v : HeightOneSpectrum (𝓞 K)) (hv : v ∉ S) :
     fullIdeleBrauerTuple K E (supportedFullIdeleH2 K E S hfin x) (Sum.inl v) =
       supportedBrauerTuple K E S x (Sum.inl v) := by
-  rw [fullIdeleBrauerTuple_finite_apply, supportedFullIdeleH2_outside_eq_zero K E S hfin x v hv]
-  have ht : supportedBrauerTuple K E S x (Sum.inl v) = 0 :=
-    (supportedBrauerTuple_apply K E S x (Sum.inl v)).trans
-      (supportedBrauerValue_finite_of_notMem K E S x v hv)
-  exact (map_zero (finiteTensorH2ToBrauerOfExtension (E : Type) v)).trans ht.symm
+  have h := fullIdeleBrauerTuple_finite_apply K E (supportedFullIdeleH2 K E S hfin x) v
+  have hc := supportedFullIdeleH2_outside_eq_zero K E S hfin x v hv
+  have ht := (supportedBrauerTuple_apply K E S x (Sum.inl v)).trans
+    (supportedBrauerValue_finite_of_notMem K E S x v hv)
+  with_reducible_and_instances
+    exact h.trans ((congrArg (finiteBrauerMap v) hc).trans ((map_zero (finiteBrauerMap v)).trans
+      ht.symm))
 
 private theorem fullIdeleBrauerTuple_supported_infinite
     (hfin : ∀ v : HeightOneSpectrum (𝓞 K), v ∉ S →
@@ -365,15 +367,19 @@ private theorem supportedBrauerTuple_single (v : HeightOneSpectrum (𝓞 K)) (hv
         · have hpw : (⟨p, hp⟩ : {u : HeightOneSpectrum (𝓞 K) // u ∈ S}) ≠ w :=
             fun h' => h (congrArg Subtype.val h')
           have hc : x.1 ⟨p, hp⟩ = 0 := Pi.single_eq_of_ne (M := F) hpw a
-          exact (supportedBrauerValue_finite_of_mem K E S x p hp).trans
-            ((congrArg (finiteBrauerMap p) hc).trans
-              (map_zero (finiteBrauerMap p)))
+          have ht' := supportedBrauerValue_finite_of_mem K E S x p hp
+          with_reducible_and_instances
+            exact ht'.trans
+              ((congrArg (finiteBrauerMap p) hc).trans (map_zero (finiteBrauerMap p)))
         · exact supportedBrauerValue_finite_of_notMem K E S x p hp
       exact hx.trans ht.symm
   | inr p =>
     have ht : t (Sum.inr p) = 0 := DirectSum.of_eq_of_ne _ _ _ (by intro h; cases h)
-    exact (supportedBrauerValue_infinite K E S x p).trans
-      ((map_zero (infiniteBrauerMap p)).trans ht.symm)
+    have hi := supportedBrauerValue_infinite K E S x p
+    have hx : x.2 p = 0 := rfl
+    with_reducible_and_instances
+      exact hi.trans ((congrArg (infiniteBrauerMap p) hx).trans
+        ((map_zero (infiniteBrauerMap p)).trans ht.symm))
 
 open scoped Classical in
 /-- A coordinate at a finite place in `S` realizes each invariant killed

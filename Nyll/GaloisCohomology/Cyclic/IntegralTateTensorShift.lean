@@ -1,14 +1,10 @@
-/-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
-Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Naganori Yamaguchi (assisted by OpenAI Codex), Claude
-
-The tensor trace argument follows Tau Ceti's
-`RepresentationTheory/Homological/TateCohomology/Coinduced.lean`.
--/
-
 module
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
 
 public import Mathlib.LinearAlgebra.TensorProduct.Map
 public import Mathlib.RepresentationTheory.Coinduced
@@ -46,37 +42,24 @@ variable {G : Type u} [Group G] [Fintype G]
 theorem tate_tensor_isZero_of_trace_identity (A C : Rep.{u} ℤ G) (p : C →ₗ[ℤ] C)
     (hp : ∀ a : C, a = ∑ g : G, C.ρ g⁻¹ (p (C.ρ g a))) (n : ℤ) :
     IsZero (tate (A ⊗ᵣ C) n) := by
-  apply tate_isZero_of_trace_identity (A ⊗ᵣ C) (p.lTensor A) _ n
-  let X := A ⊗ᵣ C
-  let pX : X →ₗ[ℤ] X := p.lTensor A
-  let traceTerm (g : G) : X →ₗ[ℤ] X := (X.ρ g⁻¹).comp (pX.comp (X.ρ g))
-  let t : X →ₗ[ℤ] X := ∑ g : G, traceTerm g
-  have ht_apply (x : X) : t x = ∑ g : G, traceTerm g x := LinearMap.sum_apply _ _ _
-  have ht : (LinearMap.id : X →ₗ[ℤ] X) = t := by
-    apply TensorProduct.ext'
-    intro a c
-    let x : X := a ⊗ₜ[ℤ] c
-    change x = t x
-    rw [ht_apply]
-    calc
-      a ⊗ₜ[ℤ] c = a ⊗ₜ[ℤ] (∑ g : G, C.ρ g⁻¹ (p (C.ρ g c))) :=
-        congrArg (fun z : C => a ⊗ₜ[ℤ] z) (hp c)
-      _ = _ := by
-        rw [TensorProduct.tmul_sum]
-        apply Finset.sum_congr rfl
-        intro g _
-        change a ⊗ₜ[ℤ] C.ρ g⁻¹ (p (C.ρ g c)) =
-          TensorProduct.map (A.ρ g⁻¹) (C.ρ g⁻¹)
-            ((p.lTensor A) (TensorProduct.map (A.ρ g) (C.ρ g) (a ⊗ₜ[ℤ] c)))
-        rw [TensorProduct.map_tmul, LinearMap.lTensor_tmul, TensorProduct.map_tmul]
-        have hAg : A.ρ g⁻¹ (A.ρ g a) = a := by
-          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
-          rfl
-        rw [hAg]
-  intro x
-  calc
-    x = t x := DFunLike.congr_fun ht x
-    _ = ∑ g : G, X.ρ g⁻¹ ((p.lTensor A) (X.ρ g x)) := ht_apply x
+  refine tate_isZero_of_trace_identity (A ⊗ᵣ C) (p.lTensor A) ?_ n
+  intro z
+  induction z using TensorProduct.inductionOn with
+  | add x y hx hy =>
+    refine (congrArg₂ (· + ·) hx hy).trans ?_
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun g _ => by erw [map_add, map_add, map_add]
+  | tmul a c =>
+    refine (congrArg (fun v : C => a ⊗ₜ[ℤ] v) (hp c)).trans ?_
+    rw [TensorProduct.tmul_sum]
+    refine Finset.sum_congr rfl fun g _ => ?_
+    change _ = TensorProduct.map (A.ρ g⁻¹) (C.ρ g⁻¹)
+      ((p.lTensor A) (TensorProduct.map (A.ρ g) (C.ρ g) (a ⊗ₜ[ℤ] c)))
+    rw [TensorProduct.map_tmul, LinearMap.lTensor_tmul, TensorProduct.map_tmul]
+    have cancel : A.ρ g⁻¹ (A.ρ g a) = a := by
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
+      rfl
+    rw [cancel]
 
 /-- The diagonal tensor with a representation coinduced from the trivial
 subgroup is Tate acyclic in every degree. -/
@@ -84,38 +67,24 @@ theorem tate_tensorCoindBot_isZero (A : Rep.{u} ℤ G) (B : Rep.{u} ℤ (⊥ : S
     (n : ℤ) : IsZero (tate (A ⊗ᵣ Rep.coind (⊥ : Subgroup G).subtype B) n) := by
   classical
   let C := Rep.coind (⊥ : Subgroup G).subtype B
-  let point := Rep.coindPoint B
-  let ev : C →+ C :=
-    { toFun := fun f => point (f.val 1)
-      map_zero' := map_zero point
-      map_add' := fun f g => map_add point (f.val 1) (g.val 1) }
-  let linear (D : Rep.{u} ℤ G) (f : D →+ D) : D →ₗ[ℤ] D := {
-    toFun := f
-    map_add' := f.map_add
-    map_smul' := fun z x => (congrArg f (int_smul_eq_zsmul D.hV2 z x)).trans
-      ((map_zsmul f z x).trans (int_smul_eq_zsmul D.hV2 z (f x)).symm) }
-  let p := linear C ev
-  apply tate_tensor_isZero_of_trace_identity A C p _ n
+  let : Module ℤ C := C.hV2
+  let coord (h : G) : C →ₗ[ℤ] B :=
+    (LinearMap.proj h).comp (Representation.coindV (⊥ : Subgroup G).subtype B.ρ).subtype
+  let projector := (Rep.coindPoint B).comp (coord 1)
+  refine tate_tensor_isZero_of_trace_identity A C projector ?_ n
   intro f
   apply Subtype.ext
   funext h
-  let eval : C →+ B :=
-    { toFun := fun v => v.val h
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-  change f.val h = eval (∑ g : G, C.ρ g⁻¹ (p (C.ρ g f)))
+  change f.val h = coord h (∑ g : G, C.ρ g⁻¹ (projector (C.ρ g f)))
   rw [map_sum]
-  have hterm (g : G) : eval (C.ρ g⁻¹ (p (C.ρ g f))) =
-      if h * g⁻¹ = 1 then f.val g else 0 := by
-    change (Rep.coindPoint B (f.val (1 * g))).val (h * g⁻¹) = _
+  symm
+  rw [Fintype.sum_eq_single h]
+  · change (Rep.coindPoint B (f.val (1 * h))).val (h * h⁻¹) = _
+    rw [Rep.coindPoint_apply, one_mul, ite_eq_left (mul_inv_cancel h)]
+  · intro g ne
+    change (Rep.coindPoint B (f.val (1 * g))).val (h * g⁻¹) = 0
     rw [Rep.coindPoint_apply]
-    simp only [one_mul]
-  have hsum : (∑ g : G, eval (C.ρ g⁻¹ (p (C.ρ g f)))) =
-      ∑ g : G, if h * g⁻¹ = 1 then f.val g else 0 :=
-    Finset.sum_congr rfl fun g _ => hterm g
-  rw [hsum, Finset.sum_eq_single h
-    (fun g _ hg => ite_eq_right (fun he => hg (mul_inv_eq_one.mp he).symm))
-    (fun hn => (hn (Finset.mem_univ h)).elim), ite_eq_left (mul_inv_cancel h)]
+    exact ite_eq_right fun eq => ne (mul_inv_eq_one.mp eq).symm
 
 /-- The same vanishing holds for induction via the finite-index comparison. -/
 theorem tate_tensorIndBot_isZero (A : Rep.{u} ℤ G) (B : Rep.{u} ℤ (⊥ : Subgroup G))
@@ -150,15 +119,14 @@ theorem tateδ_tensor_naturality {A C : Rep.{u} ℤ G}
   let h : S.map (Rep.diagonalTensorLeft A) ⟶ T.map (Rep.diagonalTensorLeft C) :=
     S.mapNatTrans (Rep.diagonalTensorLeftNatTrans f) ≫
       (Rep.diagonalTensorLeft C).mapShortComplex.map g
-  have h₁ : h.τ₁ = f ⊗ᵣₘ g.τ₁ := by
-    change (f ⊗ᵣₘ 𝟙 _) ≫ (𝟙 _ ⊗ᵣₘ g.τ₁) = _
+  have combine {U V : Rep.{u} ℤ G} (j : U ⟶ V) :
+      (f ⊗ᵣₘ 𝟙 U) ≫ (𝟙 C ⊗ᵣₘ j) = f ⊗ᵣₘ j := by
     rw [Rep.diagonalTensorMap_comp, Category.comp_id, Category.id_comp]
-  have h₃ : h.τ₃ = f ⊗ᵣₘ g.τ₃ := by
-    change (f ⊗ᵣₘ 𝟙 _) ≫ (𝟙 _ ⊗ᵣₘ g.τ₃) = _
-    rw [Rep.diagonalTensorMap_comp, Category.comp_id, Category.id_comp]
-  have hn := tateδ_naturality hS hT h n
-  rw [h₁, h₃] at hn
-  exact congrArg (fun v : tate (A ⊗ᵣ S.X₃) n ⟶ tate (C ⊗ᵣ T.X₁) (n + 1) => v x) hn
+  have first : h.τ₁ = f ⊗ᵣₘ g.τ₁ := combine g.τ₁
+  have last : h.τ₃ = f ⊗ᵣₘ g.τ₃ := combine g.τ₃
+  have square := tateδ_naturality hS hT h n
+  rw [first, last] at square
+  exact ConcreteCategory.congr_hom square x
 
 /-- Naturality of the actual coinduced tensor connecting map in both factors. -/
 theorem tensorCoindShiftEquiv_naturality {A B C D : Rep.{u} ℤ G}

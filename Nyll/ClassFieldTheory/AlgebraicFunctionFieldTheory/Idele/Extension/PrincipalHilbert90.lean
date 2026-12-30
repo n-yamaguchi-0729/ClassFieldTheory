@@ -36,7 +36,7 @@ variable {k K L : Type*} [Field k] [Field K] [Field L]
 instance principalGaloisMulDistribMulAction :
     MulDistribMulAction (L ≃ₐ[K] L) (principalSubgroup k L) where
   smul σ a := ⟨σ • (a : IdeleGroup k L),
-    smul_mem_principalSubgroup (SemilinearAut.ofAlgAut (σ.restrictScalars k)) a.2⟩
+    smul_mem_principalSubgroup (SemilinearAut.ofAlgAut (σ.restrictScalars k)) a.property⟩
   one_smul a := Subtype.ext (one_smul (L ≃ₐ[K] L) (a : IdeleGroup k L))
   mul_smul σ τ a := Subtype.ext (mul_smul σ τ (a : IdeleGroup k L))
   smul_one σ := Subtype.ext (smul_one σ)
@@ -89,7 +89,7 @@ theorem principal_normKernel_le_augmentationSubgroup (σ : L ≃ₐ[K] L)
   intro a ha
   have haN : tateNorm (L ≃ₐ[K] L) (principalSubgroup k L) a = 1 := ha
   have hN : norm (k := k) (K := K) (L := L) (a : IdeleGroup k L) = 1 := by
-    apply (norm_eq_one_iff_tateNorm_eq_one (k := k) (K := K) (L := L) a.1).mpr
+    apply (norm_eq_one_iff_tateNorm_eq_one (k := k) (K := K) (L := L) a.val).mpr
     calc
       tateNorm (L ≃ₐ[K] L) (IdeleGroup k L) (a : IdeleGroup k L) =
           (principalSubgroup k L).subtype
@@ -97,7 +97,7 @@ theorem principal_normKernel_le_augmentationSubgroup (σ : L ≃ₐ[K] L)
         (map_tateNorm (G := L ≃ₐ[K] L)
           (principalSubgroup k L).subtype (fun _ _ => rfl) a).symm
       _ = 1 := by rw [haN, map_one]
-  obtain ⟨b, hb, hdiv⟩ := exists_principal_div_of_norm_eq_one σ hσ a.1 a.2 hN
+  obtain ⟨b, hb, hdiv⟩ := exists_principal_div_of_norm_eq_one σ hσ a.val a.property hN
   refine ⟨⟨b, hb⟩, Subtype.ext ?_⟩
   change σ • b * b⁻¹ = (a : IdeleGroup k L)
   simpa only [div_eq_mul_inv] using hdiv

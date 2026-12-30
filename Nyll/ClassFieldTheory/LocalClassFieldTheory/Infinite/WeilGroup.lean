@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -54,24 +54,24 @@ noncomputable def localWeilGroup :
 noncomputable def localWeilToAbsolute :
     localWeilGroup K →ₜ* Gal(SeparableClosure K / K) where
   toMonoidHom := (MonoidHom.fst _ _).comp (localWeilGroup K).subtype
-  continuous_toFun := continuous_fst.comp continuous_subtype_val
+  continuous_toFun := continuous_fst.comp continuous_subtypeVal
 
 /-- The same inclusion into the usual absolute Galois group. -/
 noncomputable def localWeilToStandardAbsolute :
     localWeilGroup K →ₜ* Field.absoluteGaloisGroup K :=
-  (ContinuousMonoidHom.toContinuousMonoidHom
+  (ContinuousMonoidHom.ofClass
       (RamificationTheory.Field.absoluteGaloisGroup.separableClosureContinuousMulEquiv K).symm).comp
     (localWeilToAbsolute K)
 
 /-- The continuous, integer-valued arithmetic degree of a Weil element. -/
 noncomputable def localWeilDegree : localWeilGroup K →ₜ* Multiplicative ℤ where
   toMonoidHom := (MonoidHom.snd _ _).comp (localWeilGroup K).subtype
-  continuous_toFun := continuous_snd.comp continuous_subtype_val
+  continuous_toFun := continuous_snd.comp continuous_subtypeVal
 
 theorem localResidueDegree_localWeilToAbsolute (x : localWeilGroup K) :
     localResidueDegree K (localWeilToAbsolute K x) =
       localWeilIntegerInclusion (localWeilDegree K x) :=
-  x.2
+  x.property
 
 theorem localWeilToAbsolute_injective : Function.Injective (localWeilToAbsolute K) := by
   intro x y hxy
@@ -123,14 +123,14 @@ noncomputable def localWeilInertiaEquiv :
     (localResidueDatum K).inertia.toSubgroup ≃ₜ* (localWeilDegree K).toMonoidHom.ker := by
   let I := (localResidueDatum K).inertia.toSubgroup
   let J := (localWeilDegree K).toMonoidHom.ker
-  let lift (i : I) : localWeilGroup K := ⟨(i.1, 1),
-    (show localResidueDegree K i.1 = 1 from i.2).trans
+  let lift (i : I) : localWeilGroup K := ⟨(i.val, 1),
+    (show localResidueDegree K i.val = 1 from i.property).trans
       localWeilIntegerInclusion.map_one.symm⟩
   let forward (i : I) : J := ⟨lift i, rfl⟩
-  let backward (x : J) : I := ⟨localWeilToAbsolute K x.1, by
-    have hx : localWeilDegree K x.1 = 1 := x.2
-    change localResidueDegree K (localWeilToAbsolute K x.1) = 1
-    rw [localResidueDegree_localWeilToAbsolute K x.1, hx, map_one]⟩
+  let backward (x : J) : I := ⟨localWeilToAbsolute K x.val, by
+    have hx : localWeilDegree K x.val = 1 := x.property
+    change localResidueDegree K (localWeilToAbsolute K x.val) = 1
+    rw [localResidueDegree_localWeilToAbsolute K x.val, hx, map_one]⟩
   let e : I ≃* J := {
     toFun := forward
     invFun := backward
@@ -138,16 +138,16 @@ noncomputable def localWeilInertiaEquiv :
     right_inv := fun x => by
       apply Subtype.ext
       apply Subtype.ext
-      exact Prod.ext rfl (show localWeilDegree K x.1 = 1 from x.2).symm
+      exact Prod.ext rfl (show localWeilDegree K x.val = 1 from x.property).symm
     map_mul' := fun x y => by
       apply Subtype.ext
       apply Subtype.ext
       exact Prod.ext rfl (one_mul (1 : Multiplicative ℤ)).symm }
   have hcoe : Continuous (fun i : I => (i : Gal(SeparableClosure K/K))) :=
-    continuous_subtype_val
+    continuous_subtypeVal
   have hlift : Continuous lift := (hcoe.prodMk continuous_const).subtype_mk _
-  have hinv : Continuous (fun x : J => localWeilToAbsolute K x.1) :=
-    (localWeilToAbsolute K).continuous.comp continuous_subtype_val
+  have hinv : Continuous (fun x : J => localWeilToAbsolute K x.val) :=
+    (localWeilToAbsolute K).continuous.comp continuous_subtypeVal
   have hforward : Continuous forward := hlift.subtype_mk _
   have hbackward : Continuous backward := hinv.subtype_mk _
   exact
@@ -161,27 +161,24 @@ theorem localWeilInertia_isCompact :
   let : CompactSpace (localResidueDatum K).inertia.toSubgroup :=
     Topology.IsClosedEmbedding.compactSpace
       (localResidueDatum K).inertia.isClosed'.isClosedEmbedding_subtypeVal
-  have hcontinuous : Continuous (fun i => ((localWeilInertiaEquiv K i).1 : localWeilGroup K)) :=
-    continuous_subtype_val.comp (localWeilInertiaEquiv K).continuous
+  have hcontinuous : Continuous (fun i => ((localWeilInertiaEquiv K i).val : localWeilGroup K)) :=
+    continuous_subtypeVal.comp (localWeilInertiaEquiv K).continuous
   have hcompact := isCompact_univ.image hcontinuous
   rw [Set.image_univ] at hcompact
   have hrange :
-      Set.range (fun i => ((localWeilInertiaEquiv K i).1 : localWeilGroup K)) =
+      Set.range (fun i => ((localWeilInertiaEquiv K i).val : localWeilGroup K)) =
         ((localWeilDegree K).toMonoidHom.ker : Set (localWeilGroup K)) := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact (localWeilInertiaEquiv K i).2
-    · intro hx
-      obtain ⟨i, hi⟩ := (localWeilInertiaEquiv K).surjective ⟨x, hx⟩
-      exact ⟨i, congrArg Subtype.val hi⟩
+    change Set.range ((fun s : (localWeilDegree K).toMonoidHom.ker =>
+      (s : localWeilGroup K)) ∘ localWeilInertiaEquiv K) = _
+    rw [(localWeilInertiaEquiv K).surjective.range_comp]
+    exact Subtype.range_coe
   rwa [hrange] at hcompact
 
 
 /-- Inertia, with its original profinite topology, embeds as an open subgroup. -/
 theorem localWeilInertia_isOpenEmbedding :
     Topology.IsOpenEmbedding
-      (fun i => ((localWeilInertiaEquiv K i).1 : localWeilGroup K)) :=
+      (fun i => ((localWeilInertiaEquiv K i).val : localWeilGroup K)) :=
   (localWeilInertia_isOpen K).isOpenEmbedding_subtypeVal.comp
     (localWeilInertiaEquiv K).toHomeomorph.isOpenEmbedding
 

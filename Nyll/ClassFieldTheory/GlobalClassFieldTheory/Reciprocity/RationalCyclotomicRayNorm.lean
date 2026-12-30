@@ -57,8 +57,7 @@ open LocalFieldTheory.DiscreteValuationField.CompleteDVF
 open LocalFieldTheory.DiscreteValuationField.Examples.Qp
 open LubinTate
 
-local instance (q : Nat.Primes) : Fact q.1.Prime :=
-  ⟨q.2⟩
+attribute [local instance] rationalCyclotomicPrimeFact
 
 attribute [local instance]
   KummerTheory.rationalCyclotomicLevelFiniteDimensional
@@ -84,19 +83,19 @@ private theorem
     (u : 𝒪[RationalCyclotomicPrincipalPrimeCompletion q]ˣ) :
     Units.mapEquiv
           (((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).trans
-            (padicIntEquivValuationSubring q.1)).toMulEquiv) u ∈
+            (padicIntEquivValuationSubring q.val)).toMulEquiv) u ∈
         higherPrincipalUnitGroup
-          (padicLocalField q.1).toCompleteDVF n ↔
+          (padicLocalField q.val).toCompleteDVF n ↔
       u ∈ principalUnits
         (RationalCyclotomicPrincipalPrimeCompletion q) n := by
   let F := RationalCyclotomicPrincipalPrimeCompletion q
   let eO :
-      𝒪[F] ≃+* (padicLocalField q.1).valuationSubring :=
+      𝒪[F] ≃+* (padicLocalField q.val).valuationSubring :=
     (rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).trans
-      (padicIntEquivValuationSubring q.1)
+      (padicIntEquivValuationSubring q.val)
   change
     eO (u : 𝒪[F]) - 1 ∈
-        (padicLocalField q.1).toCompleteDVF.maximalIdeal ^ n ↔
+        (padicLocalField q.val).toCompleteDVF.maximalIdeal ^ n ↔
       (u : 𝒪[F]) - 1 ∈
         (IsLocalRing.maximalIdeal 𝒪[F]) ^ n
   simpa only [map_sub, map_one] using
@@ -111,48 +110,48 @@ private theorem rationalRayNorm_fieldUnitsMap_integerUnits
         (IsNonarchimedeanLocalField.integerUnitsToFieldUnits
           (RationalCyclotomicPrincipalPrimeCompletion q) u) =
       CompleteDVF.valuationSubringUnitsToFieldUnits
-        (padicLocalField q.1).toCompleteDVF
+        (padicLocalField q.val).toCompleteDVF
         (Units.mapEquiv
           (((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).trans
-            (padicIntEquivValuationSubring q.1)).toMulEquiv) u) := by
+            (padicIntEquivValuationSubring q.val)).toMulEquiv) u) := by
   let F := RationalCyclotomicPrincipalPrimeCompletion q
   let eK := rationalFinitePlaceCompletionRingEquivPadic q
   let eO :
-      𝒪[F] ≃+* (padicLocalField q.1).valuationSubring :=
+      𝒪[F] ≃+* (padicLocalField q.val).valuationSubring :=
     (rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).trans
-      (padicIntEquivValuationSubring q.1)
+      (padicIntEquivValuationSubring q.val)
   apply Units.ext
   change
     eK (algebraMap 𝒪[F] F
         ((u : 𝒪[F]ˣ) : 𝒪[F])) =
-      algebraMap (padicLocalField q.1).valuationSubring ℚ_[q.1]
+      algebraMap (padicLocalField q.val).valuationSubring ℚ_[q.val]
         (eO ((u : 𝒪[F]ˣ) : 𝒪[F]))
   calc
     eK (algebraMap 𝒪[F] F
         ((u : 𝒪[F]ˣ) : 𝒪[F])) =
-      algebraMap ℤ_[q.1] ℚ_[q.1]
+      algebraMap ℤ_[q.val] ℚ_[q.val]
         ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
           ((u : 𝒪[F]ˣ) : 𝒪[F])) :=
       rationalFinitePlaceCompletionIntegerRingEquivPadicInt_coe
         q ((u : 𝒪[F]ˣ) : 𝒪[F])
     _ =
-      algebraMap (padicLocalField q.1).valuationSubring ℚ_[q.1]
-        (padicIntEquivValuationSubring q.1
+      algebraMap (padicLocalField q.val).valuationSubring ℚ_[q.val]
+        (padicIntEquivValuationSubring q.val
           ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
             ((u : 𝒪[F]ˣ) : 𝒪[F]))) := by
         change
           (((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
-              ((u : 𝒪[F]ˣ) : 𝒪[F]) : ℤ_[q.1]) : ℚ_[q.1]) =
-            ((padicIntEquivValuationSubring q.1
+              ((u : 𝒪[F]ˣ) : 𝒪[F]) : ℤ_[q.val]) : ℚ_[q.val]) =
+            ((padicIntEquivValuationSubring q.val
               ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
                 ((u : 𝒪[F]ˣ) : 𝒪[F])) :
-                (padicDVRValuation q.1).valuationSubring) : ℚ_[q.1])
+                (padicDVRValuation q.val).valuationSubring) : ℚ_[q.val])
         exact
-          (padicIntEquivValuationSubring_coe q.1
+          (padicIntEquivValuationSubring_coe q.val
             ((rationalFinitePlaceCompletionIntegerRingEquivPadicInt q)
               ((u : 𝒪[F]ˣ) : 𝒪[F]))).symm
     _ =
-      algebraMap (padicLocalField q.1).valuationSubring ℚ_[q.1]
+      algebraMap (padicLocalField q.val).valuationSubring ℚ_[q.val]
         (eO ((u : 𝒪[F]ˣ) : 𝒪[F])) :=
       rfl
 
@@ -170,18 +169,18 @@ theorem
     (fieldPrincipalUnits vQ.Completion n).map
         (Units.map eK.toMonoidHom) =
       (higherPrincipalUnitGroup
-        (padicLocalField q.1).toCompleteDVF n).map
+        (padicLocalField q.val).toCompleteDVF n).map
         (CompleteDVF.valuationSubringUnitsToFieldUnits
-          (padicLocalField q.1).toCompleteDVF) := by
+          (padicLocalField q.val).toCompleteDVF) := by
   intro vQ
   let eO :
       𝒪[vQ.Completion] ≃+*
-        (padicLocalField q.1).valuationSubring :=
+        (padicLocalField q.val).valuationSubring :=
     (rationalFinitePlaceCompletionIntegerRingEquivPadicInt q).trans
-      (padicIntEquivValuationSubring q.1)
+      (padicIntEquivValuationSubring q.val)
   let eU :
       𝒪[vQ.Completion]ˣ ≃*
-        (padicLocalField q.1).valuationSubringˣ :=
+        (padicLocalField q.val).valuationSubringˣ :=
     Units.mapEquiv eO.toMulEquiv
   let jQ : 𝒪[vQ.Completion]ˣ →* vQ.Completionˣ :=
     IsNonarchimedeanLocalField.integerUnitsToFieldUnits vQ.Completion
@@ -213,7 +212,7 @@ theorem
         (rationalRayNorm_fieldUnitsMap_integerUnits q z).trans
           (congrArg
             (CompleteDVF.valuationSubringUnitsToFieldUnits
-              (padicLocalField q.1).toCompleteDVF)
+              (padicLocalField q.val).toCompleteDVF)
             hzu)
 
 section PrimePowerCalculation
@@ -224,11 +223,11 @@ attribute [local instance]
 noncomputable local instance
     rationalCyclotomicRayNormPadicLevelIsAbelianGalois
     (q : Nat.Primes) (n : ℕ) :
-    IsAbelianGalois ℚ_[q.1]
+    IsAbelianGalois ℚ_[q.val]
       (RationalCyclotomicPrincipalPrimePadicLevel q n) :=
   standardLubinTateLevelField_isAbelianGalois
-    (padicLocalField q.1)
-    (padicMultiplicativeLubinTateSeries_isUniformizer q.1) n
+    (padicLocalField q.val)
+    (padicMultiplicativeLubinTateSeries_isUniformizer q.val) n
 
 /-- A rational higher unit has trivial local Artin image in the standard
 multiplicative Lubin--Tate level.  This is the purely `q`-adic part of the
@@ -240,7 +239,7 @@ private theorem rationalPrimePowerPadicAbelianLocalArtin_eq_one
     (hx :
       x ∈ ClassFieldTheory.rayLocalHigherUnitGroup
         (RayClass.rationalPrime q) (n + 1)) :
-    abelianLocalArtinMonoidHom ℚ_[q.1]
+    abelianLocalArtinMonoidHom ℚ_[q.val]
         (RationalCyclotomicPrincipalPrimePadicLevel q n)
         (Units.map
           (rationalFinitePlaceCompletionRingEquivPadic q).toMonoidHom
@@ -276,21 +275,21 @@ private theorem rationalPrimePowerPadicAbelianLocalArtin_eq_one
   have hxMapped :
       Units.map eK.toMonoidHom localInput ∈
         (higherPrincipalUnitGroup
-          (padicLocalField q.1).toCompleteDVF (n + 1)).map
+          (padicLocalField q.val).toCompleteDVF (n + 1)).map
           (CompleteDVF.valuationSubringUnitsToFieldUnits
-            (padicLocalField q.1).toCompleteDVF) := by
+            (padicLocalField q.val).toCompleteDVF) := by
     rw [←
       rationalFinitePlaceFieldPrincipalUnits_map_eq_padicHigherPrincipalUnits
         q (n + 1)]
     exact ⟨localInput, hlocalInput, rfl⟩
   obtain ⟨u, hu, hux⟩ := hxMapped
   have hPadic :
-      abelianLocalArtinMonoidHom ℚ_[q.1] T
+      abelianLocalArtinMonoidHom ℚ_[q.val] T
           (Units.map eK.toMonoidHom localInput) = 1 := by
     rw [← hux]
     simpa only [standardLubinTateUnitFactorFieldUnit] using
       (padicMultiplicativeAbelianLocalArtin_eq_one_of_mem_higherPrincipalUnitGroup
-        q.1 n u hu)
+        q.val n u hu)
   simpa only [T, eK, localInput, eC, vQ, v] using hPadic
 
 private theorem rationalCyclotomicChosenFinitePlaceArtin_apply
@@ -310,14 +309,14 @@ private theorem rationalPrimePowerFinitePlaceLocalInputPadicArtin_eq_one
     (hx :
       x ∈ ClassFieldTheory.rayLocalHigherUnitGroup
         (RayClass.rationalPrime q) (n + 1)) :
-    abelianLocalArtinMonoidHom ℚ_[q.1]
+    abelianLocalArtinMonoidHom ℚ_[q.val]
         (RationalCyclotomicPrincipalPrimePadicLevel q n)
         (Units.map
           (rationalFinitePlaceCompletionRingEquivPadic q).toMonoidHom
           (finitePlaceLocalArtinInput
             (RayClass.rationalPrime q) x)) = 1 := by
   change
-    abelianLocalArtinMonoidHom ℚ_[q.1]
+    abelianLocalArtinMonoidHom ℚ_[q.val]
         (RationalCyclotomicPrincipalPrimePadicLevel q n)
         (Units.map
           (rationalFinitePlaceCompletionRingEquivPadic q).toMonoidHom
@@ -374,7 +373,7 @@ dependent field and instance data later in the full-level coordinate proof. -/
 private theorem
     rationalPrimePowerChosenFinitePlaceArtin_eq_one_of_mem_localHigherUnitGroup_pos
     (q : Nat.Primes) (k : ℕ) (hk : k ≠ 0)
-    (mp : ℕ+) (hmp : (mp : ℕ) = q.1 ^ k)
+    (mp : ℕ+) (hmp : (mp : ℕ) = q.val ^ k)
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ)
     (hx :
       x ∈ ClassFieldTheory.rayLocalHigherUnitGroup
@@ -398,7 +397,7 @@ chosen Artin value.  Keeping the level as a positive-natural variable makes
 the instance owner identical on both sides of the imported calculation. -/
 private theorem rationalCyclotomicRayNormAwayChosenFinitePlaceArtin_eq_one
     (mp : ℕ+) (q : Nat.Primes)
-    (hq : ¬ q.1 ∣ (mp : ℕ))
+    (hq : ¬ q.val ∣ (mp : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ)
     (hzero : rationalCyclotomicArtinLocalExponent q x = 0) :
     chosenFinitePlaceArtinMonoidHom
@@ -436,31 +435,31 @@ private theorem
         (K := ℚ) (RayClass.rationalPrime q) n x hx)
 
 private theorem rationalCyclotomicRayNorm_primePowerArtin_eq_one
-    (m : ℕ+) (p q : Nat.Primes) (hk : (m : ℕ).factorization p.1 ≠ 0)
-    (mp : ℕ+) (hmp : (mp : ℕ) = p.1 ^ (m : ℕ).factorization p.1)
+    (m : ℕ+) (p q : Nat.Primes) (hk : (m : ℕ).factorization p.val ≠ 0)
+    (mp : ℕ+) (hmp : (mp : ℕ) = p.val ^ (m : ℕ).factorization p.val)
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ)
     (hx : x ∈ ClassFieldTheory.rayLocalHigherUnitGroup
-      (RayClass.rationalPrime q) ((m : ℕ).factorization q.1)) :
+      (RayClass.rationalPrime q) ((m : ℕ).factorization q.val)) :
     chosenFinitePlaceArtinMonoidHom
       (K := ℚ) (L := KummerTheory.rationalCyclotomicLevel mp)
       (RayClass.rationalPrime q) x = 1 := by
-  let k := (m : ℕ).factorization p.1
-  have hAwayDvd (hpq : p ≠ q) : ¬ q.1 ∣ (mp : ℕ) := by
+  let k := (m : ℕ).factorization p.val
+  have hAwayDvd (hpq : p ≠ q) : ¬ q.val ∣ (mp : ℕ) := by
     rw [hmp]
-    have hqNotDvdP : ¬ q.1 ∣ p.1 := by
+    have hqNotDvdP : ¬ q.val ∣ p.val := by
       intro hqp
-      rcases (Nat.dvd_prime p.2).1 hqp with hqOne | hqpEq
-      · exact q.2.ne_one hqOne
+      rcases (Nat.dvd_prime p.property).1 hqp with hqOne | hqpEq
+      · exact q.property.ne_one hqOne
       · exact hpq (Subtype.ext hqpEq.symm)
-    have hqCoprimeP : Nat.Coprime q.1 p.1 :=
-      q.2.coprime_iff_not_dvd.mpr hqNotDvdP
-    exact q.2.coprime_iff_not_dvd.mp (hqCoprimeP.pow_right k)
+    have hqCoprimeP : Nat.Coprime q.val p.val :=
+      q.property.coprime_iff_not_dvd.mpr hqNotDvdP
+    exact q.property.coprime_iff_not_dvd.mp (hqCoprimeP.pow_right k)
   by_cases hpq : p = q
   · subst q
     exact rationalPrimePowerChosenFinitePlaceArtin_eq_one_of_mem_localHigherUnitGroup_pos
       p k hk mp hmp x hx
   · have hzero := rationalCyclotomicRayNormLocalExponent_eq_zero_of_mem_localHigherUnitGroup
-      q ((m : ℕ).factorization q.1) x hx
+      q ((m : ℕ).factorization q.val) x hx
     exact rationalCyclotomicRayNormAwayChosenFinitePlaceArtin_eq_one mp q (hAwayDvd hpq) x hzero
 
 private theorem rationalCyclotomicRayNorm_levelCoordinate_eq_one
@@ -499,18 +498,18 @@ private theorem rationalCyclotomicRayNorm_levelCoordinate_eq_one
 
 
 private theorem rationalCyclotomicRayNorm_primePowerCoordinate
-    (m : ℕ+) (p q : Nat.Primes) (hp : p.1 ∣ (m : ℕ))
-    (hpow : p.1 ^ (m : ℕ).factorization p.1 ∣ (m : ℕ))
+    (m : ℕ+) (p q : Nat.Primes) (hp : p.val ∣ (m : ℕ))
+    (hpow : p.val ^ (m : ℕ).factorization p.val ∣ (m : ℕ))
     (x : ((RayClass.rationalPrime q).adicCompletion ℚ)ˣ)
     (hx : x ∈ ClassFieldTheory.rayLocalHigherUnitGroup
-      (RayClass.rationalPrime q) ((m : ℕ).factorization q.1)) :
+      (RayClass.rationalPrime q) ((m : ℕ).factorization q.val)) :
     let L := KummerTheory.rationalCyclotomicLevel m
     let σ := chosenFinitePlaceArtinMonoidHom (K := ℚ) (L := L) (RayClass.rationalPrime q) x
     ZMod.unitsMap hpow (IsCyclotomicExtension.Rat.galEquivZMod (m : ℕ) L σ) = 1 := by
-  let k := (m : ℕ).factorization p.1
-  let mp : ℕ+ := ⟨p.1 ^ k, pow_pos p.2.pos k⟩
-  have hk : k ≠ 0 := (p.2.factorization_pos_of_dvd m.ne_zero hp).ne'
-  have hmp : (mp : ℕ) = p.1 ^ k := rfl
+  let k := (m : ℕ).factorization p.val
+  let mp : ℕ+ := ⟨p.val ^ k, pow_pos p.property.pos k⟩
+  have hk : k ≠ 0 := (p.property.factorization_pos_of_dvd m.ne_zero hp).ne'
+  have hmp : (mp : ℕ) = p.val ^ k := rfl
   have h := rationalCyclotomicRayNorm_primePowerArtin_eq_one m p q hk mp hmp x hx
   exact rationalCyclotomicRayNorm_levelCoordinate_eq_one m mp _ hmp q hpow x h
 
@@ -533,7 +532,7 @@ theorem
   have hx :
       x ∈ ClassFieldTheory.rayLocalHigherUnitGroup
         (RayClass.rationalPrime q)
-        ((m : ℕ).factorization q.1) := by
+        ((m : ℕ).factorization q.val) := by
     simpa only [RayClass.rationalFiniteModulus_apply,
       RayClass.natGenerator_rationalPrime] using hxMod
   let L := KummerTheory.rationalCyclotomicLevel m
@@ -552,35 +551,35 @@ theorem
       (m : ℕ) L).injective
   apply Units.ext
   let e :=
-    ZMod.equivPi (n := (m : ℕ)) m.2.ne'
+    ZMod.equivPi (n := (m : ℕ)) m.property.ne'
   apply e.injective
   funext r
-  have hrPrime : r.1.Prime :=
-    Nat.prime_of_mem_primeFactors r.2
-  let p : Nat.Primes := ⟨r.1, hrPrime⟩
-  let k := (m : ℕ).factorization p.1
+  have hrPrime : r.val.Prime :=
+    Nat.prime_of_mem_primeFactors r.property
+  let p : Nat.Primes := ⟨r.val, hrPrime⟩
+  let k := (m : ℕ).factorization p.val
   have hpDvd :
-      p.1 ∣ (m : ℕ) :=
-    Nat.dvd_of_mem_primeFactors r.2
-  have hpow : p.1 ^ k ∣ (m : ℕ) :=
-    (p.2.pow_dvd_iff_le_factorization m.2.ne').2 le_rfl
+      p.val ∣ (m : ℕ) :=
+    Nat.dvd_of_mem_primeFactors r.property
+  have hpow : p.val ^ k ∣ (m : ℕ) :=
+    (p.property.pow_dvd_iff_le_factorization m.property.ne').2 le_rfl
   have hcoordinate := rationalCyclotomicRayNorm_primePowerCoordinate m p q hpDvd hpow x hx
   have heval (z : ZMod (m : ℕ)) :
       e z r =
-        ZMod.castHom hpow (ZMod (p.1 ^ k)) z := by
+        ZMod.castHom hpow (ZMod (p.val ^ k)) z := by
     change
       ((Pi.evalRingHom
           (fun s : (m : ℕ).primeFactors =>
-            ZMod (s.1 ^ (m : ℕ).factorization s.1)) r).comp
+            ZMod (s.val ^ (m : ℕ).factorization s.val)) r).comp
         e.toRingHom) z =
-          ZMod.castHom hpow (ZMod (p.1 ^ k)) z
+          ZMod.castHom hpow (ZMod (p.val ^ k)) z
     exact RingHom.congr_fun (Subsingleton.elim _ _) z
   rw [map_one, heval, heval]
   simpa only [p, k, ZMod.unitsMap_val,
     ZMod.castHom_apply, map_one, Units.val_one] using
     congrArg
-      (fun u : (ZMod (p.1 ^ k))ˣ =>
-        (u : ZMod (p.1 ^ k)))
+      (fun u : (ZMod (p.val ^ k))ˣ =>
+        (u : ZMod (p.val ^ k)))
       hcoordinate
 
 end FinitePlaceLocalCalculation

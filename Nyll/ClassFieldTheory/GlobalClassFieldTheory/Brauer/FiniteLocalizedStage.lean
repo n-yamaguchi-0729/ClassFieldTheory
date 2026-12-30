@@ -44,13 +44,13 @@ private theorem valuationMap_chosenCompletion_image_eq_zero
       (a : E) = 1) :
     valuationMap (ChosenFinitePlaceLocalizedCompletion (K := K) (L := E) v)
       (Additive.ofMul (Units.map (AbsoluteValue.toAlgebraicLocalization
-        (HeightOneSpectrum.adicAbv K v) (chosenFinitePlaceExtension (L := E) v).1
-        (chosenFinitePlaceExtension (L := E) v).2).toMonoidHom a)) = 0 := by
+        (HeightOneSpectrum.adicAbv K v) (chosenFinitePlaceExtension (L := E) v).val
+        (chosenFinitePlaceExtension (L := E) v).property).toMonoidHom a)) = 0 := by
   let vK := HeightOneSpectrum.adicAbv K v
   let w := chosenFinitePlaceExtension (L := E) v
   let W := finitePlaceExtensionCentre v w
   let M := ChosenFinitePlaceLocalizedCompletion (K := K) (L := E) v
-  let x : M := AbsoluteValue.toAlgebraicLocalization vK w.1 w.2 (a : E)
+  let x : M := AbsoluteValue.toAlgebraicLocalization vK w.val w.property (a : E)
   have hstd : HeightOneSpectrum.adicAbv E W (a : E) = 1 := by
     rw [HeightOneSpectrum.adicAbv_def]
     exact_mod_cast (WithZeroMulInt.toNNReal_eq_one_iff (W.valuation E (a : E))
@@ -58,22 +58,22 @@ private theorem valuationMap_chosenCompletion_image_eq_zero
   have hstdInv : HeightOneSpectrum.adicAbv E W ((a : E)⁻¹) = 1 := by
     rw [map_inv₀, hstd, inv_one]
   have hequiv := AbsoluteValue.isEquiv_iff_lt_one_iff.mp (finitePlaceExtension_isEquiv_adicAbv v w)
-  have hge : 1 ≤ w.1 (a : E) := by
+  have hge : 1 ≤ w.val (a : E) := by
     apply le_of_not_gt
     intro h
     have hh := (hequiv (a : E)).mp h
     rw [hstd] at hh
     exact lt_irrefl _ hh
-  have hgeInv : 1 ≤ w.1 ((a : E)⁻¹) := by
+  have hgeInv : 1 ≤ w.val ((a : E)⁻¹) := by
     apply le_of_not_gt
     intro h
     have hh := (hequiv ((a : E)⁻¹)).mp h
     rw [hstdInv] at hh
     exact lt_irrefl _ hh
   rw [map_inv₀] at hgeInv
-  have hw := le_antisymm ((one_le_inv₀ (w.1.pos a.ne_zero)).mp hgeInv) hge
+  have hw := le_antisymm ((one_le_inv₀ (w.val.pos a.ne_zero)).mp hgeInv) hge
   have hnorm : ‖x‖ = 1 :=
-    (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.1 w.2
+    (AbsoluteValue.algebraicLocalizationAbsoluteValue_toAlgebraicLocalization vK w.val w.property
       (a : E)).trans hw
   let ν : Valuation M ℝ≥0 := Valued.v
   have hν : ν x = ν 1 := by
@@ -90,6 +90,30 @@ private theorem valuationMap_chosenCompletion_image_eq_zero
   · rw [← Valuation.Compatible.vle_iff_le (v := ValuativeRel.valuation M),
       Valuation.Compatible.vle_iff_le (v := ν)]
     exact hν.ge
+
+omit [NumberField K] in
+private theorem embeddedRestriction_eq_zero_of_values
+    {A M : Type u} [Field A] [Field M] [Algebra K A] [Algebra K M] [Algebra A M]
+    [IsScalarTower K A M] (E : FiniteGaloisIntermediateField K (SeparableClosure K))
+    (j : E →ₐ[K] M) (z : ContinuousCohomology.cocycles (galoisUnitsRep K E) 2)
+    (P : Additive Mˣ → Prop)
+    (hz : ∀ t, P (Additive.ofMul (Units.map j.toMonoidHom (relativeCocycleValue E z t))))
+    (hP : ∀ w : ContinuousCohomology.cocycles (galoisUnitsRep A M) 2,
+      (∀ a b c : Gal(M/A), P
+        (((TopRep.homogeneousCochains (galoisUnitsRep A M)).iCycles 2 w).val a b c)) →
+      ContinuousCohomology.π (galoisUnitsRep A M) 2 w = 0) :
+    embeddedRelativeRestriction (A := A) E j
+      (ContinuousCohomology.π (galoisUnitsRep K E) 2 z) = 0 := by
+  let r := embeddedGaloisRestriction (B := A) j
+  let φ := galoisUnitsMap r j.toRingHom (embeddedGaloisRestriction_commutes (B := A) j)
+  let w := ContinuousCohomology.cocyclesMap r φ 2 z
+  have h : embeddedRelativeRestriction (A := A) E j
+      (ContinuousCohomology.π (galoisUnitsRep K E) 2 z) =
+      ContinuousCohomology.π (galoisUnitsRep A M) 2 w :=
+    ConcreteCategory.congr_hom (ContinuousCohomology.π_map r φ 2) z
+  refine h.trans (hP w fun a b c => ?_)
+  rw [ContinuousCohomology.mappedRelativeCocycle_apply r φ z a b c]
+  exact hz (r a, r b, r c)
 
 section CompletedStage
 
@@ -158,30 +182,16 @@ private theorem chosenFinitePlaceRelativeRestriction_eq_zero_of_units
       1) :
     chosenFinitePlaceRelativeRestriction v E (ContinuousCohomology.π (galoisUnitsRep K E) 2 z) =
       0 := by
-  let j : E →ₐ[K] E𝑤 := chosenCompletedFiniteEmbedding v E
-  let r : Gal(E𝑤/Kᵥ) →ₜ* Gal(E/K) := embeddedGaloisRestriction (B := Kᵥ) j
-  let hr := embeddedGaloisRestriction_commutes (B := Kᵥ) j
-  let φ := galoisUnitsMap r j.toRingHom hr
-  let zM : ContinuousCohomology.cocycles (galoisUnitsRep Kᵥ E𝑤) 2 :=
-    ContinuousCohomology.cocyclesMap r φ 2 z
-  let x := ContinuousCohomology.π (galoisUnitsRep K E) 2 z
-  have hR : chosenFinitePlaceRelativeRestriction v E = transportCohomology 2 r j.toRingHom hr := rfl
-  have hπ : transportCohomology 2 r j.toRingHom hr x =
-      ContinuousCohomology.π (galoisUnitsRep Kᵥ E𝑤) 2 zM :=
-    ConcreteCategory.congr_hom (ContinuousCohomology.π_map r φ 2) z
-  have hvalM (a b c : Gal(E𝑤/Kᵥ)) : valuationMap E𝑤
-      (((TopRep.homogeneousCochains (galoisUnitsRep Kᵥ E𝑤)).iCycles 2 zM).val a b c) = 0 := by
-    let u := relativeCocycleValue E z (r a, r b, r c)
-    have hm : ((TopRep.homogeneousCochains (galoisUnitsRep Kᵥ E𝑤)).iCycles 2 zM).val a b c =
-        φ (Additive.ofMul u) := ContinuousCohomology.mappedRelativeCocycle_apply r φ z a b c
-    have hφ : (show Additive E𝑤ˣ from φ (Additive.ofMul u)) =
-        Additive.ofMul (Units.map j.toMonoidHom u) :=
-      galoisUnitsMap_apply r j.toRingHom hr (Additive.ofMul u)
-    have hzero : valuationMap E𝑤 (Additive.ofMul (Units.map j.toMonoidHom u)) = 0 :=
-      valuationMap_chosenCompletion_image_eq_zero v u (hval (r a, r b, r c))
-    exact (congrArg (valuationMap E𝑤) (hm.trans hφ)).trans hzero
-  exact (DFunLike.congr_fun hR x).trans
-    (hπ.trans (chosenFinitePlaceIntegralUnitCocycle_class_eq_zero v E zM hu hvalM))
+  let j := chosenCompletedFiniteEmbedding v E
+  have hunit (t) : valuationMap E𝑤
+      (Additive.ofMul (Units.map j.toMonoidHom (relativeCocycleValue E z t))) = 0 :=
+    valuationMap_chosenCompletion_image_eq_zero v (relativeCocycleValue E z t) (hval t)
+  let R := embeddedRelativeRestriction (A := Kᵥ) E j
+  have hR : chosenFinitePlaceRelativeRestriction v E = R := rfl
+  refine (DFunLike.congr_fun hR _).trans ?_
+  refine embeddedRestriction_eq_zero_of_values (A := Kᵥ) (M := E𝑤) E j z
+    (fun x => valuationMap E𝑤 x = 0) hunit ?_
+  exact fun w => chosenFinitePlaceIntegralUnitCocycle_class_eq_zero v E w hu
 
 /-- A global finite-stage cocycle restricts to zero at the original adic
 completion when the chosen completed stage is unramified with unit coefficients. -/

@@ -25,6 +25,19 @@ universe u
 
 variable {K : Type u} [Field K]
 
+private theorem boundary_value_of_map
+    {G H : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    {X : TopRep.{u} ℤ G} {Y : TopRep.{u} ℤ H} (r : H →ₜ* G)
+    (φ : TopRep.res r.toMonoidHom X ⟶ Y) (z : cocycles X 2)
+    (b : (homogeneousCochains Y).X 1)
+    (hb : ((homogeneousCochains Y).d 1 2).hom b =
+      (homogeneousCochains Y).iCycles 2 (cocyclesMap r φ 2 z)) (σ τ : H) :
+    groupCohomology.d₁₂ (underlyingIntegralRep Y) (fun g => b.val 1 g) (σ, τ) =
+      φ (dehomogenizeIntegralTwo X z (r σ, r τ)) := by
+  rw [← dehomogenizeBoundary_one_apply, hb, mappedRelativeCocycle_apply, map_one, map_mul]
+  rfl
+
 private theorem inflatedBoundary_value (E : FiniteGaloisIntermediateField K (SeparableClosure K))
     (z : cocycles (galoisUnitsRep K E) 2) (b : (homogeneousCochains (unitsRep K)).X 1)
     (hb : ((homogeneousCochains (unitsRep K)).d 1 2).hom b =
@@ -37,25 +50,8 @@ private theorem inflatedBoundary_value (E : FiniteGaloisIntermediateField K (Sep
         unitsInclusion K (SeparableClosure K) E.toIntermediateField
           (dehomogenizeIntegralTwo (galoisUnitsRep K E) z
             (finiteGaloisRestriction E σ, finiteGaloisRestriction E τ)) := by
-  intro B
-  let X := galoisUnitsRep K E
-  let Y := unitsRep K
-  let D := homogeneousCochains Y
-  let r := finiteGaloisRestriction E
-  let φ := finiteInflationCoefficientMap E
-  let z₀ := (homogeneousCochains X).iCycles 2 z
-  let w := cocyclesMap r φ 2 z
-  have h₁ : r (1 : Gal(SeparableClosure K/K)) = 1 := map_one r
-  have h₂ : r (σ * τ) = r σ * r τ := map_mul r σ τ
-  have ha : z₀.val (r 1) (r σ) (r (σ * τ)) = z₀.val 1 (r σ) (r σ * r τ) := by
-    rw [h₁, h₂]
-  have hmap : (D.iCycles 2 w).val 1 σ (σ * τ) = φ (z₀.val (r 1) (r σ) (r (σ * τ))) :=
-    mappedRelativeCocycle_apply r φ z 1 σ (σ * τ)
-  have hboundary := congrArg (fun q : D.X 2 => q.val 1 σ (σ * τ)) hb
-  have hdehom := dehomogenizeBoundary_one_apply Y b σ τ
-  have hargs := congrArg (fun a : X => φ a) ha
-  change groupCohomology.d₁₂ (underlyingIntegralRep Y) B (σ, τ) = _
-  exact (((hdehom.symm.trans hboundary).trans hmap).trans hargs).trans rfl
+  exact boundary_value_of_map (X := galoisUnitsRep K E) (Y := unitsRep K)
+    (finiteGaloisRestriction E) (finiteInflationCoefficientMap E) z b hb σ τ
 
 private theorem relativeClass_eq_zero_of_locallyConstantPrimitive
     (E : FiniteGaloisIntermediateField K (SeparableClosure K))
@@ -96,6 +92,22 @@ theorem finiteInflation_injective (E : FiniteGaloisIntermediateField K (Separabl
     (IsLocallyConstant.iff_continuous (b.val 1)).mpr (b.val 1).continuous
   exact relativeClass_eq_zero_of_locallyConstantPrimitive E z B hB (inflatedBoundary_value E z b hb)
 
+private theorem tower_apply
+    {E F M : Type u} [Field E] [Field F] [Field M]
+    [Algebra K E] [Algebra K F] [Algebra K M]
+    (r : Gal(F/K) →ₜ* Gal(E/K)) (s : Gal(M/K) →ₜ* Gal(F/K)) (t : Gal(M/K) →ₜ* Gal(E/K))
+    (j : E →+* F) (i : F →+* M) (d : E →+* M)
+    (hr : ∀ (σ : Gal(F/K)) (x : E), j (r σ x) = σ (j x))
+    (hs : ∀ (σ : Gal(M/K)) (x : F), i (s σ x) = σ (i x))
+    (ht : ∀ (σ : Gal(M/K)) (x : E), d (t σ x) = σ (d x))
+    (hgroups : ∀ σ, r (s σ) = t σ) (hcoeff : ∀ x, i (j x) = d x)
+    (x : continuousCohomology 2 (galoisUnitsRep K E)) :
+    (ContinuousCohomology.map s (galoisUnitsMap s i hs) 2).hom.toLinearMap.toAddMonoidHom
+      ((ContinuousCohomology.map r (galoisUnitsMap r j hr) 2).hom.toLinearMap.toAddMonoidHom x) =
+      (ContinuousCohomology.map t (galoisUnitsMap t d ht) 2).hom.toLinearMap.toAddMonoidHom x :=
+  (ConcreteCategory.congr_hom
+    (galoisUnitsCohomologyMap_comp r s t j i d hr hs ht hgroups hcoeff) x).symm
+
 /-- Enlarging the finite stage through an actual inclusion does not change
 absolute inflation. The hypothesis identifies the composite of the given
 algebra map and the literal upper inclusion with the literal lower inclusion. -/
@@ -107,9 +119,6 @@ theorem finiteInflation_tower (E F : FiniteGaloisIntermediateField K (SeparableC
   let rE := finiteGaloisRestriction E
   let rF := finiteGaloisRestriction F
   let rEF := finiteRelativeRestriction K E F
-  let φE := finiteInflationCoefficientMap E
-  let φF := finiteInflationCoefficientMap F
-  let φEF := relativeInflationCoefficientMap K E F
   have hr (σ : Gal(SeparableClosure K/K)) : rEF (rF σ) = rE σ := by
     apply AlgEquiv.ext
     intro a
@@ -123,11 +132,9 @@ theorem finiteInflation_tower (E F : FiniteGaloisIntermediateField K (SeparableC
         finiteGaloisRestriction_commutes F σ (algebraMap E F a)
       _ = σ (E.toIntermediateField.val a) := congrArg σ (hinc a)
       _ = E.toIntermediateField.val (rE σ a) := (finiteGaloisRestriction_commutes E σ a).symm
-  have h := galoisUnitsCohomologyMap_comp rEF rF rE
+  exact tower_apply (K := K) (E := E) (F := F) (M := SeparableClosure K) rEF rF rE
     (algebraMap E F) F.toIntermediateField.val.toRingHom E.toIntermediateField.val.toRingHom
     (fun σ a => σ.restrictNormal_commutes E a) (finiteGaloisRestriction_commutes F)
-    (finiteGaloisRestriction_commutes E) hr hinc
-  change map rF φF 2 (map rEF φEF 2 x) = map rE φE 2 x
-  exact (ConcreteCategory.congr_hom h x).symm
+    (finiteGaloisRestriction_commutes E) hr hinc x
 
 end ClassFieldTheory.Brauer

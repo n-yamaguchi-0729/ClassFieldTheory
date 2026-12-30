@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -81,7 +81,6 @@ theorem isoGroupCohomology_hom_ofOrdinaryCocycle (A : Rep.{u} R G) (n : ℕ) [Ne
       K.iCycles (n : ℤ) ≫ i.inv ≫ i.hom := by
     rw [HomologicalComplex.cyclesMap_i, HomologicalComplex.restrictionCyclesIso_inv_iCycles_assoc,
       show f.f n = i.hom by rfl]
-    rfl
   change (c.inv ≫ HomologicalComplex.cyclesMap f n ≫ L.iCycles n) x = L.iCycles n z
   rw [hi, i.inv_hom_id, Category.comp_id]
   exact iCycles_ofOrdinaryCocycle A n z

@@ -42,9 +42,7 @@ theorem IsAbelianConductor.finiteExponent_eq_zero_iff_unramified
           Algebra.IsUnramifiedAt (𝓞 K) W.asIdeal := by
   let H := GlobalClassFieldTheory.GlobalClassFields.ideleClassNormConductorialSubgroup
     (K := K) (L := L)
-  have heq : c =
-      ({ finitePart := H.fullConductor.finitePart
-         infinitePart := H.fullConductor.infinitePart } : RayClassModulus K) :=
+  have heq :=
     hc.unique (normFullConductor_isAbelianConductor K L)
   have hsupport : c.finitePart.support =
       _root_.ramifiedBaseFinitePlaces (K := K) (L := L) := by

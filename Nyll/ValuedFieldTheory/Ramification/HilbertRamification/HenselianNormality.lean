@@ -46,8 +46,10 @@ theorem ramificationGroup_map_inertiaSubtype_normal
         Units.mapEquiv ((τ : L ≃ₐ[K] L).toMulEquiv)
           (automorphismUnitQuotient K A (s : decompositionGroup K A)
             (Units.mapEquiv ((τ⁻¹ : decompositionGroup K A) : L ≃ₐ[K] L).toMulEquiv x)) := by
-    ext
-    simp [automorphismUnitQuotient, div_eq_mul_inv, mul_assoc]
+    unfold automorphismUnitQuotient
+    rw [map_div]
+    refine congrArg₂ (· / ·) rfl ?_
+    exact Units.ext (τ.val.apply_symm_apply x.val).symm
   rw [hquot]
   exact decompositionGroup_mapEquiv_mem_principalUnitGroup (K := K) A τ
     (hs (Units.mapEquiv ((τ⁻¹ : decompositionGroup K A) : L ≃ₐ[K] L).toMulEquiv x))

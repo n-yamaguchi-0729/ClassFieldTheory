@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -50,7 +50,7 @@ theorem tateOne_isZero_iff_hasH1Primitives (A : Rep.{v} ℤ G) :
       refine H1_induction_on x (fun z => ?_)
       let z₀ : G → A := fun g => (z (ULift.up g)).down
       obtain ⟨a, ha⟩ := h z₀ (fun g₁ g₂ => congrArg (fun w : M => w.down)
-        ((mem_cocycles₁_iff z).mp z.2 (ULift.up g₁) (ULift.up g₂)))
+        ((mem_cocycles₁_iff z).mp z.property (ULift.up g₁) (ULift.up g₂)))
       apply (H1π_eq_zero_iff z).mpr
       refine ⟨ULift.up a, ?_⟩
       funext g

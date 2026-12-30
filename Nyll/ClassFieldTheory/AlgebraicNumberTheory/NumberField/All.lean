@@ -24,6 +24,7 @@ public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.OrderFract
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.OrderRayClass
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.OrderCoprimeRepresentative
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.PlaceEquiv
+public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.QuadraticShifts
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.SchurPrimeDivisors
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.EverywhereUnramifiedTower
 public import Nyll.ClassFieldTheory.AlgebraicNumberTheory.NumberField.FiniteUnramifiedTower

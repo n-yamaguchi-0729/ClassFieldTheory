@@ -8,7 +8,7 @@ module
 
 public import Nyll.ClassFieldTheory.Definitions.HilbertSymbols.KummerAlgebra
 public import Nyll.ClassFieldTheory.Theorems.HilbertSymbols.KummerAlgebraUniformFactorDegree
-public import Nyll.ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace
+public import StacksFrontier.RingTheory.Norm.BaseChangeProduct
 public import Mathlib.Algebra.Algebra.Pi
 public import Mathlib.Data.Fintype.EquivFin
 
@@ -80,7 +80,7 @@ theorem kummerAlgebra_exists_pi_copies_simpleFactor
     Algebra.norm K z = Algebra.norm K (eTotal z) :=
       (Algebra.norm_eq_of_algEquiv eTotal z).symm
     _ = ∏ j : Fin ((n : ℕ) / d), Algebra.norm K (eTotal z j) :=
-      ValuationTheory.Completion.algebra_norm_pi_apply
+      Stacks.Norm.norm_pi_apply (R := K)
         (fun _ : Fin ((n : ℕ) / d) => F) (eTotal z)
 
 end ClassFieldTheory

@@ -69,7 +69,7 @@ private theorem embeddedGaloisRestriction_localizedCompletion_injective
   intro baseAlgebra globalAlgebra scalarTower
   let F := vK.Completion
   let M := LocalizedCompletion vK w
-  let D := absoluteValueDecompositionGroup K w.1
+  let D := absoluteValueDecompositionGroup K w.val
   let j : L →ₐ[K] M := localizedCompletionToAlgHom vK w
   let r : Gal(M/F) →ₜ* Gal(L/K) := embeddedGaloisRestriction (B := F) j
   let e : D ≃* Gal(M/F) := decompositionGroupEquivAlgebraicLocalizationAut vK hvK w
@@ -114,7 +114,7 @@ variable {K : Type u} [Field K] [NumberField K]
     (v : InfinitePlace K) (E : FiniteGaloisIntermediateField K (SeparableClosure K)) [NumberField E]
 
 /-- The chosen extension of the actual infinite absolute value to the original finite stage. -/
-abbrev chosenInfinitePlaceExtension : AbsoluteValueExtension v.1 E :=
+abbrev chosenInfinitePlaceExtension : AbsoluteValueExtension v.val E :=
   infinitePlaceAbsoluteValueExtension v (chosenInfinitePlaceAbove (L := E) v)
     (chosenInfinitePlaceAbove_comap (L := E) v)
 
@@ -128,20 +128,20 @@ omit [NumberField K] [NumberField ↥E.toIntermediateField] in
 /-- Localization of the actual global cyclic class vanishes exactly on norms
 from the completion at the specified extension of the infinite place. -/
 theorem infinitePlaceRestriction_cyclicBrauerClass_eq_zero_iff_localizedNorm
-    [IsCyclic Gal(E/K)] (w : AbsoluteValueExtension v.1 E)
+    [IsCyclic Gal(E/K)] (w : AbsoluteValueExtension v.val E)
     (g : Gal(E/K)) (hg : ∀ σ : Gal(E/K), σ ∈ Subgroup.zpowers g) (a : Kˣ) :
     infinitePlaceRestriction K v (cyclicBrauerClass E g hg a) = 0 ↔
-      Units.map (algebraMap K v.1.Completion).toMonoidHom a ∈
-        localizedCompletionNormSubgroup v.1 w := by
-  let F := v.1.Completion
-  let M := LocalizedCompletion v.1 w
-  let : Algebra F M := localizedCompletionBaseAlgebra v.1 w
-  let : Algebra K M := localizedCompletionGlobalAlgebra v.1 w
-  let : IsScalarTower K F M := localizedCompletionIsScalarTower v.1 w
-  let : IsGalois F M := localizedCompletionIsGalois v.1 w
-  let : FiniteDimensional F M := localizedCompletionFiniteDimensional v.1 v.isNontrivial w
+      Units.map (algebraMap K v.val.Completion).toMonoidHom a ∈
+        localizedCompletionNormSubgroup v.val w := by
+  let F := v.val.Completion
+  let M := LocalizedCompletion v.val w
+  let : Algebra F M := localizedCompletionBaseAlgebra v.val w
+  let : Algebra K M := localizedCompletionGlobalAlgebra v.val w
+  let : IsScalarTower K F M := localizedCompletionIsScalarTower v.val w
+  let : IsGalois F M := localizedCompletionIsGalois v.val w
+  let : FiniteDimensional F M := localizedCompletionFiniteDimensional v.val v.isNontrivial w
   let e : F ≃ₐ[K] v.Completion := (infinitePlaceCompletionAlgEquiv v).symm
-  let j : E →ₐ[K] M := localizedCompletionToAlgHom v.1 w
+  let j : E →ₐ[K] M := localizedCompletionToAlgHom v.val w
   let x : relativeBr E := cyclicContinuousUnitClass K E g hg (Additive.ofMul a)
   let R : relativeBr E →+ continuousCohomology 2 (galoisUnitsRep F M) :=
     embeddedRelativeRestriction (A := F) E j
@@ -149,8 +149,8 @@ theorem infinitePlaceRestriction_cyclicBrauerClass_eq_zero_iff_localizedNorm
     restrict_finiteInflation_eq_zero_iff_embeddedRelativeRestriction
       (A := F) (B := v.Completion) (M := M) E e j x
   have hNorm : R x = 0 ↔ Units.map (algebraMap K F).toMonoidHom a ∈
-      localizedCompletionNormSubgroup v.1 w :=
-    localizedCompletion_cyclicClass_eq_zero_iff_norm E v.1 v.isNontrivial w g hg a
+      localizedCompletionNormSubgroup v.val w :=
+    localizedCompletion_cyclicClass_eq_zero_iff_norm E v.val v.isNontrivial w g hg a
   exact hLoc.trans hNorm
 
 end ClassFieldTheory.Brauer

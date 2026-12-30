@@ -70,8 +70,7 @@ theorem dedekindRamification_inertiaGroup_smul_eq_map_conj
       (inertiaGroup P G).map (MulAut.conj σ).toMonoidHom := by
   ext τ
   rw [mem_inertiaGroup_smul_iff (P := P) (G := G) (σ := σ)]
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
+  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 end Dedekind
 end HilbertRamification

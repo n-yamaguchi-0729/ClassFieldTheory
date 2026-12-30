@@ -128,9 +128,7 @@ theorem lubinTateLevel_spectral_inertiaDeg_eq_one
       map_add' := fun x y => by
         apply Subtype.ext
         rfl
-      commutes' := fun x => by
-        apply Subtype.ext
-        rfl }
+      map_smul' := fun _ _ => Subtype.ext rfl }
   have hmap :
       chosen.maximalIdeal.map e = spectral.maximalIdeal :=
     IsLocalRing.map_ringEquiv_maximalIdeal e.toRingEquiv
@@ -383,20 +381,13 @@ theorem localFiniteUnramifiedField_inf_lubinTateLevelField
       base middle
   let : Module.Free base.valuationSubring middle.valuationSubring :=
     Module.free_of_finite_type_torsion_free'
-  have hbaseMaximalIdeal_ne :
-      (base.maximalIdeal : Ideal base.valuationSubring) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField
-      (IsLocalRing.maximalIdeal.isMaximal base.valuationSubring)
-      (IsDiscreteValuationRing.not_isField base.valuationSubring)
   have hdegree :=
     maximalIdeal_ramificationIdx_mul_inertiaDeg_eq_finrank K M
   change
-    base.maximalIdeal.ramificationIdx' middle.maximalIdeal *
+    middle.maximalIdeal.ramificationIdx base.valuationSubring *
         middle.maximalIdeal.inertiaDeg base.valuationSubring =
       Module.finrank K M at hdegree
-  rw [Ideal.ramificationIdx'_eq_ramificationIdx
-      base.maximalIdeal middle.maximalIdeal hbaseMaximalIdeal_ne,
-    hramificationMiddle, hinertiaMiddle, one_mul] at hdegree
+  rw [hramificationMiddle, hinertiaMiddle, one_mul] at hdegree
   change M = ⊥
   exact IntermediateField.finrank_eq_one_iff.mp hdegree.symm
 
@@ -630,7 +621,7 @@ private theorem exists_explicitAlgEquiv_with_disjoint_restrictions
     explicitRestrictNormalHom_toAlgAut_eq_one K C B δ
   refine ⟨δK * σ₀, ?_, ?_⟩
   · rw [map_mul, hδA]
-    simp [error]
+    simp only [inv_mul_cancel_right, error]
   · rw [map_mul, hδB, hσ₀, one_mul]
 
 /-- A diagonal automorphism realizes Frobenius and inverse unit action on the two factors. -/

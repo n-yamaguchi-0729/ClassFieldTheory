@@ -104,10 +104,8 @@ private theorem equalCharacteristicLubinTatePiEndInteger_coe
           (equalCharacteristicLubinTateLevelField F n)
           (equalCharacteristicLaurentUniformizer F))
         x.val := by
-  simp [equalCharacteristicLubinTatePiEndInteger,
-    equalCharacteristicLubinTateAmbientPiEnd_apply,
-    integerMap_apply,
-    equalCharacteristicLubinTateBaseUniformizerInteger_coe]
+  rw [← equalCharacteristicLubinTateBaseUniformizerInteger_coe]
+  exact (equalCharacteristicLubinTateAmbientPiEnd_apply F _ x.val).symm
 
 private noncomputable def equalCharacteristicLubinTatePiIterateInteger
     (F : LocalField.{u, v} K₀)
@@ -166,8 +164,7 @@ private theorem equalCharacteristicLubinTatePiIterateInteger_coe
           (equalCharacteristicLaurentUniformizer F))
         i (equalCharacteristicLubinTateLevelPowerBasis F n).gen := by
   induction i with
-  | zero =>
-      simp [equalCharacteristicLubinTatePiIterateInteger]
+  | zero => exact (equalCharacteristicLubinTateAmbientPiIterate_zero F _ _).symm
   | succ i ih =>
       rw [equalCharacteristicLubinTatePiIterateInteger,
         equalCharacteristicLubinTatePiEndInteger_coe, ih,
@@ -233,7 +230,7 @@ private theorem equalCharacteristicLubinTatePiIterateInteger_addVal
           IsDiscreteValuationRing.addVal target.valuationSubring (y ^ q) =
             (q ^ (i + 1) : ℕ) := by
         rw [IsDiscreteValuationRing.addVal_pow, hiy]
-        simp [nsmul_eq_mul, pow_succ, Nat.mul_comm]
+        simp only [Nat.cast_pow, nsmul_eq_mul, pow_succ, Nat.mul_comm, Nat.cast_mul]
       have hmul :
           IsDiscreteValuationRing.addVal target.valuationSubring
               (integerMap
@@ -400,29 +397,18 @@ private theorem equalCharacteristicLubinTateBracketInteger_addVal_eq_order
         (q ^ k : ℕ∞) <
           IsDiscreteValuationRing.addVal target.valuationSubring (term i) := by
     intro i hi
-    have his : i ∈ s := (Finset.mem_erase.mp hi).2
-    have hine : i ≠ k := (Finset.mem_erase.mp hi).1
-    have hin : i ≤ n := by
-      simpa [s, Nat.lt_succ_iff] using his
-    rcases lt_or_gt_of_ne hine with hik | hki
-    · have hcoeffzero : PowerSeries.coeff i u = 0 := by
-        exact PowerSeries.coeff_of_lt_order_toNat i (by simpa [k] using hik)
-      simp [term, hcoeffzero]
-    · by_cases hcoeffzero : PowerSeries.coeff i u = 0
-      · simp [term, hcoeffzero]
-      · have hpowlt : q ^ k < q ^ i :=
-          Nat.pow_lt_pow_right hqone hki
-        change
-          (q ^ k : ℕ∞) <
-            IsDiscreteValuationRing.addVal target.valuationSubring
-              (equalCharacteristicLubinTateCoefficientInteger F n
-                  (PowerSeries.coeff i u) *
-                equalCharacteristicLubinTatePiIterateInteger F n i)
-        rw [IsDiscreteValuationRing.addVal_mul,
-          equalCharacteristicLubinTateCoefficientInteger_addVal F n hcoeffzero,
-          equalCharacteristicLubinTatePiIterateInteger_addVal F n i hin,
-          zero_add]
-        exact_mod_cast hpowlt
+    obtain ⟨hine, his⟩ := Finset.mem_erase.mp hi
+    dsimp only [term]
+    by_cases hz : PowerSeries.coeff i u = 0
+    · rw [hz, equalCharacteristicLubinTateCoefficientInteger_zero, zero_mul, AddValuation.map_zero]
+      exact ENat.pow_lt_top_iff.mpr (Or.inl (ENat.natCast_lt_top q))
+    have hki : k < i :=
+      lt_of_le_of_ne (ENat.toNat_le_of_le_natCast (PowerSeries.order_le i hz)) hine.symm
+    have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp his)
+    rw [IsDiscreteValuationRing.addVal_mul,
+      equalCharacteristicLubinTateCoefficientInteger_addVal F n hz,
+      equalCharacteristicLubinTatePiIterateInteger_addVal F n i hin, zero_add]
+    exact_mod_cast Nat.pow_lt_pow_right hqone hki
   have htail :
       (q ^ k : ℕ∞) <
         IsDiscreteValuationRing.addVal target.valuationSubring
@@ -463,7 +449,8 @@ theorem equalCharacteristicLubinTateUnitParameterSeries_sub_one_order_toNat_le
   have hk0 : k ≠ 0 := by omega
   have hklarge : ¬ k - 1 < n := by omega
   apply hkcoeff
-  simp [u, equalCharacteristicLubinTateUnitParameterSeries, hk0, hklarge]
+  simp only [equalCharacteristicLubinTateUnitParameterSeries, map_sub, PowerSeries.coeff_mk, hk0,
+    ↓reduceIte, hklarge, ↓reduceDIte, PowerSeries.coeff_one, sub_self, u]
 
 private theorem equalCharacteristicLubinTateBracketInteger_coe_eq_aeval
     (F : LocalField.{u, v} K₀)

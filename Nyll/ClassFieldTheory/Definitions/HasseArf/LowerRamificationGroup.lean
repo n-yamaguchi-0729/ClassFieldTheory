@@ -20,6 +20,13 @@ namespace ClassFieldTheory
 
 variable (K : Type*) {L : Type*} [Field K] [Field L] [Algebra K L]
 
+private lemma ringEquiv_mem_maximalIdeal_pow {R : Type*} [CommRing R] [IsLocalRing R]
+    (e : R ≃+* R) (n : ℕ) {x : R} (hx : x ∈ IsLocalRing.maximalIdeal R ^ n) :
+    e x ∈ IsLocalRing.maximalIdeal R ^ n := by
+  have h := Ideal.mem_map_of_mem (I := IsLocalRing.maximalIdeal R ^ n) (x := x)
+    (e : R →+* R) hx
+  rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at h
+
 private lemma smul_mem_maximalIdeal_pow
     (A : ValuationSubring L) (n : ℕ)
     (σ : A.decompositionSubgroup K) {x : A}
@@ -27,9 +34,7 @@ private lemma smul_mem_maximalIdeal_pow
     σ • x ∈ (IsLocalRing.maximalIdeal A) ^ n := by
   let e : A ≃+* A :=
     MulSemiringAction.toRingAut (A.decompositionSubgroup K) A σ
-  have hx' : e x ∈ ((IsLocalRing.maximalIdeal A) ^ n).map e :=
-    Ideal.mem_map_of_mem e hx
-  rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hx'
+  exact ringEquiv_mem_maximalIdeal_pow e n hx
 
 /-- The `n`-th ramification group in lower numbering for the valuation
 subring `A`.  Its elements act trivially on `A / m^(n + 1)`. -/
@@ -46,10 +51,10 @@ def lowerRamificationGroup (A : ValuationSubring L) (n : ℕ) :
     have hτ' := smul_mem_maximalIdeal_pow K A (n + 1) σ (hτ x)
     have hsum :=
       (IsLocalRing.maximalIdeal A ^ (n + 1)).add_mem hτ' (hσ x)
-    simpa [mul_smul, smul_sub, sub_eq_add_neg, add_assoc] using hsum
+    simpa only [mul_smul, smul_sub, sub_add_sub_cancel] using hsum
   inv_mem' := by
     intro σ hσ x
-    simpa [smul_smul] using
+    simpa only [smul_inv_smul, neg_sub] using
       (IsLocalRing.maximalIdeal A ^ (n + 1)).neg_mem (hσ (σ⁻¹ • x))
 
 end ClassFieldTheory

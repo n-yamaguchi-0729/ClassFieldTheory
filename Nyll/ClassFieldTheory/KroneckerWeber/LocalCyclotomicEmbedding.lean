@@ -83,18 +83,15 @@ private theorem exists_pPowerCyclotomicEmbedding_of_padicPrime_mem_normSubgroup_
     exists_primitiveRoot_adjoin_eq_top_cyclotomicField ℚ_[p] (p ^ n) hpnpos
   have hnsub : n - 1 + 1 = n := Nat.sub_add_cancel hn
   have hζ' : IsPrimitiveRoot ζ (p ^ (n - 1 + 1)) := by
-    simpa [hnsub] using hζ
+    simpa only [hnsub] using hζ
   have hnorm : localNormSubgroup ℚ_[p] C =
       LocalFieldTheory.uniformizerPrincipalSubgroup ℚ_[p]
         (padicPrimeUnit p) 1 n := by
-    simpa [C, hnsub] using
-      (localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower
-        p (k := n - 1) ζ hζ' hgen)
-  have hnorm_le : localNormSubgroup ℚ_[p] C ≤ localNormSubgroup ℚ_[p] L := by
-    rw [hnorm]
-    exact hprincipal
+    simpa only [hnsub] using
+      localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower
+        p (k := n - 1) ζ hζ' hgen
   exact ⟨n, hn, ζ, hζ, hgen,
-    nonempty_algHom_of_normSubgroup_le ℚ_[p] L C hnorm_le⟩
+    nonempty_algHom_of_normSubgroup_le ℚ_[p] L C (hnorm.le.trans hprincipal)⟩
 
 /-- Structured form of local Kronecker--Weber.  The construction uses the
 cyclotomic order
@@ -171,13 +168,13 @@ private theorem exists_structuredLocalCyclotomicEmbedding_native
       p f hf U hζU hgenU
   have hnsub : n - 1 + 1 = n := Nat.sub_add_cancel hn
   have hζC' : IsPrimitiveRoot ζC (p ^ (n - 1 + 1)) := by
-    simpa [hnsub] using hζC
+    simpa only [hnsub] using hζC
   have hnormC : localNormSubgroup ℚ_[p] C =
       LocalFieldTheory.uniformizerPrincipalSubgroup ℚ_[p]
         (padicPrimeUnit p) 1 n := by
-    simpa [C, hnsub] using
-      (localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower
-        p (k := n - 1) ζC hζC' hgenC)
+    simpa only [hnsub] using
+      localNormSubgroup_eq_uniformizerPrincipalSubgroup_cyclotomicPrimePower
+        p (k := n - 1) ζC hζC' hgenC
   obtain ⟨iU⟩ := nonempty_algHom_cyclotomicField_of_dvd
     ℚ_[p] (p ^ f - 1) ((p ^ f - 1) * p ^ n)
       huPos hmPos (dvd_mul_right _ _)
@@ -293,10 +290,10 @@ noncomputable def globalPadicLocalizationCyclotomicAlgHom
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L)
     (m : ℕ) : Type u := by
   let vK := Rat.AbsoluteValue.padic p
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  letI : SMul ℚ w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  letI : SMul ℚ w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI hE : Field E := inferInstance
   letI hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -311,10 +308,10 @@ retains the prime-to-`p` unramified order `p ^ f - 1` and the ramified order
 noncomputable def globalPadicLocalizationStructuredCyclotomicEmbeddingProperty
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L) : Prop := by
   let vK := Rat.AbsoluteValue.padic p
-  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  letI : SMul ℚ w.1.Completion := hK.toSMul
-  letI := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  letI hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  letI : SMul ℚ w.val.Completion := hK.toSMul
+  letI := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   letI hE : Field E := inferInstance
   letI hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -336,10 +333,10 @@ theorem globalPadicLocalization_structuredCyclotomicEmbedding
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) L) :
     globalPadicLocalizationStructuredCyclotomicEmbeddingProperty p L w := by
   let vK := Rat.AbsoluteValue.padic p
-  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.1
-  let : SMul ℚ w.1.Completion := hK.toSMul
-  let := AbsoluteValue.completionAlgebra vK w.1 w.2
-  let E := AbsoluteValue.algebraicLocalization vK w.1 w.2
+  let hK := AbsoluteValue.extensionCompletionAlgebra (K := ℚ) w.val
+  let : SMul ℚ w.val.Completion := hK.toSMul
+  let := AbsoluteValue.completionAlgebra vK w.val w.property
+  let E := AbsoluteValue.algebraicLocalization vK w.val w.property
   let hE : Field E := inferInstance
   let hBaseE : Algebra vK.Completion E := inferInstance
   let e := padicAbsoluteValueCompletionRingEquiv p
@@ -384,22 +381,15 @@ theorem globalPadicLocalization_structuredCyclotomicEmbedding
     rw [e.symm_apply_apply]
   let liftToCompletedBase :
       (E ≃ₐ[ℚ_[p]] E) → (E ≃ₐ[vK.Completion] E) := fun σ ↦
-    { __ := σ.toRingEquiv
-      commutes' := fun x ↦ by
-        obtain ⟨q, rfl⟩ := e.symm.surjective x
-        change
-          σ (@algebraMap ℚ_[p] E _ hE.toSemiring hQpE q) =
-            @algebraMap ℚ_[p] E _ hE.toSemiring hQpE q
-        exact σ.commutes q }
+    AlgEquiv.ofCommutes σ.toRingEquiv fun x ↦ by
+      obtain ⟨q, rfl⟩ := e.symm.surjective x
+      exact σ.commutes q
   let : IsAbelianGalois ℚ_[p] E :=
     { is_comm.comm := fun σ τ ↦
-        AlgEquiv.ext fun x ↦ by
-          have h := DFunLike.congr_fun
-            ((inferInstance :
-              IsMulCommutative
-                (E ≃ₐ[vK.Completion] E)).is_comm.comm
-                  (liftToCompletedBase σ) (liftToCompletedBase τ)) x
-          simpa [liftToCompletedBase] using h }
+        AlgEquiv.ext fun x ↦
+          DFunLike.congr_fun
+            ((inferInstance : IsMulCommutative (E ≃ₐ[vK.Completion] E)).is_comm.comm
+              (liftToCompletedBase σ) (liftToCompletedBase τ)) x }
   obtain ⟨f, n, hf, hn, _ζ, _hζ, _hadjoin, hEmbedding⟩ :=
     exists_structuredLocalCyclotomicEmbedding p E
   exact ⟨f, n, hf, hn, hEmbedding⟩

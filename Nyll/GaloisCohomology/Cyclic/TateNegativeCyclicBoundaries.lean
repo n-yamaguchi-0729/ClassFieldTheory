@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -84,7 +84,6 @@ theorem isoGroupHomology_hom_negTwoSingleClass (A : Rep.{u} R G) (g : G) (a : A)
       K.iCycles (-2) ≫ i.inv ≫ i.hom := by
     rw [HomologicalComplex.cyclesMap_i, HomologicalComplex.restrictionCyclesIso_inv_iCycles_assoc,
       show f.f 1 = i.hom by rfl]
-    rfl
   change ((c.inv ≫ HomologicalComplex.cyclesMap f 1 ≫ L.iCycles 1) x) =
     ((isoCycles₁ A).inv ≫ iCycles A 1) z
   rw [hi, i.inv_hom_id, Category.comp_id, isoCycles₁_inv_comp_iCycles]

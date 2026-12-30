@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -42,14 +42,14 @@ abbrev finitePlaceRestrictionFiberFintype (v : HeightOneSpectrum (𝓞 K)) : Fin
 
 private theorem adicCompletionDegree_eq_extension (v : HeightOneSpectrum (𝓞 K))
     (w : AbsoluteValueExtension (HeightOneSpectrum.adicAbv K v) L) :
-    let : Algebra (HeightOneSpectrum.adicAbv K v).Completion w.1.Completion :=
-      AbsoluteValue.completionAlgebra (HeightOneSpectrum.adicAbv K v) w.1 w.2
+    let : Algebra (HeightOneSpectrum.adicAbv K v).Completion w.val.Completion :=
+      AbsoluteValue.completionAlgebra (HeightOneSpectrum.adicAbv K v) w.val w.property
     adicCompletionDegree v (finitePlaceExtensionEquivAbove (K := K) (L := L) v w) =
-      Module.finrank (HeightOneSpectrum.adicAbv K v).Completion w.1.Completion := by
+      Module.finrank (HeightOneSpectrum.adicAbv K v).Completion w.val.Completion := by
   intro localAlgebra
   let vK := HeightOneSpectrum.adicAbv K v
   let A := vK.Completion
-  let B := w.1.Completion
+  let B := w.val.Completion
   let C := v.adicCompletion K
   let W := finitePlaceExtensionEquivAbove (K := K) (L := L) v w
   let D := W.val.adicCompletion L
@@ -61,10 +61,10 @@ private theorem adicCompletionDegree_eq_extension (v : HeightOneSpectrum (𝓞 K
       e₂.toRingHom.comp (algebraMap A B) := by
     apply RingHom.ext
     intro x
-    change a (e₁ x) = e₂ (AbsoluteValue.completionMap vK w.1 w.2 x)
+    change a (e₁ x) = e₂ (AbsoluteValue.completionMap vK w.val w.property x)
     change finitePlaceAdicCompletionMap K L v W (e₁ x) = _
     rw [← finitePlaceExtensionAdicCompletionMap_eq_finitePlaceAdicCompletionMap K L v w]
-    change e₂ (AbsoluteValue.completionMap vK w.1 w.2 (e₁.symm (e₁ x))) = _
+    change e₂ (AbsoluteValue.completionMap vK w.val w.property (e₁.symm (e₁ x))) = _
     rw [e₁.symm_apply_apply]
   exact (Algebra.finrank_eq_of_equiv_equiv (R₀ := A) (S₀ := B)
     (R₁ := C) (S₁ := D) e₁ e₂ hcomp).symm
@@ -77,12 +77,12 @@ theorem sum_adicCompletionDegree (v : HeightOneSpectrum (𝓞 K)) :
   let vK := HeightOneSpectrum.adicAbv K v
   let hvK := RayClass.adicAbv_isNontrivial v
   let _ := completionTensorDecomposition_extensionFintype (K := K) (L := L) vK hvK
-  let : ∀ w : AbsoluteValueExtension vK L, Algebra vK.Completion w.1.Completion :=
-    fun w => AbsoluteValue.completionAlgebra vK w.1 w.2
+  let : ∀ w : AbsoluteValueExtension vK L, Algebra vK.Completion w.val.Completion :=
+    fun w => AbsoluteValue.completionAlgebra vK w.val w.property
   let e := finitePlaceExtensionEquivAbove (K := K) (L := L) v
   change (∑ W : Above[v], adicCompletionDegree v W) = _
   calc
-    _ = ∑ w : AbsoluteValueExtension vK L, Module.finrank vK.Completion w.1.Completion := by
+    _ = ∑ w : AbsoluteValueExtension vK L, Module.finrank vK.Completion w.val.Completion := by
       symm
       apply Fintype.sum_equiv e
       intro w

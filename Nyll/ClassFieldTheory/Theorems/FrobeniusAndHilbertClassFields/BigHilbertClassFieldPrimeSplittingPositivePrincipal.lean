@@ -39,7 +39,7 @@ theorem finitePrime_splitsCompletelyInBigHilbertClassField_iff_positivePrincipal
     FinitePrimeSplitsCompletely K E v ↔
       ∃ x : Kˣ,
         (∀ w : RayClass.RealPlace K,
-          0 < w.1.embedding_of_isReal w.2 (x : K)) ∧
+          0 < w.val.embedding_of_isReal w.property (x : K)) ∧
         toPrincipalIdeal (𝓞 K) K x = finitePrimeFractionalIdeal v := by
   rw [finitePrime_splitsCompletelyInBigHilbertClassField_iff K E hE v]
   change ((⟨finitePrimeFractionalIdeal v, _⟩ :
@@ -49,6 +49,9 @@ theorem finitePrime_splitsCompletelyInBigHilbertClassField_iff_positivePrincipal
   change finitePrimeFractionalIdeal v ∈
     rayPrincipalIdealSubgroup (narrowRayClassModulus K) ↔ _
   rw [mem_rayPrincipalIdealSubgroup_iff]
-  simp [IsRayCongruent, narrowRayClassModulus]
+  classical
+  refine exists_congr fun x => and_congr ?_ Iff.rfl
+  exact ⟨fun h w => h.2 w (Finset.mem_univ w),
+    fun h => ⟨fun w hw => (Finset.notMem_empty w hw).elim, fun w _ => h w⟩⟩
 
 end ClassFieldTheory

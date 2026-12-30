@@ -74,23 +74,23 @@ theorem inertiaGroup_le_finsetSup_chosen_of_unramified_outside
           Algebra.IsUnramifiedAt ℤ Q) :
     ∀ (Q : Ideal (𝓞 M)) [Q.IsPrime] [Q.IsMaximal],
       inertiaGroup Q G ≤
-        S.sup (fun p => inertiaGroup (chosen p).1 G) := by
+        S.sup (fun p => inertiaGroup (chosen p).val G) := by
   let : Finite G := IsGaloisGroup.finite G ℚ M
   intro Q _ _
   let q : Ideal ℤ := Q.under ℤ
   let : Q.LiesOver q := ⟨rfl⟩
   by_cases hqS : ∃ p ∈ S, rationalPrimeIdeal p = q
   · obtain ⟨p, hpS, hpq⟩ := hqS
-    let P : Ideal (𝓞 M) := (chosen p).1
-    let : P.IsPrime := (chosen p).2.1
-    let : P.LiesOver (rationalPrimeIdeal p) := (chosen p).2.2
+    let P : Ideal (𝓞 M) := (chosen p).val
+    let : P.IsPrime := (chosen p).property.1
+    let : P.LiesOver (rationalPrimeIdeal p) := (chosen p).property.2
     let : Q.LiesOver (rationalPrimeIdeal p) := ⟨hpq⟩
     have hIQ : inertiaGroup Q G = inertiaGroup P G :=
       (inertiaGroup_eq_of_liesOver_of_commGroup
         (rationalPrimeIdeal p) P Q).symm
     rw [hIQ]
     exact Finset.le_sup
-      (f := fun r => inertiaGroup (chosen r).1 G) hpS
+      (f := fun r => inertiaGroup (chosen r).val G) hpS
   · have hunramified : Algebra.IsUnramifiedAt ℤ Q :=
       hunramifiedOutside Q hqS
     let : Algebra.IsUnramifiedAt ℤ Q := hunramified

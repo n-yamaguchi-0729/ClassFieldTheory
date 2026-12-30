@@ -43,13 +43,13 @@ theorem completionTensorNormDecomposition
     ∃ hfin : Fintype (ExtendingAbsoluteValue vK L),
       letI := hfin
       ∃ halg : ∀ w : ExtendingAbsoluteValue vK L,
-          Algebra vK.Completion w.1.Completion,
+          Algebra vK.Completion w.val.Completion,
         letI := halg
         ∃ hmodule : ∀ w : ExtendingAbsoluteValue vK L,
-            Module.Finite vK.Completion w.1.Completion,
+            Module.Finite vK.Completion w.val.Completion,
           letI := hmodule
           ∃ e : vK.Completion ⊗[K] L ≃ₐ[vK.Completion]
-              ∀ w : ExtendingAbsoluteValue vK L, w.1.Completion,
+              ∀ w : ExtendingAbsoluteValue vK L, w.val.Completion,
             ∀ z : vK.Completion ⊗[K] L,
               Algebra.norm vK.Completion z =
                 ∏ w : ExtendingAbsoluteValue vK L,
@@ -58,7 +58,7 @@ theorem completionTensorNormDecomposition
   refine ⟨
     AlgebraicNumberTheory.Valuations.completionTensorDecomposition_extensionFintype
       (K := K) (L := L) vK hvK,
-    (fun w => AbsoluteValue.completionAlgebra vK w.1 w.2),
+    (fun w => AbsoluteValue.completionAlgebra vK w.val w.property),
     (fun w => AlgebraicNumberTheory.Valuations.completionModuleFinite vK hvK w),
     AlgebraicNumberTheory.Valuations.completionTensorDecomposition_left
       (K := K) (L := L) vK hvK,

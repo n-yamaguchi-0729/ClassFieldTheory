@@ -182,13 +182,13 @@ inequality. -/
 theorem mem_globalPadicPrimeIdeal_iff
     (w : AbsoluteValueExtension (Rat.AbsoluteValue.padic p) M)
     (x : 𝓞 M) :
-    x ∈ globalPadicPrimeIdeal p M w ↔ w.1 (x : M) < 1 := by
+    x ∈ globalPadicPrimeIdeal p M w ↔ w.val (x : M) < 1 := by
   let A := globalPadicExtensionValuationSubring p M w
   let f := globalPadicRingOfIntegersToExtensionValuationSubring p M w
-  change f x ∈ IsLocalRing.maximalIdeal A ↔ w.1 (x : M) < 1
+  change f x ∈ IsLocalRing.maximalIdeal A ↔ w.val (x : M) < 1
   simpa [A, f] using
     (absoluteValueValuationSubring_mem_maximalIdeal_iff_abs_lt_one
-      w.1
+      w.val
       (HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
         (Rat.AbsoluteValue.padic p) w
         (rationalPadicAbsoluteValue_nonarchimedean p))
@@ -214,7 +214,7 @@ theorem int_mem_globalPadicPrimeIdeal_under_iff
       ((algebraMap ℤ (𝓞 M) z : 𝓞 M) : M) =
         algebraMap ℚ M (z : ℚ) := by
     simp only [eq_intCast, map_intCast]
-  rw [hz, w.2]
+  rw [hz, w.property]
   change (((padicNorm p (z : ℚ) : ℚ) : ℝ) < 1) ↔ (p : ℤ) ∣ z
   exact_mod_cast padicNorm.int_lt_one_iff (p := p) z
 
@@ -331,25 +331,25 @@ theorem globalPadicPrime_localizationValuationSubring_eq
       ringOfIntegers_mem_globalPadicExtensionValuationSubring p M w a
     have hsA : (s : M) ∈ A :=
       ringOfIntegers_mem_globalPadicExtensionValuationSubring p M w s
-    have haLe : w.1 (a : M) ≤ 1 :=
+    have haLe : w.val (a : M) ≤ 1 :=
       (mem_absoluteValueValuationSubring_iff
-        w.1
+        w.val
         (HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
           (Rat.AbsoluteValue.padic p) w
           (rationalPadicAbsoluteValue_nonarchimedean p))
         (a : M)).mp haA
-    have hsLe : w.1 (s : M) ≤ 1 :=
+    have hsLe : w.val (s : M) ≤ 1 :=
       (mem_absoluteValueValuationSubring_iff
-        w.1
+        w.val
         (HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
           (Rat.AbsoluteValue.padic p) w
           (rationalPadicAbsoluteValue_nonarchimedean p))
         (s : M)).mp hsA
-    have hsNotLt : ¬w.1 (s : M) < 1 := by
+    have hsNotLt : ¬w.val (s : M) < 1 := by
       intro hlt
       apply hs
       exact (mem_globalPadicPrimeIdeal_iff p M w s).mpr hlt
-    have hsEq : w.1 (s : M) = 1 :=
+    have hsEq : w.val (s : M) = 1 :=
       le_antisymm hsLe (not_lt.mp hsNotLt)
     rw [mem_absoluteValueValuationSubring_iff]
     rw [hmk, map_div₀, hsEq, div_one]
@@ -377,25 +377,24 @@ theorem globalPadicPrime_localizationValuationSubring_eq
     exact (div_mul_cancel₀ _ hsM0).symm
   have hsA : (s : M) ∈ A :=
     ringOfIntegers_mem_globalPadicExtensionValuationSubring p M w s
-  have hsLe : w.1 (s : M) ≤ 1 :=
+  have hsLe : w.val (s : M) ≤ 1 :=
     (mem_absoluteValueValuationSubring_iff
-      w.1
+      w.val
       (HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
         (Rat.AbsoluteValue.padic p) w
         (rationalPadicAbsoluteValue_nonarchimedean p))
       (s : M)).mp hsA
-  have hsNotLt : ¬w.1 (s : M) < 1 := by
+  have hsNotLt : ¬w.val (s : M) < 1 := by
     intro hlt
     apply hs
     exact (mem_globalPadicPrimeIdeal_iff p M w s).mpr hlt
-  have hsEq : w.1 (s : M) = 1 :=
+  have hsEq : w.val (s : M) = 1 :=
     le_antisymm hsLe (not_lt.mp hsNotLt)
   have hxmk : x = IsLocalization.mk' V a ⟨s, hs⟩ := by
     rw [IsLocalization.eq_mk'_iff_mul_eq]
     apply V.subtype_injective
     change (x : M) * (s : M) = (a : M)
-    rw [hx]
-    simp [hsM0]
+    rw [hx, IsLocalization.mk'_spec]
   have hright :
       x ∈ IsLocalRing.maximalIdeal V ↔ a ∈ P := by
     rw [hxmk]
@@ -403,12 +402,12 @@ theorem globalPadicPrime_localizationValuationSubring_eq
   rw [hright]
   have hleft :
       V.inclusion A hVA x ∈ IsLocalRing.maximalIdeal A ↔
-        w.1 (x : M) < 1 := by
+        w.val (x : M) < 1 := by
     have hcoe :
         ((V.inclusion A hVA x : A) : M) = (x : M) := rfl
     simpa [A, hcoe] using
       (absoluteValueValuationSubring_mem_maximalIdeal_iff_abs_lt_one
-        w.1
+        w.val
         (HilbertRamification.absoluteValueExtension_nonarchimedean_of_base
           (Rat.AbsoluteValue.padic p) w
           (rationalPadicAbsoluteValue_nonarchimedean p))
@@ -529,8 +528,7 @@ private theorem
     rw [IsLocalization.eq_mk'_iff_mul_eq]
     apply V.subtype_injective
     change (x : M) * (s : M) = (a : M)
-    rw [hx]
-    simp [hsM0]
+    rw [hx, IsLocalization.mk'_spec]
   have hdeltaxmk : delta • x =
       IsLocalization.mk' V ((sigma : M ≃ₐ[ℚ] M) • a)
         ⟨(sigma : M ≃ₐ[ℚ] M) • s, hsigma⟩ := by

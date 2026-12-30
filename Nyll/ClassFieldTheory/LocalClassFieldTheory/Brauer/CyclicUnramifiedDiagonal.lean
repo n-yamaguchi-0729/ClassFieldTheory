@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729).
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 -/
@@ -219,8 +219,8 @@ fixed field act identically. -/
 noncomputable def cyclicLocalDiagonalSubgroupEquiv :
     H ≃* Gal(C/(cyclicLocalDiagonalField K L H)) where
   toFun σ :=
-    { toRingEquiv := σ.val.toRingEquiv
-      commutes' := cyclicLocalDiagonalSubgroup_fixes K L H σ.val σ.property }
+    AlgEquiv.ofCommutes σ.val.toRingEquiv
+      (cyclicLocalDiagonalSubgroup_fixes K L H σ.val σ.property)
   invFun σ := ⟨σ.restrictScalars K, cyclicLocalDiagonalSubgroup_mem K L H σ⟩
   left_inv _ := Subtype.ext (AlgEquiv.ext fun _ => rfl)
   right_inv _ := AlgEquiv.ext fun _ => rfl

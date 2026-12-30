@@ -77,7 +77,7 @@ theorem mem_orderConductor_iff_forall_mem_prime_pow (x : 𝓞 K) :
     x ∈ orderConductor O ↔ ∀ v : HeightOneSpectrum (𝓞 K),
       x ∈ v.asIdeal ^ (orderConductorModulus O).finitePart v := by
   rw [← Ideal.iInf_maxPowDividing_eq (orderConductor_ne_bot O), Submodule.mem_iInf]
-  simp only [HeightOneSpectrum.maxPowDividing_eq_pow_multiplicity (orderConductor_ne_bot O),
+  simp only [HeightOneSpectrum.maxPowDividing_eq_pow_multiplicity,
     orderConductorModulus_finitePart]
 
 /-- For a nonzero integral ideal the ray support criterion is coprimality to the conductor. -/

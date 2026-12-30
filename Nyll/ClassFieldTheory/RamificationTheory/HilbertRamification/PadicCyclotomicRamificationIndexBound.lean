@@ -73,9 +73,9 @@ theorem coprimeLocalCyclotomic_exponentialRamificationIndex_le_totient_primePow
     IsCyclotomicExtension.finiteDimensional {m} ℚ_[p] D
   obtain ⟨ζ, hζ⟩ := hDcyclo.exists_isPrimitiveRoot (Set.mem_singleton m) hm.ne'
   have hζa : IsPrimitiveRoot (ζ ^ b) a :=
-    hζ.pow (NeZero.pos _) (a := b) (b := a) (by simp [m, mul_comm])
+    hζ.pow (NeZero.pos _) (a := b) (b := a) (by simp only [mul_comm, m])
   have hζb : IsPrimitiveRoot (ζ ^ a) b :=
-    hζ.pow (NeZero.pos _) (a := a) (b := b) (by simp [m])
+    hζ.pow (NeZero.pos _) (a := a) (b := b) (by simp only [m])
   let U : IntermediateField ℚ_[p] D :=
     IntermediateField.adjoin ℚ_[p] {ζ ^ b}
   let C : IntermediateField ℚ_[p] D :=

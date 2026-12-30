@@ -10,9 +10,12 @@ public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.ContinuousUnram
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicIntegralCarry
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicReciprocityArithmetic
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicReciprocityCorestriction
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicReciprocityComparison
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicInvariantArtin
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicReciprocity
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CyclicUnramifiedDiagonal
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimeAbelianEuler
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.EmbeddedKummerConjugation
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimeEulerCharacters
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimeEulerH1Length
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimePowerClassRoots
@@ -23,7 +26,10 @@ public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimeScalarSt
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimeStageModuleHom
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.CoprimeValueTerm
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.EmbeddedCorestriction
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.EmbeddedKummerCharacters
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.EmbeddedKummerRootEvaluation
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.EmbeddedKummerTrace
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.EmbeddedRestriction
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.FiniteDegreeBound
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.FiniteStageEulerDevissage
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.GaloisPrincipalUnitLog
@@ -71,6 +77,7 @@ public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.RestrictionDegr
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.StrictDimension
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.TwistedDual
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.UnramifiedAbsolute
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.UnramifiedGeneration
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.UnramifiedInflation
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.UnramifiedInvariant
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.UnramifiedLocalIntegerUnitsH2
@@ -81,6 +88,9 @@ public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.FundamentalClas
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.FundamentalClassTower
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalArtinSubgroupNorm
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalTateNorm
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalTateOpenPairings
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalTateDualTransport
+public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalTateCohomologyTransport
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalTatePrimeTransport
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalTateSubgroupCarry
 public import Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.PrimeUnitCharacter

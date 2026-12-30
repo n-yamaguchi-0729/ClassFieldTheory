@@ -33,7 +33,7 @@ variable {K : Type*} [Field K] [NumberField K]
 def rayClassSplittingSubgroup (m : RayClassModulus K)
     (S : Set (HeightOneSpectrum (𝓞 K)))
     (hS : ∀ v ∈ S, v ∉ m.finitePart.support) : Subgroup (RayClassGroup m) :=
-  Subgroup.closure (Set.range fun v : S => rayClassOfFinitePrime m v.1 (hS v.1 v.2))
+  Subgroup.closure (Set.range fun v : S => rayClassOfFinitePrime m v.val (hS v.val v.property))
 
 /-- All specified primes split exactly when their generated ray subgroup lies
 in the subgroup defining the class field. -/
@@ -48,7 +48,7 @@ theorem splitsCompletely_on_set_iff_rayClassSplittingSubgroup_le
     apply (Subgroup.closure_le (K := H)).mpr
     rintro _ ⟨v, rfl⟩
     exact (finitePrime_splitsCompletelyInRayClassSubgroupField_iff
-      K m H R v.1 (hS v.1 v.2)).mp (hs v.1 v.2)
+      K m H R v.val (hS v.val v.property)).mp (hs v.val v.property)
   · intro h v hv
     apply (finitePrime_splitsCompletelyInRayClassSubgroupField_iff
       K m H R v (hS v hv)).mpr
@@ -62,7 +62,7 @@ theorem rayClassSplittingSubgroup_maximal
     (RS : RayClassSubgroupRealization K m (rayClassSplittingSubgroup m S hS))
     (H : Subgroup (RayClassGroup m)) (R : RayClassSubgroupRealization K m H)
     (hs : ∀ v ∈ S, FinitePrimeSplitsCompletely K R.extension v) :
-    R.extension.1 ≤ RS.extension.1 :=
+    R.extension.val ≤ RS.extension.val :=
   rayClassSubgroupField_antitone K m
     ((splitsCompletely_on_set_iff_rayClassSplittingSubgroup_le m S hS H R).mp hs) RS R
 
