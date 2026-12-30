@@ -284,6 +284,12 @@ def verify():
         snapshot()
 
 
+def isolation_available():
+    controllers = Path('/sys/fs/cgroup/cgroup.controllers')
+    return (Path('/run/systemd/system').is_dir() and controllers.is_file()
+            and 'memory' in controllers.read_text().split())
+
+
 def run_isolated():
     """Reserve memory for the hosted runner and keep diagnostics outside the verifier."""
     require(os.getenv('RUNNER_ENVIRONMENT') == 'github-hosted' and SHARD in SHARDS,
@@ -292,7 +298,7 @@ def run_isolated():
     cmd = [sys.executable, str(Path(__file__).resolve()), 'verify']
     snapshot()
     # Limit the unprivileged verifier separately so the runner can report failures.
-    if Path('/run/systemd/system').exists() and Path('/sys/fs/cgroup/memory.current').exists():
+    if isolation_available():
         high = total * 78 // 100
         hard = total - 2 * 1024**3
         require(hard > high, 'Insufficient runner memory')
@@ -300,18 +306,23 @@ def run_isolated():
         options = ['sudo', 'systemd-run', '--quiet', '--wait', '--pipe', '--collect',
                    '--uid=' + str(os.getuid()), '--gid=' + str(os.getgid()),
                    '--working-directory=' + str(Path.cwd()), '-p', 'MemoryAccounting=yes',
-                   '-p', 'MemoryHigh=' + str(high), '-p', 'MemoryMax=' + str(hard),
                    '-p', 'LimitSTACK=67108864', '-p', 'Nice=5']
         env = {k: os.environ[k] for k in ('PATH', 'HOME', 'USER', 'RUNNER_TEMP', 'GROUP_NAME',
                'LANG', 'ELAN_HOME', 'MATHLIB_CACHE_DIR', 'PYTHONDONTWRITEBYTECODE',
                'RUST_BACKTRACE', 'LEAN_NUM_THREADS', 'GITHUB_WORKSPACE') if k in os.environ}
         options += ['--setenv=' + key + '=' + value for key, value in env.items()]
-        if sp.run([*options, '/usr/bin/true']).returncode == 0:
+        probe = ('cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup); '
+                     'test "$(cat "$cg/memory.high")" = "$1" && test "$(cat "$cg/memory.max")" = "$2"')
+        page = os.sysconf('SC_PAGE_SIZE')
+        high -= high % page
+        hard -= hard % page
+        options.extend(['-p', 'MemoryHigh=' + str(high), '-p', 'MemoryMax=' + str(hard)])
+        if sp.run([*options, '/bin/sh', '-ec', probe, 'probe', str(high), str(hard)]).returncode == 0:
             print('Isolated verifier; memory.high', high, 'memory.max', hard, flush=True)
             rc = sp.run([*options, '--unit=' + unit, *cmd]).returncode
             sp.run(['sudo', 'journalctl', '--no-pager', '-u', unit + '.service', '-n', '15'])
             return rc
-    print('No service manager available; using low priority with host telemetry.', flush=True)
+    print('Memory isolation unavailable; using low priority with host telemetry.', flush=True)
     return sp.run(['nice', '-n', '5', *cmd]).returncode
 
 
