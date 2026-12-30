@@ -5,9 +5,6 @@ on:
       checkpoint:
         type: boolean
         default: false
-      manifest_sha:
-        type: string
-        default: ''
 
 env:
   V: .github/scripts/publication/verification
@@ -105,30 +102,28 @@ jobs:
           git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
           python3 "$V/check_release.py" packages
           df -h .
-      - name: Confirm source, interruption and absence of another build
+      - name: Confirm independent build and previous attempts
         if: inputs.checkpoint
+        id: prior
         env:
           GH_TOKEN: ${{ github.token }}
-          MANIFEST_SHA: ${{ inputs.manifest_sha }}
-        run: python3 .github/scripts/resume_proofs.py guard
-      - name: Restore the verified public NYLL subset
-        if: inputs.checkpoint
-        env:
-          MANIFEST_SHA: ${{ inputs.manifest_sha }}
-        run: python3 .github/scripts/resume_proofs.py subset
-      - name: Validate the NYLL subset and finish the two new entry points
-        if: inputs.checkpoint
+          CONFIG_HASH: ${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}
+        run: python3 .github/scripts/resume_proofs.py checkpoint
+      - name: Restore only the exact interrupted build
+        if: inputs.checkpoint && github.run_attempt > 1
+        id: saved
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            .lake/build
+            .lake/packages/Stacks/.lake/build
+          key: ${{ steps.prior.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Refuse an empty or partial key match
+        if: inputs.checkpoint && github.run_attempt > 1
         run: |
-          set -euo pipefail
-          ulimit -s 65536
-          test -s tmp/restored.json
-          trap 'rc=$?; python3 .github/scripts/resume_proofs.py unchanged || exit 1; exit "$rc"' EXIT
-          lake --no-ansi --rehash --no-build --wfail build +Nyll.ClassFieldTheory.All +Nyll.Papers.KerzSchmidt09HigherDimensionalClassFieldTheory 2>&1 | tee tmp/inputs.log
-          test ! -e .lake/build/lib/lean/Nyll.olean
-          test ! -e .lake/build/lib/lean/Nyll/All.olean
-          lake --no-ansi --rehash --wfail build +Nyll.All +Nyll 2>&1 | tee tmp/build.log
-          lake --no-ansi --rehash --no-build --wfail build +Nyll 2>&1 | tee tmp/rehash.log
-          git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json
+          test '${{ steps.saved.outputs.cache-hit }}' = true
+          python3 .github/scripts/resume_proofs.py restored
       - name: Restore previous build checkpoint
         if: ${{ !inputs.checkpoint }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -142,12 +137,46 @@ jobs:
             nyll437-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
       - name: Build all sources and recheck their traces
         id: compile
-        if: ${{ !inputs.checkpoint }}
         run: |
           set -euo pipefail
           mkdir -p tmp
           ulimit -s 65536
-          timeout --kill-after=2m 255m lake --no-ansi --rehash --wfail build +Nyll 2>&1 | tee tmp/build.log
+          if [[ '${{ inputs.checkpoint && github.run_attempt > 1 }}' == 'true' ]]; then
+            test -s tmp/restored.json
+            trap 'rc=$?; python3 .github/scripts/resume_proofs.py unchanged || exit 1; exit "$rc"' EXIT
+          fi
+          # Reserve memory for the runner so it can save the checkpoint on a tool failure.
+          total=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+          unit=nyll-compiler
+          runner=(nice -n 5)
+          if [[ -d /run/systemd/system && -f /sys/fs/cgroup/memory.current ]] && (( total > 12582912 )); then
+            opts=(sudo systemd-run --quiet --wait --pipe --collect --uid="$(id -u)" --gid="$(id -g)"
+              --working-directory="$PWD" -p MemoryAccounting=yes -p MemoryHigh="$((total*1024*78/100))"
+              -p MemoryMax="$((total*1024-2147483648))" -p LimitSTACK=67108864 -p Nice=5)
+            for key in PATH HOME USER RUNNER_TEMP LANG ELAN_HOME MATHLIB_CACHE_DIR LEAN_NUM_THREADS GITHUB_WORKSPACE; do
+              if [[ -v "$key" ]]; then opts+=("--setenv=$key=${!key}"); fi
+            done
+            if "${opts[@]}" /usr/bin/true; then runner=("${opts[@]}" --unit="$unit"); fi
+          fi
+          (
+            while true; do
+              date -u
+              free -m
+              cat "/sys/fs/cgroup/system.slice/$unit.service"/memory.{events,current,peak,swap.current} 2>/dev/null || true
+              sleep 60
+            done
+          ) > >(tee tmp/compiler-resources.log) 2>&1 &
+          watcher=$!
+          set +e
+          "${runner[@]}" timeout --kill-after=2m 255m lake --no-ansi --rehash --wfail build +Nyll 2>&1 | tee tmp/build.log
+          rc=$?
+          set -e
+          kill "$watcher" 2>/dev/null || true
+          wait "$watcher" 2>/dev/null || true
+          if (( rc != 0 )); then
+            sudo journalctl --no-pager -u "$unit.service" -n 8 || true
+            exit "$rc"
+          fi
           lake --no-ansi --rehash --no-build --wfail build +Nyll 2>&1 | tee tmp/rehash.log
           git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9

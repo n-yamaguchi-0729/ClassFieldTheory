@@ -1,5 +1,6 @@
 """Guard an interrupted main build and isolate the proof verifier."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -28,7 +29,8 @@ def require(ok, msg):
 
 
 def get(path, raw=False):
-    url = 'https://api.github.com/repos/' + REPO + '/actions/' + path
+    base = 'https://api.github.com/repos/' + REPO + '/'
+    url = base + (path if path.startswith('commits/') else 'actions/' + path)
     for attempt in range(4):
         req = urllib.request.Request(url, headers={'User-Agent': 'NYLL-checkpoint'})
         req.add_unredirected_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
@@ -48,158 +50,134 @@ def plan_guard():
     require(fingerprint == PLAN, 'Inputs, entry points or scope coverage differ from the original main run')
 
 
-PARENT = 'bb950d7855c04d8e43a67ef2b95b200165d70122'
-ORIGIN = 'n-yamaguchi-0729/NYLL'
+PRIOR_RUN = 52756411010
+PRIOR_HEAD = '3fabe64811e766ac341ef6cd6007e47ccd03cc24'
+UNUSED_HEADS = ('84750559a60303c933f7e7443d651712e8856f25',
+                '513f9d3cb1d0291d7b38cd9960de3788bbc916ca',
+                '90f6c4dc304b2a14cf5bcfcb5f8c4e94d6c5bb84')
+WORKFLOW = '.github/workflows/resume-proofs.yml'
+GUARD = 'Confirm independent build and previous attempts'
+RESTORE = 'Restore only the exact interrupted build'
+MATCH = 'Refuse an empty or partial key match'
+BROAD = 'Restore previous build checkpoint'
+COMPILE = 'Build all sources and recheck their traces'
+SAVE = 'Keep progress after a timeout or failure'
 
 
-def subset_guard():
+def builds(head):
+    data = get(f'runs?head_sha={head}&per_page=100')
+    rows = data['workflow_runs']
+    require(data['total_count'] == len(rows), 'Incomplete build history')
+    return [r for r in rows if r['name'] in ('Lean', 'Continue from checkpoint')
+            or r['path'] in ('.github/workflows/lean.yml', WORKFLOW)]
+
+
+def check_run(row, rid, head, event, attempt):
+    original = rid == RUN
+    require(row['id'] == rid and row['head_sha'] == head and row['head_branch'] == 'main'
+            and row['repository']['full_name'] == row['head_repository']['full_name'] == REPO
+            and row['event'] == event and row['run_attempt'] == attempt
+            and row['path'] == ('.github/workflows/lean.yml' if original else WORKFLOW)
+            and row['name'] == ('Lean' if original else 'Continue from checkpoint'),
+            'Unexpected build identity or attempt')
+
+
+def failed_build(rid, head, attempt):
+    data = get(f'runs/{rid}/attempts/{attempt}/jobs?per_page=100')
+    jobs = data['jobs']
+    require(len(jobs) == data['total_count'] and all(
+        j['run_id'] == rid and j['run_attempt'] == attempt and j['head_sha'] == head
+        and j['status'] == 'completed' for j in jobs), 'Incomplete or inconsistent job history')
+    if attempt == 1:
+        require([j['conclusion'] for j in jobs if j['name'] == 'verify / audit'] == ['success'],
+                'Expected a successful original audit')
+    matched = [j for j in jobs if j['name'] == 'verify / build']
+    require(len(matched) == 1 and matched[0]['conclusion'] == 'failure', 'No unique failed build')
+    return matched[0]
+
+
+def check_steps(job, failure, expected):
+    steps = job['steps']
+    require([s['name'] for s in steps if s['conclusion'] == 'failure'] == [failure]
+            and all([s['conclusion'] for s in steps if s['name'] == key] == [value]
+                    for key, value in expected.items()), 'Unexpected build steps')
+
+
+def closed_history():
+    original = get(f'runs/{RUN}')
+    check_run(original, RUN, BUILD, 'push', 1)
+    require(original['status'] == 'completed' and original['conclusion'] == 'failure',
+            'Original main run changed')
+    job = failed_build(RUN, BUILD, 1)
+    require(job['id'] == 163149882338, 'Unexpected original build')
+    check_steps(job, COMPILE, {SAVE: 'skipped', 'Complete job': 'success'})
+    previous = builds(PRIOR_HEAD)
+    require(len(previous) == 1, 'Missing or ambiguous previous continuation')
+    check_run(previous[0], PRIOR_RUN, PRIOR_HEAD, 'workflow_run', 1)
+    require(previous[0]['status'] == 'completed' and previous[0]['conclusion'] == 'failure',
+            'Previous continuation has not closed')
+    job = failed_build(PRIOR_RUN, PRIOR_HEAD, 1)
+    require(job['id'] == 163288192151, 'Unexpected previous build')
+    check_steps(job, 'Confirm a clean timeout with a saved checkpoint',
+                dict.fromkeys((RESTORE, MATCH, BROAD, COMPILE, SAVE), 'skipped'))
+    for head in UNUSED_HEADS:
+        require(not builds(head), 'An earlier NYLL subset revision has already started')
+
+
+def checkpoint():
+    """The only fresh build is attempt one of a unique, manually dispatched recovery."""
     env = os.environ
+    run, head, attempt = int(env['GITHUB_RUN_ID']), env['GITHUB_SHA'], int(env['GITHUB_RUN_ATTEMPT'])
     require(env['GITHUB_REPOSITORY'] == REPO and env['GITHUB_REF'] == 'refs/heads/main'
-            and env['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and env['GITHUB_RUN_ATTEMPT'] == '1',
-            'Only a single main recovery may import the NYLL subset')
-    current = env['GITHUB_SHA']
-    active = get(f'workflows/resume-proofs.yml/runs?head_sha={current}&per_page=100')
-    require(active['total_count'] == 1 and active['workflow_runs'][0]['id'] == int(env['GITHUB_RUN_ID']),
-            'Ambiguous recovery')
-    for superseded in ('84750559a60303c933f7e7443d651712e8856f25', '513f9d3cb1d0291d7b38cd9960de3788bbc916ca'):
-        history = get(f'runs?head_sha={superseded}&per_page=100')
-        require(history['total_count'] == len(history['workflow_runs']) and
-                all(r['name'] not in ('Lean', 'Continue from checkpoint') and
-                    r['path'] not in ('.github/workflows/lean.yml', '.github/workflows/resume-proofs.yml')
-                    for r in history['workflow_runs']), 'An earlier subset revision has already started')
-    run = get(f'runs/{RUN}')
-    require(run['head_sha'] == BUILD and run['head_branch'] == 'main' and run['event'] == 'push'
-            and run['name'] == 'Lean' and run['head_repository']['full_name'] == REPO
-            and run['conclusion'] == 'failure' and run['run_attempt'] == 1, 'Original run changed')
-    job = get('jobs/163149882338')
-    steps = {s['name']: s['conclusion'] for s in job['steps']}
-    require(job['run_id'] == RUN and job['head_sha'] == BUILD and job['name'] == 'verify / build'
-            and job['conclusion'] == 'failure' and steps.get('Build all sources and recheck their traces') == 'failure'
-            and steps.get('Keep progress after a timeout or failure') == 'skipped'
-            and steps.get('Complete job') == 'success', 'Unexpected original failure')
-    previous = get('workflows/resume-proofs.yml/runs?head_sha=3fabe64811e766ac341ef6cd6007e47ccd03cc24&per_page=100')
-    require(previous['total_count'] == len(previous['workflow_runs']), 'Missing run history')
-    for r in previous['workflow_runs']:
-        require(r['status'] == 'completed' and r['run_attempt'] == 1 and r['conclusion'] in ('failure', 'skipped'),
-                'Previous continuation is not closed')
-        jobs = get(f"runs/{r['id']}/jobs?per_page=100")
-        require(jobs['total_count'] == len(jobs['jobs']), 'Incomplete job list')
-        for j in jobs['jobs']:
-            if j['name'] == 'verify / build':
-                records = {s['name']: s['conclusion'] for s in j['steps']}
-                require(j['conclusion'] == 'skipped' or
-                        (j['conclusion'] == 'failure' and records.get('Build all sources and recheck their traces') == 'skipped'
-                         and records.get('Restore only the exact interrupted build') == 'skipped'),
-                        'Previous continuation reached compilation')
-    require(re.fullmatch('[0-9a-f]{64}', env['MANIFEST_SHA']), 'Missing manifest checksum')
+            and env['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and attempt >= 1
+            and run not in (RUN, PRIOR_RUN) and head not in (*UNUSED_HEADS, PRIOR_HEAD, BUILD)
+            and re.fullmatch('[0-9a-f]{40}', head) and re.fullmatch('[0-9a-f]{64}', env['CONFIG_HASH']),
+            'Expected a dedicated manual main recovery')
+    commit = get(f'commits/{head}?per_page=100')
+    paths = {WORKFLOW, '.github/workflows/proof-check.yml', '.github/scripts/resume_proofs.py'}
+    require(commit['sha'] == head and [p['sha'] for p in commit['parents']] == [UNUSED_HEADS[-1]]
+            and len(commit['files']) == len(paths) and {f['filename'] for f in commit['files']} == paths
+            and all(f['status'] == 'modified' for f in commit['files']), 'Unexpected recovery commit')
+    closed_history()
+    current = builds(head)
+    require(len(current) == 1, 'Ambiguous independent build')
+    check_run(current[0], run, head, 'workflow_dispatch', attempt)
+    prefix = f"nyll437-{env['CONFIG_HASH']}-{head}-{run}-"
+    if attempt == 1:
+        print('Independent build', prefix + '1', flush=True)
+        return
 
-
-def download_subset():
-    import shutil
-    url = f'https://github.com/{ORIGIN}/releases/download/cache-{PARENT}-linux-x86_64/'
-    manifest = TEMP / 'nyll-manifest.json'
-    archive = TEMP / 'nyll.tar.zst'
-
-    def fetch(name, output, expected):
-        require(re.fullmatch('[0-9a-f]{64}', expected), 'Invalid expected digest')
-        sp.run(['curl', '-fsSL', '--proto', '=https', '--retry', '4', '--retry-all-errors',
-                '--max-time', '1500', '-o', str(output), url + name], check=True)
-        with output.open('rb') as f:
-            require(hashlib.file_digest(f, 'sha256').hexdigest() == expected, 'Downloaded asset changed')
-
-    fetch('cache-manifest.json', manifest, os.environ['MANIFEST_SHA'])
-    data = json.loads(manifest.read_bytes())
-    require(data['repository'] == ORIGIN and data['commit'] == data['build_commit'] == PARENT
-            and data['platform'] == 'linux-x86_64' and data['lean_toolchain'] == Path('lean-toolchain').read_text().strip()
-            and data['archive'] == 'objects.tar.zst' and data['modules'] == {'Nyll': 21957, 'Stacks': 30801}
-            and data['dependencies']['mathlib'] == 'b19a33db3379b26e9dd8e640ee93c4f0548fca0a'
-            and data['dependencies']['Stacks'] == 'eb0a4de82637b391b4d9847df34c25de628507db', 'Unexpected donor')
-    with archive.open('xb') as dest:
-        for idx, part in enumerate(data['assets'], 1):
-            name = 'objects.tar.zst' if len(data['assets']) == 1 else f'objects.tar.zst.part-{idx:03d}'
-            require(part['name'] == name, 'Invalid archive sequence')
-            tmp = TEMP / name
-            fetch(name, tmp, part['sha256'])
-            with tmp.open('rb') as f:
-                shutil.copyfileobj(f, dest, 4 * 1024 * 1024)
-            tmp.unlink()
-    with archive.open('rb') as f:
-        require(hashlib.file_digest(f, 'sha256').hexdigest() == data['sha256'], 'Archive digest changed')
-    print('Verified public NYLL donor:', PARENT, data['sha256'], flush=True)
-    return archive
-
-
-def scope(stack_root=Path('.lake/packages/Stacks')):
-    # Check the exact public source closure, including all transitive Stacks imports.
-    sys.path.insert(0, str(Path('.github/scripts/publication/ci_templates').resolve()))
-    import generate_manifest
-    generate_manifest.BODY_COMMANDS.add('add_to_stacks')
-    files = [p for p in Path('Nyll').rglob('*.lean') if p.as_posix() != 'Nyll/All.lean']
-    modules = {'.'.join(p.with_suffix('').parts) for p in files}
-    stacks = set()
-    def collect(file):
-        return {n for n, _, _ in generate_manifest.header_imports(file.read_text()) if n.startswith('Stacks')}
-    pending = set()
-    for file in files:
-        pending.update(collect(file))
-    while pending:
-        key = pending.pop()
-        if key in stacks:
-            continue
-        stacks.add(key)
-        pending.update(collect(stack_root / (key.replace('.', '/') + '.lean')) - stacks)
-    def digest(names):
-        return hashlib.sha256(('\n'.join(sorted(names)) + '\n').encode()).hexdigest()
-    require(len(modules) == 7388 and digest(modules) == 'b363118130d195893e0c8bebe361fb2b44c4e95ea281710be38c817ae5bee2d6',
-            'Unexpected local module set')
-    require(len(stacks) == 18431 and digest(stacks) == '5cad622755f2157b47d41b4f78be023b35d68e4033611eb887c7cdef1a90e848',
-            'Unexpected Stacks dependency closure')
-    return modules, stacks
-
-
-def select_file(path, modules, stacks):
-    from pathlib import PurePosixPath
-    p = PurePosixPath(path)
-    require(not p.is_absolute() and '..' not in p.parts, 'Unsafe cache path')
-    roots = [('.lake/build/', modules), ('.lake/packages/Stacks/.lake/build/', stacks)]
-    for root, names in roots:
-        for prefix in [root + 'lib/lean/', root + 'ir/']:
-            if path.startswith(prefix):
-                relative = path[len(prefix):]
-                stem = relative.split('.', 1)[0].replace('/', '.')
-                return stem in names and re.fullmatch(r'[a-zA-Z0-9_\x27\-\.]+', p.name) is not None
-    return False
-
-
-def subset():
-    import tarfile
-    import shutil
-    modules, stacks = scope()
-    archive = download_subset()
-    with sp.Popen(['zstd', '-dc', str(archive)], stdout=sp.PIPE) as proc:
-        with tarfile.open(mode='r|', fileobj=proc.stdout, bufsize=1024 * 1024) as tar:
-            for member in tar:
-                require(member.isfile() or member.isdir(), 'Unexpected archive member')
-                if not member.isfile() or not select_file(member.name, modules, stacks):
-                    continue
-                path = Path(member.name)
-                path.parent.mkdir(exist_ok=True, parents=True)
-                require(path.resolve().is_relative_to(Path.cwd()), 'Path escaped workspace')
-                with tar.extractfile(member) as source, path.open('xb') as dest:
-                    shutil.copyfileobj(source, dest, 1024 * 1024)
-                os.utime(path, (member.mtime, member.mtime))
-        while proc.stdout.read(1024 * 1024):
-            pass
-        require(proc.wait() == 0, 'Decompression failed')
-    archive.unlink()
-    for directory, names in [('.lake/build', modules), ('.lake/packages/Stacks/.lake/build', stacks)]:
-        root = Path(directory) / 'lib/lean'
-        objects = {'.'.join(p.relative_to(root).with_suffix('').parts) for p in root.rglob('*.olean')}
-        require(objects == names, 'Missing or extra objects')
-        print('Restored', len(objects), 'modules from NYLL for', directory, flush=True)
-    restored()
-    require(len(json.loads(Path('tmp/restored.json').read_bytes())) == len(modules) + len(stacks),
-            'Missing module traces')
+    prev = attempt - 1
+    job = failed_build(run, head, prev)
+    restored_state = 'skipped' if prev == 1 else 'success'
+    check_steps(job, COMPILE, {GUARD: 'success', RESTORE: restored_state, MATCH: restored_state,
+                               BROAD: 'skipped', SAVE: 'success'})
+    step, = [s for s in job['steps'] if s['name'] == COMPILE]
+    elapsed = datetime.fromisoformat(step['completed_at']) - datetime.fromisoformat(step['started_at'])
+    key = prefix + str(prev)
+    log = re.sub(r'\x1b\[[0-9;]*m', '', get(f"jobs/{job['id']}/logs", raw=True))
+    require(255 * 60 - 2 <= elapsed.total_seconds() <= 258 * 60
+            and re.search(r'\btimeout --kill-after=2m 255m lake\b', log)
+            and re.findall(r'Process completed with exit code (\d+)\.', log) == ['124']
+            and re.findall(r'Cache saved with key:\s*(\S+)', log) == [key]
+            and not re.search(r'(?i)(?:\berror: |no space left|out of memory|failed to save|\u2716 \[)', log),
+            'No clean 255-minute timeout and exact checkpoint')
+    if prev == 1:
+        require(re.findall(r'Independent build (nyll437-\S+)', log) == [key], 'Unconfirmed first build')
+    else:
+        recovered = re.findall(r'Exact saved checkpoint (\S+) [1-9]\d*\b', log)
+        counts = re.findall(r'Restored modules with traces: ([1-9]\d*)\b', log)
+        reused = re.findall(r'Reused all ([1-9]\d*) previous objects without changes', log)
+        require(recovered == [prefix + str(prev - 1)] and len(counts) == 1 and counts == reused,
+                'Previous attempt did not preserve completed objects')
+    rows = get('caches?ref=refs%2Fheads%2Fmain&key=' + key)
+    matches = [c for c in rows['actions_caches'] if c['key'] == key
+               and c['ref'] == 'refs/heads/main' and c['size_in_bytes'] > 0]
+    require(len(rows['actions_caches']) == rows['total_count'] and len(matches) == 1,
+            'Exact checkpoint missing, ambiguous or evicted')
+    print('Exact saved checkpoint', key, matches[0]['size_in_bytes'], flush=True)
+    with open(env['GITHUB_OUTPUT'], 'a') as f:
+        print('key=' + key, file=f)
 
 
 def restored():
@@ -333,7 +311,7 @@ def run_isolated():
 
 
 if __name__ == '__main__':
-    operations = {'guard': subset_guard, 'subset': subset, 'plan': plan_guard, 'restored': restored,
+    operations = {'checkpoint': checkpoint, 'plan': plan_guard, 'restored': restored,
                   'unchanged': unchanged, 'isolate': run_isolated, 'verify': verify}
     if len(sys.argv) != 2 or sys.argv[1] not in operations:
         raise SystemExit('Expected a checkpoint or proof verification operation')
