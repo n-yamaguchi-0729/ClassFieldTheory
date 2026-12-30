@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       manifest_sha:
-        description: SHA-256 of the verified public NYLL 63228ab cache manifest
+        description: SHA-256 of the verified public NYLL bb950d7855c04d8e43a67ef2b95b200165d70122 cache manifest
         required: true
         type: string
 

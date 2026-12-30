@@ -48,7 +48,7 @@ def plan_guard():
     require(fingerprint == PLAN, 'Inputs, entry points or scope coverage differ from the original main run')
 
 
-PARENT = '63228ab32941bd3091e596fdca38e7843f374ede'
+PARENT = 'bb950d7855c04d8e43a67ef2b95b200165d70122'
 ORIGIN = 'n-yamaguchi-0729/NYLL'
 
 
@@ -61,6 +61,12 @@ def subset_guard():
     active = get(f'workflows/resume-proofs.yml/runs?head_sha={current}&per_page=100')
     require(active['total_count'] == 1 and active['workflow_runs'][0]['id'] == int(env['GITHUB_RUN_ID']),
             'Ambiguous recovery')
+    for superseded in ('84750559a60303c933f7e7443d651712e8856f25', '513f9d3cb1d0291d7b38cd9960de3788bbc916ca'):
+        history = get(f'runs?head_sha={superseded}&per_page=100')
+        require(history['total_count'] == len(history['workflow_runs']) and
+                all(r['name'] not in ('Lean', 'Continue from checkpoint') and
+                    r['path'] not in ('.github/workflows/lean.yml', '.github/workflows/resume-proofs.yml')
+                    for r in history['workflow_runs']), 'An earlier subset revision has already started')
     run = get(f'runs/{RUN}')
     require(run['head_sha'] == BUILD and run['head_branch'] == 'main' and run['event'] == 'push'
             and run['name'] == 'Lean' and run['head_repository']['full_name'] == REPO
