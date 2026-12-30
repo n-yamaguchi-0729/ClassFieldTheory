@@ -5,6 +5,9 @@ on:
       checkpoint:
         type: boolean
         default: false
+      manifest_sha:
+        type: string
+        default: ''
 
 env:
   V: .github/scripts/publication/verification
@@ -65,7 +68,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
-      LEAN_NUM_THREADS: '2'
+      LEAN_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -77,6 +80,14 @@ jobs:
           if (( $(sysctl -n vm.max_map_count) < 1048576 )); then sudo sysctl -w vm.max_map_count=1048576; fi
           sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
           echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-downloads" >> "$GITHUB_ENV"
+          if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 16777216 )); then
+            swapfile="$RUNNER_TEMP/compiler.swap"
+            sudo install -m 600 /dev/null "$swapfile"
+            sudo fallocate -l 16G "$swapfile"
+            sudo mkswap "$swapfile"
+            sudo swapon "$swapfile"
+          fi
+          free -h
           df -h .
       - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
         with:
@@ -94,28 +105,30 @@ jobs:
           git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
           python3 "$V/check_release.py" packages
           df -h .
-      - name: Confirm a clean timeout with a saved checkpoint
+      - name: Confirm source, interruption and absence of another build
         if: inputs.checkpoint
-        id: prior
         env:
           GH_TOKEN: ${{ github.token }}
-          CONFIG_HASH: ${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}
-        run: python3 .github/scripts/resume_proofs.py checkpoint
-      - name: Restore only the exact interrupted build
+          MANIFEST_SHA: ${{ inputs.manifest_sha }}
+        run: python3 .github/scripts/resume_proofs.py guard
+      - name: Restore the verified public NYLL subset
         if: inputs.checkpoint
-        id: saved
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            .lake/build
-            .lake/packages/Stacks/.lake/build
-          key: ${{ steps.prior.outputs.key }}
-          fail-on-cache-miss: true
-      - name: Refuse an empty or partial key match
+        env:
+          MANIFEST_SHA: ${{ inputs.manifest_sha }}
+        run: python3 .github/scripts/resume_proofs.py subset
+      - name: Validate the NYLL subset and finish the two new entry points
         if: inputs.checkpoint
         run: |
-          test '${{ steps.saved.outputs.cache-hit }}' = true
-          python3 .github/scripts/resume_proofs.py restored
+          set -euo pipefail
+          ulimit -s 65536
+          test -s tmp/restored.json
+          trap 'rc=$?; python3 .github/scripts/resume_proofs.py unchanged || exit 1; exit "$rc"' EXIT
+          lake --no-ansi --rehash --no-build --wfail build +Nyll.ClassFieldTheory.All +Nyll.Papers.KerzSchmidt09HigherDimensionalClassFieldTheory 2>&1 | tee tmp/inputs.log
+          test ! -e .lake/build/lib/lean/Nyll.olean
+          test ! -e .lake/build/lib/lean/Nyll/All.olean
+          lake --no-ansi --rehash --wfail build +Nyll.All +Nyll 2>&1 | tee tmp/build.log
+          lake --no-ansi --rehash --no-build --wfail build +Nyll 2>&1 | tee tmp/rehash.log
+          git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json
       - name: Restore previous build checkpoint
         if: ${{ !inputs.checkpoint }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -129,14 +142,11 @@ jobs:
             nyll437-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
       - name: Build all sources and recheck their traces
         id: compile
+        if: ${{ !inputs.checkpoint }}
         run: |
           set -euo pipefail
           mkdir -p tmp
           ulimit -s 65536
-          if [[ '${{ inputs.checkpoint }}' == 'true' ]]; then
-            test -s tmp/restored.json
-            trap 'rc=$?; python3 .github/scripts/resume_proofs.py unchanged || exit 1; exit "$rc"' EXIT
-          fi
           timeout --kill-after=2m 255m lake --no-ansi --rehash --wfail build +Nyll 2>&1 | tee tmp/build.log
           lake --no-ansi --rehash --no-build --wfail build +Nyll 2>&1 | tee tmp/rehash.log
           git diff --exit-code -- Nyll Nyll.lean lean-toolchain lakefile.toml lake-manifest.json

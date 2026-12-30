@@ -1,10 +1,11 @@
 name: Continue from checkpoint
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [Lean]
-    types: [completed]
-    branches: [main]
+    inputs:
+      manifest_sha:
+        description: SHA-256 of the verified public NYLL 63228ab cache manifest
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,12 +17,8 @@ concurrency:
 
 jobs:
   verify:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.id == 52715681635 &&
-        github.event.workflow_run.conclusion == 'failure' &&
-        github.event.workflow_run.head_repository.full_name == github.repository))
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/proof-check.yml
     with:
       checkpoint: true
+      manifest_sha: ${{ inputs.manifest_sha }}
