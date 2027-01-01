@@ -124,18 +124,47 @@ def closed_history():
         require(not builds(head), 'An earlier NYLL subset revision has already started')
 
 
+SAVED_CONFIG = 'c69b66564ee1aa717fb78676f7bd19d9b2e81c082d8f2327393ef3a9699204a5'
+CLOSED_RUN = 52862176738
+CLOSED_HEAD = '80d41a9a6d363dc1278f22495b9f253738b57641'
+CLOSED_PREFIX = f'nyll437-{SAVED_CONFIG}-{CLOSED_HEAD}-{CLOSED_RUN}-'
+
+
+def check_interruption():
+    """Attempt six exhausted the hosted runner disk before it could save."""
+    rows = builds(CLOSED_HEAD)
+    require(len(rows) == 1, 'Unexpected manual build history')
+    check_run(rows[0], CLOSED_RUN, CLOSED_HEAD, 'workflow_dispatch', 6)
+    require(rows[0]['status'] == 'completed' and rows[0]['conclusion'] == 'failure',
+            'Previous recovery has not failed')
+    lost = failed_build(CLOSED_RUN, CLOSED_HEAD, 6)
+    states = {s['name']: s['status'] for s in lost['steps']}
+    results = {s['name']: s['conclusion'] for s in lost['steps']}
+    require(lost['id'] == 164273682659 and states.get(COMPILE) == 'in_progress'
+            and states.get(SAVE) == 'pending' and all(results.get(k) == 'success'
+                for k in (GUARD, RESTORE, MATCH)) and results.get(BROAD) == 'skipped',
+            'Unexpected interruption point')
+    data = get('caches?ref=refs%2Fheads%2Fmain&key=' + CLOSED_PREFIX)
+    cached = data['actions_caches']
+    latest = [c for c in cached if c['key'] == CLOSED_PREFIX + '5']
+    require(len(cached) == data['total_count'] and all(
+        c['key'] in {CLOSED_PREFIX + str(n) for n in range(1, 6)} for c in cached)
+        and len(latest) == 1 and latest[0]['id'] == 13047844712
+        and latest[0]['size_in_bytes'] == 5695888258, 'Missing or superseded saved build')
+
+
 def checkpoint():
-    """The only fresh build is attempt one of a unique, manually dispatched recovery."""
+    """Resume a confirmed checkpoint, including on the first attempt."""
     env = os.environ
     run, head, attempt = int(env['GITHUB_RUN_ID']), env['GITHUB_SHA'], int(env['GITHUB_RUN_ATTEMPT'])
     require(env['GITHUB_REPOSITORY'] == REPO and env['GITHUB_REF'] == 'refs/heads/main'
             and env['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and attempt >= 1
-            and run not in (RUN, PRIOR_RUN) and head not in (*UNUSED_HEADS, PRIOR_HEAD, BUILD)
-            and re.fullmatch('[0-9a-f]{40}', head) and re.fullmatch('[0-9a-f]{64}', env['CONFIG_HASH']),
+            and run not in (RUN, PRIOR_RUN, CLOSED_RUN) and head not in (*UNUSED_HEADS, PRIOR_HEAD, BUILD)
+            and re.fullmatch('[0-9a-f]{40}', head) and env['CONFIG_HASH'] == SAVED_CONFIG,
             'Expected a dedicated manual main recovery')
     commit = get(f'commits/{head}?per_page=100')
-    paths = {WORKFLOW, '.github/workflows/proof-check.yml', '.github/scripts/resume_proofs.py'}
-    require(commit['sha'] == head and [p['sha'] for p in commit['parents']] == [UNUSED_HEADS[-1]]
+    paths = {'.github/workflows/proof-check.yml', '.github/scripts/resume_proofs.py'}
+    require(commit['sha'] == head and [p['sha'] for p in commit['parents']] == [CLOSED_HEAD]
             and len(commit['files']) == len(paths) and {f['filename'] for f in commit['files']} == paths
             and all(f['status'] == 'modified' for f in commit['files']), 'Unexpected recovery commit')
     closed_history()
@@ -144,13 +173,12 @@ def checkpoint():
     check_run(current[0], run, head, 'workflow_dispatch', attempt)
     prefix = f"nyll437-{env['CONFIG_HASH']}-{head}-{run}-"
     if attempt == 1:
-        print('Independent build', prefix + '1', flush=True)
-        return
-
-    prev = attempt - 1
+        check_interruption()
+        run, head, prefix, prev = CLOSED_RUN, CLOSED_HEAD, CLOSED_PREFIX, 5
+    else:
+        prev = attempt - 1
     job = failed_build(run, head, prev)
-    restored_state = 'skipped' if prev == 1 else 'success'
-    check_steps(job, COMPILE, {GUARD: 'success', RESTORE: restored_state, MATCH: restored_state,
+    check_steps(job, COMPILE, {GUARD: 'success', RESTORE: 'success', MATCH: 'success',
                                BROAD: 'skipped', SAVE: 'success'})
     step, = [s for s in job['steps'] if s['name'] == COMPILE]
     elapsed = datetime.fromisoformat(step['completed_at']) - datetime.fromisoformat(step['started_at'])
@@ -162,19 +190,25 @@ def checkpoint():
             and re.findall(r'Cache saved with key:\s*(\S+)', log) == [key]
             and not re.search(r'(?i)(?:\berror: |no space left|out of memory|failed to save|\u2716 \[)', log),
             'No clean 255-minute timeout and exact checkpoint')
-    if prev == 1:
-        require(re.findall(r'Independent build (nyll437-\S+)', log) == [key], 'Unconfirmed first build')
-    else:
-        recovered = re.findall(r'Exact saved checkpoint (\S+) [1-9]\d*\b', log)
-        counts = re.findall(r'Restored modules with traces: ([1-9]\d*)\b', log)
-        reused = re.findall(r'Reused all ([1-9]\d*) previous objects without changes', log)
-        require(recovered == [prefix + str(prev - 1)] and len(counts) == 1 and counts == reused,
-                'Previous attempt did not preserve completed objects')
+    if attempt == 1:
+        require(job['id'] == 164157288600 and
+                hashlib.sha256(log.replace('\r\n', '\n').encode()).hexdigest() ==
+                '97aa6d9f21325cb7ba8b85701050e496e6abd8f35b0383342fd82f0c3b0ec22c',
+                'Last saved attempt changed')
+    expected = CLOSED_PREFIX + '5' if attempt == 2 else prefix + str(prev - 1)
+    recovered = re.findall(r'Exact saved checkpoint (\S+) [1-9]\d*\b', log)
+    counts = re.findall(r'Restored modules with traces: ([1-9]\d*)\b', log)
+    reused = re.findall(r'Reused all ([1-9]\d*) previous objects without changes', log)
+    require(recovered == [expected] and len(counts) == 1 and counts == reused,
+            'Previous attempt did not preserve completed objects')
     rows = get('caches?ref=refs%2Fheads%2Fmain&key=' + key)
     matches = [c for c in rows['actions_caches'] if c['key'] == key
                and c['ref'] == 'refs/heads/main' and c['size_in_bytes'] > 0]
     require(len(rows['actions_caches']) == rows['total_count'] and len(matches) == 1,
             'Exact checkpoint missing, ambiguous or evicted')
+    if attempt == 1:
+        require(matches[0]['id'] == 13047844712 and matches[0]['size_in_bytes'] == 5695888258,
+                'Last saved checkpoint changed during lookup')
     print('Exact saved checkpoint', key, matches[0]['size_in_bytes'], flush=True)
     with open(env['GITHUB_OUTPUT'], 'a') as f:
         print('key=' + key, file=f)
@@ -184,6 +218,7 @@ def restored():
     roots = [Path('.lake/build/lib/lean'), Path('.lake/packages/Stacks/.lake/build/lib/lean')]
     completed = [p for root in roots for p in root.rglob('*.olean') if p.with_suffix('.trace').is_file()]
     require(completed, 'No completed modules in the saved checkpoint; refusing a clean build')
+    require(len(completed) >= 19135, 'Incomplete checkpoint')
     print('Restored modules with traces:', len(completed), flush=True)
     Path('tmp').mkdir(exist_ok=True)
     Path('tmp/restored.json').write_text(json.dumps({str(p): p.stat().st_mtime_ns for p in completed}))
@@ -194,6 +229,43 @@ def unchanged():
     changed = [p for p, stamp in before.items() if not Path(p).is_file() or Path(p).stat().st_mtime_ns != stamp]
     require(not changed, 'Previously completed objects changed: ' + repr(changed[:4]))
     print('Reused all', len(before), 'previous objects without changes')
+
+
+def release_setup_inputs():
+    """Drop only the transient --setup files on this disposable runner."""
+    root = Path.cwd()
+    require(os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+            and os.environ.get('GITHUB_REPOSITORY') == REPO
+            and os.environ.get('GITHUB_REF') == 'refs/heads/main'
+            and root == Path(os.environ['GITHUB_WORKSPACE']).resolve(), 'Unexpected compiler workspace')
+    entries = []
+    for base in (root / '.lake/build/ir', root / '.lake/packages/Stacks/.lake/build/ir'):
+        require(base.resolve(strict=True) == base and base.is_dir() and not base.is_mount(),
+                'Unexpected compiler scratch root')
+        for file in base.rglob('*.setup.json'):
+            require(file.resolve(strict=True) == file and file.is_file() and not file.is_symlink()
+                    and file.stat().st_nlink == 1, 'Unexpected setup file')
+            entries.append((file, file.stat().st_size))
+    for file, _ in entries:
+        file.unlink()
+    print('Released compiler-only setup inputs:', len(entries), 'bytes:', sum(n for _, n in entries),
+          flush=True)
+
+
+def release_mathlib():
+    """Free only this hosted job's disposable dependency output after compilation."""
+    import shutil
+    root = Path.cwd()
+    cache = root / '.lake/packages/mathlib/.lake/build'
+    require(os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+            and os.environ.get('GITHUB_REPOSITORY') == REPO
+            and root == Path(os.environ['GITHUB_WORKSPACE']).resolve()
+            and cache.resolve(strict=True) == cache and cache.is_dir()
+            and not cache.is_mount() and shutil.rmtree.avoids_symlink_attacks,
+            'Unsafe dependency output path')
+    for output in (root / '.lake/build', root / '.lake/packages/Stacks/.lake/build'):
+        require(output.resolve(strict=True) == output and output.is_dir(), 'Unexpected object path')
+    shutil.rmtree(cache)
 
 
 def snapshot():
@@ -306,13 +378,12 @@ def run_isolated():
             rc = sp.run([*options, '--unit=' + unit, *cmd]).returncode
             sp.run(['sudo', 'journalctl', '--no-pager', '-u', unit + '.service', '-n', '15'])
             return rc
-    print('Memory isolation unavailable; using low priority with host telemetry.', flush=True)
-    return sp.run(['nice', '-n', '5', *cmd]).returncode
+    raise RuntimeError('Hosted verifier memory isolation unavailable')
 
 
 if __name__ == '__main__':
-    operations = {'checkpoint': checkpoint, 'plan': plan_guard, 'restored': restored,
-                  'unchanged': unchanged, 'isolate': run_isolated, 'verify': verify}
+    operations = {'release-setup': release_setup_inputs, 'checkpoint': checkpoint, 'plan': plan_guard, 'restored': restored,
+                  'unchanged': unchanged, 'isolate': run_isolated, 'verify': verify, 'release-mathlib': release_mathlib}
     if len(sys.argv) != 2 or sys.argv[1] not in operations:
         raise SystemExit('Expected a checkpoint or proof verification operation')
     sys.exit(operations[sys.argv[1]]())
