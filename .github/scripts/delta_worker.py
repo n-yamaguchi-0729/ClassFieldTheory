@@ -50,11 +50,12 @@ def get(path):
 
 def pages(path,field):
     rows=[]
-    for n in range(1,8):
-        data=get(path+('&' if '?' in path else '?')+f'per_page=100&page={n}')
+    size=10 if field=='jobs' else 40
+    for n in range(1,50):
+        data=get(path+('&' if '?' in path else '?')+f'per_page={size}&page={n}')
         rows.extend(data[field])
         if len(rows)==data['total_count']:return rows
-        require(len(data[field])==100,'Missing GitHub records')
+        require(len(data[field])==size,'Missing GitHub records')
     raise RuntimeError('Too much history for this recovery')
 
 def producer_ok(r,h):
@@ -102,8 +103,11 @@ def gate():
     require(env['GITHUB_EVENT_NAME']=='workflow_dispatch' and env['GITHUB_REPOSITORY']==REPO
         and env['GITHUB_REF']=='refs/heads/main' and env['GITHUB_RUN_ATTEMPT']=='1'
         and get('git/ref/heads/main')['object']['sha']==git('rev-parse','HEAD')==sha and
-        git('rev-list','--parents','-n','1',sha)==sha+' '+BUILD and
+        git('rev-list','--parents','-n','1',sha)==sha+' '+'f5d798ace33b55d4de809b30412b3606770c0aa3' and
         git('diff','--name-status',BUILD,sha).splitlines()==['A\t'+p for p in sorted(files)],'Wrong revision')
+    require(git('rev-parse','HEAD~2')==BUILD,'Build parent changed')
+    failed=get('actions/runs/53137541136')
+    validate_run(failed,'f5d798ace33b55d4de809b30412b3606770c0aa3',WF,'Certified '+PIN['first'],'failure')
     original()
     rows=history(sha)
     require(any(r['id']==run and r['display_title']=='Certified '+REQUEST for r in rows),'Missing dispatch')
